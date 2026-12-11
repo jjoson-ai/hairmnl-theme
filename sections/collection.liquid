@@ -81,6 +81,7 @@
               <!-- /snippets/product-grid-item.liquid -->
 
               {% for product in collection.products %}
+                {%- if collection.handle != 'hairmnl-rewards' and product.tags contains 'hrewards' -%}{% continue %}{%- endif -%}
                 <div>
                   {%- comment -%}
                     First 4 product cards are above-the-fold on

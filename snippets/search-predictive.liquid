@@ -103,6 +103,7 @@
   <script data-search-product-template type="text/x-template">
     {% raw %}
       {{@each(it) => object, index}}
+        {{@if(object.vendor !== 'HairMNL Rewards')}}
         <a href="{{ object.url }}" class="product__inline animates" style="animation-delay: {{ index | animationDelay }}ms;">
           <div class="product__inline__image">
             <img class="img-aspect-ratio" width="{{object.featured_image.width}}" height="{{ object.featured_image.height }}" alt="{{ object.featured_image.alt }}" src="{{ object.thumb }}">
@@ -126,6 +127,7 @@
             </p>
           </div>
         </a>
+        {{/if}}
       {{/each}}
     {% endraw %}
   </script>

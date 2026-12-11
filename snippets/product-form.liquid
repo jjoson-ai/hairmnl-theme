@@ -1,6 +1,9 @@
 {% assign current_variant = product.selected_or_first_available_variant %}
 
 {%- assign buybutton_setting = block.settings.enable_payment_button -%}
+{%- comment -%} Rewards loophole fix (2026-12-11): reward gifts are redeemed through LoyaltyLion on the Rewards page only. No Add to Cart, no Buy it now, no quantity on their product page. The product stays purchasable so LoyaltyLion can still add it. {%- endcomment -%}
+{%- assign is_reward_gift = false -%}
+{%- if product.tags contains 'hrewards' or product.vendor == 'HairMNL Rewards' -%}{%- assign is_reward_gift = true -%}{%- assign buybutton_setting = false -%}{%- endif -%}
 {%- if product.selling_plan_groups.size > 0 -%}
   {% assign buybutton_setting = false -%}
 {%- endif -%}
@@ -204,7 +207,7 @@
       <span data-subscription-watch-price></span>
     {%- endif -%}
 
-    {% if block.settings.show_quantity %}
+    {% if block.settings.show_quantity and is_reward_gift == false %}
       <div class="quantity__wrapper" data-quantity-selector>
         <button class="quantity__button quantity__button--minus" data-decrease-quantity>&minus;</button>
         <input data-quantity-input
@@ -293,6 +296,12 @@
         {% assign button_text =  'products.product.sold_out' | t %}
       {% endunless %}
 
+      {%- if is_reward_gift -%}
+      <div class="product__submit__buttons product__submit__buttons--reward" data-reward-redeem-only>
+        <a href="/pages/rewards" class="btn btn--full btn--primary uppercase">Redeem on the Rewards page</a>
+        <p class="product__reward-note" style="margin-top:10px;font-size:13px;">This is a HairMNL Rewards gift. Redeem it with your points on the Rewards page. It can't be bought on its own.</p>
+      </div>
+      {%- else -%}
       <div class="product__submit__buttons{% unless current_variant.available %} product__submit__buttons--notify{% endunless %}">
         <button
           type="submit"
@@ -345,6 +354,7 @@
         {% endif %}
 
       </div>
+      {%- endif -%}
     </div>
   {% endform %}
 
