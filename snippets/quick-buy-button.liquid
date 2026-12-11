@@ -19,7 +19,10 @@
 {%- endcomment -%}
 {%- if product != blank -%}
   {%- assign qb_variant = product.first_available_variant -%}
-  {%- if qb_variant and product.available -%}
+  {%- assign qb_is_reward = false -%}
+  {%- if product.vendor == 'HairMNL Rewards' or product.tags contains 'hrewards' -%}{%- assign qb_is_reward = true -%}{%- endif -%}
+  {%- comment -%} Rewards loophole (seo-platform-wbiju): reward gifts are redeem-only, no quick-add. {%- endcomment -%}
+  {%- if qb_variant and product.available and qb_is_reward == false -%}
     {%- comment -%} J17 S9/S10/S11 (bd a7av.27): reverted to the J11 "1st version" glyph
         the team asked to follow — the J16 bolder/larger redesign overshot (too big on
         home/cart, off-centre in the drawer). This glyph is balanced within the 24×24
