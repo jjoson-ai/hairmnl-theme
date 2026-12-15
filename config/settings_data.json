@@ -9,6 +9,7 @@
  */
 {
   "current": {
+    "hm_buy_now_via_cart": true,
     "color_announcement_bg": "#e0e1e0",
     "color_announcement_text": "#322e34",
     "color_header_bg": "#f3ebe6",

@@ -349,8 +349,23 @@
 
         {% if buybutton_setting %}
           <div id="dynamic-checkout-cart" class="product__submit__quick">
-            {{ form | payment_button }}
-          </div> 
+            {%- comment -%}
+              bd hairmnl-theme-hqvy (2026-12-15): Shopify's native Buy it now opens a separate
+              checkout with only this item, so the BOGOS free-gift app never adds its gifts (staff
+              had to add them by order edit). With settings.hm_buy_now_via_cart on, this lookalike
+              button adds the item to the cart first, waits for BOGOS to add the gifts, then goes to
+              /checkout (handler: [data-hm-buy-now] in assets/hairmnl-common.js). Existing cart
+              items go to checkout too. Untick the setting to restore the native button.
+            {%- endcomment -%}
+            {%- if settings.hm_buy_now_via_cart -%}
+              <style>.shopify-payment-button [data-hm-buy-now]{width:100%;cursor:pointer}.shopify-payment-button [data-hm-buy-now][aria-busy="true"]{opacity:.7;cursor:progress}.shopify-payment-button [data-hm-buy-now][disabled]:not([aria-busy="true"]){opacity:.5;cursor:not-allowed}</style>
+              <div class="shopify-payment-button">
+                <button type="button" class="shopify-payment-button__button shopify-payment-button__button--unbranded" data-hm-buy-now{% unless current_variant.available %} disabled aria-disabled="true"{% endunless %}>Buy it now</button>
+              </div>
+            {%- else -%}
+              {{ form | payment_button }}
+            {%- endif -%}
+          </div>
         {% endif %}
 
       </div>

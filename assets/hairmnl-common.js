@@ -696,55 +696,186 @@
 
   // ============================================================
   // bd a7av.15 — Skip to Checkout ([data-vrec-checkout], STKY parity)
+  // bd hairmnl-theme-hqvy (2026-12-15) — Buy it now via cart ([data-hm-buy-now])
   // ------------------------------------------------------------
-  // The sticky bar's "Buy it now" button (when the theme setting
-  // settings.sticky_atc_skip_to_checkout is on) adds the selected variant + qty
-  // then redirects to /checkout. Reads the enclosing product form. The native
-  // form submit (add to cart) is the JS-off fallback.
+  // [data-vrec-checkout]: the sticky bar's "Buy it now" (theme setting
+  // settings.sticky_atc_skip_to_checkout). [data-hm-buy-now]: the product page
+  // Buy it now that replaces Shopify's native button when the theme setting
+  // settings.hm_buy_now_via_cart is on (snippets/product-form.liquid).
+  // Both add the item to the cart, wait for the BOGOS free-gift app to add its
+  // gift lines (it adds them while the add request is in flight, so they are
+  // usually already there; the wait is a short safety net), run the reward
+  // gate, then go to /checkout. Items already in the cart go to checkout too.
+  // Fail open: if anything after a successful add goes wrong, go to checkout.
   // ============================================================
+  var HM_BUY_NOW_POLL_MS = 250;
+  var HM_BUY_NOW_STABLE_READS = 3;   // ~0.75 s with no cart change = settled
+  var HM_BUY_NOW_CAP_MS = 2500;      // never wait longer than this for gifts
+
+  function hmIsPromoGift(item) {
+    if (!item) return false;
+    var sku = String(item.sku || '').toLowerCase();
+    var handle = String(item.handle || '').toLowerCase();
+    return sku.indexOf('promo-') === 0 || item.vendor === 'Promo' || handle.indexOf('freegift') !== -1;
+  }
+
+  function hmCartSig(cart) {
+    if (!cart || !cart.items) return '';
+    return cart.items.map(function (i) { return i.key + ':' + i.quantity; }).join(',');
+  }
+
+  function hmGetCart() {
+    return fetch('/cart.js', { headers: { 'Accept': 'application/json' }, cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; });
+  }
+
+  // Resolves with the latest cart once gifts have landed (a promo line not in
+  // the baseline), the cart has stopped changing, or the cap is reached.
+  function hmWaitForGifts(baselineKeys) {
+    var t0 = Date.now();
+    var lastSig = null;
+    var sameReads = 0;
+    var lastCart = null;
+    return new Promise(function (resolve) {
+      function tick() {
+        hmGetCart().then(function (cart) {
+          if (cart) {
+            lastCart = cart;
+            var newGift = cart.items.some(function (i) { return hmIsPromoGift(i) && !baselineKeys[i.key]; });
+            var sig = hmCartSig(cart);
+            sameReads = (sig === lastSig) ? sameReads + 1 : 1;
+            lastSig = sig;
+            // A new gift line: give BOGOS one more read to add any second gift.
+            if (newGift && sameReads >= 2) return resolve(cart);
+            if (!newGift && sameReads >= HM_BUY_NOW_STABLE_READS) return resolve(cart);
+          }
+          if (Date.now() - t0 >= HM_BUY_NOW_CAP_MS) return resolve(lastCart);
+          setTimeout(tick, HM_BUY_NOW_POLL_MS);
+        }).catch(function () {
+          if (Date.now() - t0 >= HM_BUY_NOW_CAP_MS) return resolve(lastCart);
+          setTimeout(tick, HM_BUY_NOW_POLL_MS);
+        });
+      }
+      tick();
+    });
+  }
+
+  // Capture phase: the LDT gift-wrap app clones our Buy it now button and,
+  // when "Is this a gift?" is ticked, shows the clone with its own click handler
+  // that opens checkout from a cart link (skipping the cart, so no BOGOS gifts).
+  // Taking the click here first and stopping it keeps every Buy it now on the
+  // cart path; the gift-wrap card is already in the cart (the app adds it when
+  // the shopper confirms the gift options).
   document.addEventListener('click', function (e) {
-    var btn = e.target.closest && e.target.closest('[data-vrec-checkout]');
+    var btn = e.target.closest && e.target.closest('[data-vrec-checkout],[data-hm-buy-now]');
     if (!btn) return;
+    var isBuyNow = btn.hasAttribute('data-hm-buy-now');
+    if (isBuyNow) e.stopImmediatePropagation();
     e.preventDefault();
     if (btn.getAttribute('aria-busy') === 'true') return;
+    var tag = isBuyNow ? '[hm-buy-now]' : '[vrec-checkout]';
     var form = btn.closest('form');
     var idEl = form ? form.querySelector('[name="id"]') : null;
     var id = idEl ? idEl.value : btn.getAttribute('data-variant-id');
     if (!id) return;
     var qtyEl = form ? form.querySelector('[name="quantity"]') : null;
     var qty = (qtyEl && parseInt(qtyEl.value, 10) > 0) ? parseInt(qtyEl.value, 10) : 1;
+
+    function release() {
+      btn.removeAttribute('aria-busy');
+      btn.disabled = btn.getAttribute('aria-disabled') === 'true';
+    }
+    function goCheckout() { window.location.href = '/checkout'; }
+
     btn.setAttribute('aria-busy', 'true');
     btn.disabled = true;
-    fetch('/cart/add.js', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({ id: id, quantity: qty })
-    })
-      .then(function (r) { if (!r.ok) throw new Error('add failed: ' + r.status); return r.json(); })
+
+    var baselineKeys = {};
+    hmGetCart()
+      .catch(function () { return null; })
+      .then(function (cart) {
+        if (cart && cart.items) cart.items.forEach(function (i) { baselineKeys[i.key] = true; });
+        // Buy it now posts the whole product form (line-item properties, selling
+        // plan, gift-wrap option) like Add to Cart does; the sticky bar keeps its
+        // id + quantity body.
+        var req;
+        if (isBuyNow && form) {
+          var fd = new FormData(form);
+          fd.set('id', id);
+          fd.set('quantity', String(qty));
+          req = { method: 'POST', headers: { 'Accept': 'application/json' }, body: fd };
+        } else {
+          req = {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ id: id, quantity: qty })
+          };
+        }
+        return fetch('/cart/add.js', req);
+      })
+      .then(function (r) {
+        if (r.ok) return r.json();
+        // Shopify explains a refused add (sold out, not enough stock) in
+        // "description"; show it under the button instead of failing silently.
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          var err = new Error('add failed: ' + r.status);
+          err.shopperMessage = (j && (j.description || j.message)) || '';
+          throw err;
+        });
+      })
       .then(function () {
-        // bd ioba.1: this path jumps straight to /checkout, bypassing both
-        // gated checkout buttons. Normally the item just added is a paid
-        // product, which un-gates the cart anyway — this is pure defence in
-        // case the sticky bar is ever used on a reward gift.
-        if (!window.__hmRewardGate) { window.location.href = '/checkout'; return; }
-        return fetch('/cart.js', { headers: { 'Accept': 'application/json' } })
-          .then(function (r) { return r.ok ? r.json() : null; })
+        return hmWaitForGifts(baselineKeys)
           .then(function (cart) {
-            if (cart && window.__hmRewardGate.computeGated(cart)) {
+            // bd ioba.1: this path jumps straight to /checkout, bypassing both
+            // gated checkout buttons, so run the reward gate here too.
+            if (cart && window.__hmRewardGate && window.__hmRewardGate.computeGated(cart)) {
               window.__hmRewardGate.show();
-              btn.removeAttribute('aria-busy');
-              btn.disabled = false;
+              release();
               return;
             }
-            window.location.href = '/checkout';
-          })
-          .catch(function () { window.location.href = '/checkout'; });
+            goCheckout();
+          }, goCheckout)
+          .catch(goCheckout);
       })
       .catch(function (err) {
-        if (window.console && console.warn) console.warn('[vrec-checkout]', err && err.message ? err.message : err);
-        btn.removeAttribute('aria-busy');
-        btn.disabled = false;
+        if (window.console && console.warn) console.warn(tag, err && err.message ? err.message : err);
+        if (isBuyNow) {
+          var wrap = btn.closest('.shopify-payment-button') || btn.parentNode;
+          var note = wrap.querySelector('[data-hm-buy-now-error]');
+          if (!note) {
+            note = document.createElement('p');
+            note.setAttribute('data-hm-buy-now-error', '');
+            note.setAttribute('role', 'alert');
+            note.style.margin = '8px 0 0';
+            note.style.fontSize = '13px';
+            wrap.appendChild(note);
+          }
+          note.textContent = (err && err.shopperMessage) || 'Sorry, we could not add this item. Please try again.';
+        }
+        release();
       });
+  }, true);
+
+  // Like Shopify's native button, Buy it now is disabled while the selected
+  // variant is sold out (the theme fires theme:variant:change on a switch).
+  document.addEventListener('theme:variant:change', function (ev) {
+    var v = ev.detail && ev.detail.variant;
+    var form = ev.target && ev.target.querySelector ? ev.target : document;
+    var btns = form.querySelectorAll('[data-hm-buy-now]');
+    for (var i = 0; i < btns.length; i++) {
+      if (btns[i].getAttribute('aria-busy') === 'true') continue;
+      var off = !v || v.available === false;
+      btns[i].disabled = off;
+      if (off) btns[i].setAttribute('aria-disabled', 'true'); else btns[i].removeAttribute('aria-disabled');
+    }
+  });
+
+  // A shopper coming back from checkout with the browser's back button gets
+  // the page from the back/forward cache with the button still busy.
+  window.addEventListener('pageshow', function (ev) {
+    if (!ev.persisted) return;
+    var busy = document.querySelectorAll('[data-vrec-checkout][aria-busy="true"],[data-hm-buy-now][aria-busy="true"]');
+    for (var i = 0; i < busy.length; i++) { busy[i].removeAttribute('aria-busy'); busy[i].disabled = busy[i].getAttribute('aria-disabled') === 'true'; }
   });
 
   // ============================================================

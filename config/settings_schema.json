@@ -843,6 +843,17 @@
       },
       {
         "type": "header",
+        "content": "Buy it now"
+      },
+      {
+        "type": "checkbox",
+        "id": "hm_buy_now_via_cart",
+        "label": "Buy it now adds to cart first (keeps free gifts)",
+        "info": "When on, the product page Buy it now button adds the item to the cart, waits for the free-gift app to add its gifts, then opens checkout. Items already in the cart go to checkout too. Untick to restore Shopify's native Buy it now (which skips the cart and the free gifts). bd hairmnl-theme-hqvy.",
+        "default": true
+      },
+      {
+        "type": "header",
         "content": "Sticky add to cart bar"
       },
       {
