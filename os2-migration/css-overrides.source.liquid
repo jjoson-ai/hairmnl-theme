@@ -2612,7 +2612,16 @@ body.is-reward-gated .cart__footer__additional {
    (Got it / Back to cart) is an outlined button rather than a filled one. */
 #reward-gate-modal.is-open,
 #reward-reminder-modal.is-open {
-  z-index: 30100;
+  z-index: 20100;
+}
+
+/* The gift-wrap app (ldt-gift-wrap) lifts a cart row 5 above whatever covers its
+   "Is this a gift?" box, via an inline z-index. No modal z-index can beat that,
+   so drop the lift while a reward pop-up is open. */
+html:has(#reward-gate-modal.is-open) [data-ldt-gw-lifted],
+html:has(#reward-reminder-modal.is-open) [data-ldt-gw-lifted],
+html:has(#reward-multi-modal.is-open) [data-ldt-gw-lifted] {
+  z-index: auto !important;
 }
 
 @media screen and (min-width: 768px) {
