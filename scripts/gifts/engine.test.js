@@ -139,6 +139,8 @@ test('importer reads variants from inside each product and marks bundles', () =>
   assert.strictEqual(o.choose, null);
   const auto = convert({ ...raw, gift_settings: { ...raw.gift_settings, customer_will_receive: 'auto_add_all_gifts' } });
   assert.strictEqual(auto.choose, null);
+  const two = convert({ ...raw, gift_settings: { ...raw.gift_settings, auto_add_all_quantity: { 51: 2 } } });
+  assert.strictEqual(two.gifts[0].quantity, 2);
 });
 
 test('importer refuses what it does not understand', () => {

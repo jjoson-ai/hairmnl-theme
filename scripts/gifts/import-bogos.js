@@ -58,7 +58,8 @@ function convert(offer) {
   if (offer.gift_should_the_same && offer.gift_should_the_same.status) fail(offer, 'same-as-bought gift');
   const all = s.customer_will_receive === 'auto_add_all_gifts' || Boolean(s.auto_add_all_gifts);
   if (!all && s.customer_will_receive !== 'number_of_gift_can_receive') fail(offer, s.customer_will_receive);
-  if (Object.keys(s.auto_add_all_quantity || {}).length) fail(offer, 'auto-add quantities');
+  // Keyed by the ORIGINAL gift variant.
+  const autoQty = s.auto_add_all_quantity || {};
 
   const originals = s.original_products_to_clone || [];
   const gifts = offer.gift_items.map((g) => {
@@ -72,7 +73,7 @@ function convert(offer) {
       variantId: g.variant_shopify_id,
       stockVariantId: g.original_variant_shopify_id,
       stockHandle: g.gift_product.original_product_handle,
-      quantity: qty ? Number(qty.quantity) : 1,
+      quantity: Number((all && autoQty[g.original_variant_shopify_id]) || (qty && qty.quantity) || 1),
       title: g.gift_product.title.replace(/^»\s*/, '').replace(/\s*\(100% off\)$/, ''),
     };
   });
