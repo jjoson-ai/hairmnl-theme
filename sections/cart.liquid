@@ -99,7 +99,7 @@
             cards use formless AJAX buttons (a7av.10) so they don't nest a <form>
             inside this cart <form>. The standalone section is removed from
             templates/cart.json to avoid a double render. {%- endcomment -%}
-        {% render 'vertex-recommendations', placement: 'cart_above_checkout', cart: cart, title: 'Complete Your Order' %}
+        <div data-hm-page="rail">{% render 'vertex-recommendations', placement: 'cart_above_checkout', cart: cart, title: 'Complete Your Order' %}</div>
 
         <div class="template__cart__footer" data-cart-bottom>
 
@@ -120,85 +120,7 @@
           </div>
           <div class="cart__footer__total">
             
-            <div class="cart__page__shipping">
-              {% assign free_shipping_text = block.settings.message | default: settings.message %}
-{% assign is_enable = false %}
-{% assign show_wheel = true %}
-
-{% if block.settings.show_wheel == false %}
-  {% assign show_wheel = false %}
-{% endif %}
-
-{% if block.settings.message != blank %}
-  {% assign is_enable = true %}
-{% endif %}
-
-{% if settings.show_free_shipping_message and settings.free_shipping_limit != blank and free_shipping_text != blank %}
-  {% assign is_enable = true %}
-{% endif %}
-
-{% if is_enable %}
-  {% assign limit = settings.free_shipping_limit | plus: 0 %}
-  {% assign limit_currency = limit | times: 100 %}
-  {% assign subtotal_without_currency = cart.total_price | plus: 0 | divided_by: 100 %}
-
-  {% capture left_to_spend %}
-    <span data-left-to-spend>{{ limit_currency | minus: cart.total_price | money_without_trailing_zeros }}</span>
-  {% endcapture %}
-
-  {% assign free_shipping_message = free_shipping_text | replace: '||amount||', left_to_spend %}
-  {% assign qualified_shipping_message = 'cart.general.qualified_shipping_message' | t %}
-  {% assign class_message = '' %}
-
-  {% if subtotal_without_currency >= limit %}
-    {% if qualified_shipping_message != blank %}
-      {% assign class_message = 'is-success' %}
-    {% else %}
-      {% assign class_message = 'is-hidden' %}
-    {% endif %}
-  {% elsif subtotal_without_currency == 0 %}
-    {% comment %} {% assign class_message = 'is-hidden' %} {% endcomment %}
-  {% endif %}
-
-  <p class="cart__message {{ class_message }}" data-cart-message="{% if qualified_shipping_message != blank %}true{% else %}false{% endif %}" data-limit="{{ limit }}">
-    {% if show_wheel %}  
-      {% assign percent = limit | minus: subtotal_without_currency | times: 100 | divided_by: limit %}
-      {% assign percent = 100 | minus: percent %}
-
-      {% if percent > 100 %}
-        {% assign percent = 100 %}
-      {% endif %}
-
-      <small class="cart__graph">
-        {% for i in (1..6) %}
-          <small class="cart__graph-dot cart__graph-dot--{{ i }}"></small>
-        {% endfor %}
-        {%- assign stroke_dashoffset = '87.96459430051421' -%}
-        {%- if settings.cart_style == 'compatible' -%}
-          {%- assign math_pi = 3.14159265359 -%}
-          {%- assign stroke_circumference = 28 | times: math_pi -%}
-          {%- assign stroke_calculate = percent | times: stroke_circumference -%}
-          {%- assign stroke_calculate = stroke_calculate | divided_by: 100 | divided_by: 2 -%}
-          {%- assign stroke_dashoffset = stroke_circumference | minus: stroke_calculate -%}
-        {%- endif -%}
-        
-        <svg height="18" width="18">
-          <circle r="7" cx="9" cy="9" />
-          <circle class="cart__graph-progress" stroke-dasharray="87.96459430051421 87.96459430051421" style="stroke-dashoffset: {{ stroke_dashoffset }}" data-cart-progress data-percent="{{ percent }}" r="7" cx="9" cy="9" />
-        </svg>
-      </small>
-    {% endif %}
-
-    {% if qualified_shipping_message != blank %}
-      <span class="cart__message-success">{{ qualified_shipping_message }}</span>
-    {% endif %}
-
-    <span class="cart__message-default">
-      {{ free_shipping_message }}
-    </span>
-  </p>
-{% endif %}
-            </div>
+            <div class="cart__page__shipping" data-hm-page="ship">{% render 'hm-free-shipping' %}</div>
             
             <div class="page__footer__subtotal" data-cart-subtotal>
               {% render 'cart-subtotal' %}
@@ -243,5 +165,10 @@
         </div>
       </div>
     </form>
+  </div>
+  {%- comment -%} crtfx: phone Check Out bar. It clicks the real button above. {%- endcomment -%}
+  <div class="hm-bar" data-hm-bar{% if cart.item_count == 0 %} hidden{% endif %}>
+    <span class="hm-bar__total" data-hm-bar-total>{{ cart.total_price | money }}</span>
+    <button type="button" class="btn btn--primary uppercase">{{ 'cart.general.checkout' | t }}</button>
   </div>
 </div>

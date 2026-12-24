@@ -1,0 +1,3 @@
+{%- comment -%} For assets/hm-cart-fixes.js: the cart page's free-shipping line and recommendations. {%- endcomment -%}
+<div data-hm-part="ship">{% render 'hm-free-shipping' %}</div>
+<div data-hm-part="rail">{% render 'vertex-recommendations', placement: 'cart_above_checkout', cart: cart, title: 'Complete Your Order' %}</div>

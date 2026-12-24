@@ -1,0 +1,53 @@
+{%- comment -%}
+  Free-shipping line for the cart page and slide-out. The only copy of the rules in the theme:
+  assets/hm-cart-fixes.js re-fetches it after cart changes instead of repeating them.
+  Rules mirror the shipping-rate Worker (seo-platform infra/shipping-rates-worker/src/config.json):
+  free prepaid shipping in Metro Manila from the theme's free_shipping_limit, elsewhere from
+  PHP 3,800; a paid Kerastase item is free in Metro Manila at any value, and elsewhere from
+  the Metro Manila limit. Reward items do not count.
+{%- endcomment -%}
+{%- if settings.show_free_shipping_message and settings.free_shipping_limit != blank -%}
+  {%- liquid
+    assign mm = settings.free_shipping_limit | plus: 0 | times: 100
+    assign nationwide = 380000
+    assign total = cart.total_price
+    assign has_kr = false
+    for item in cart.items
+      if item.product.tags contains 'hrewards'
+        assign total = total | minus: item.final_line_price
+      else
+        assign vendor = item.vendor | downcase
+        if vendor contains 'rastase' and item.final_price > 0
+          assign has_kr = true
+        endif
+      endif
+    endfor
+    assign target = nationwide
+    if has_kr or total < mm
+      assign target = mm
+    endif
+    assign left = target | minus: total
+  -%}
+  {%- if total > 0 -%}
+    <div class="hm-ship" role="status">
+      <p class="hm-ship__text">
+        {%- if has_kr -%}
+          {%- if total >= mm -%}
+            Free prepaid shipping anywhere in the Philippines.
+          {%- else -%}
+            Free prepaid shipping in Metro Manila. Add <strong>{{ left | money_without_trailing_zeros }}</strong> more for free shipping outside it.
+          {%- endif -%}
+        {%- elsif total < mm -%}
+          Add <strong>{{ left | money_without_trailing_zeros }}</strong> more for free prepaid shipping in Metro Manila. Outside Metro Manila it starts at {{ nationwide | money_without_trailing_zeros }}.
+        {%- elsif total < nationwide -%}
+          Free prepaid shipping in Metro Manila. Add <strong>{{ left | money_without_trailing_zeros }}</strong> more for free shipping elsewhere.
+        {%- else -%}
+          Free prepaid shipping anywhere in the Philippines.
+        {%- endif -%}
+      </p>
+      {%- if left > 0 -%}
+        <progress class="hm-ship__bar" max="{{ target }}" value="{{ total }}" aria-hidden="true"></progress>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+{%- endif -%}
