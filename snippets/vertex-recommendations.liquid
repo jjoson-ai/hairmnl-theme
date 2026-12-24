@@ -9,9 +9,14 @@
   |--------------------------|-----------------------------------------------------|
   | pdp_below_atc            | product.metafields.vertex.recs                      |
   | pdp_below_description    | product.metafields.vertex.recs (ranks 2-6 probe — see below) |
-  | cart_above_checkout      | cart.items[0].vertex.cart_recs → .recs fallback     |
+  | cart_above_checkout      | .cart_recs or .recs of up to 3 paid cart items      |
   | home_below_hero          | customer.vertex.recommended_for_you → shop.trending |
-  | cart_drawer_below_items  | cart.items[0].vertex.recs (v1 fallback)             |
+  | cart_drawer_below_items  | same as cart_above_checkout                         |
+
+  Products store 12 picks and a rail shows up to 8. A pick that can't be shown
+  (sold out, free, hidden, already in the cart) is skipped and the next one
+  takes its place. With no picks at all, the rail shows the shop's best sellers
+  (shop.metafields.vertex.homepage_trending) and says so in the heading.
 
   ── Arguments ────────────────────────────────────────────────────────────
     placement  {String}   — slot identifier (required; defaults to 'unknown')
@@ -85,14 +90,41 @@
         assign rec_source   = 'metafield_recs_r2_6'
       endif
 
-    when 'cart_above_checkout'
-      if cart and cart.items.first
-        if cart.items.first.product.metafields.vertex.cart_recs
-          assign rec_products = cart.items.first.product.metafields.vertex.cart_recs.value
+    when 'cart_above_checkout', 'cart_drawer_below_items'
+      comment
+        bd seo-platform-78ptc: picks from up to 3 cart items, not only the first,
+        taken in turns: everyone's 1st pick, then everyone's 2nd, and so on.
+        Free gifts are not asked for picks. rec_products becomes a list of
+        handles here; the loop below accepts handles as well as metafield rows.
+      endcomment
+      if cart and cart.item_count > 0
+        assign vx_seen = '|'
+        for rank in (0..11)
+          assign vx_items_used = 0
+          for li in cart.items
+            if li.final_price == 0
+              continue
+            endif
+            assign vx_li_recs = li.product.metafields.vertex.cart_recs.value | default: li.product.metafields.vertex.recs.value
+            if vx_li_recs == blank
+              continue
+            endif
+            assign vx_handle = vx_li_recs[rank].handle
+            if vx_handle != blank
+              assign vx_needle = '|' | append: vx_handle | append: '|'
+              unless vx_seen contains vx_needle
+                assign vx_seen = vx_seen | append: vx_handle | append: '|'
+              endunless
+            endif
+            assign vx_items_used = vx_items_used | plus: 1
+            if vx_items_used == 3
+              break
+            endif
+          endfor
+        endfor
+        if vx_seen != '|'
+          assign rec_products = vx_seen | remove_first: '|' | split: '|'
           assign rec_source   = 'metafield'
-        elsif cart.items.first.product.metafields.vertex.recs
-          assign rec_products = cart.items.first.product.metafields.vertex.recs.value
-          assign rec_source   = 'metafield_fallback'
         endif
       endif
 
@@ -107,12 +139,6 @@
         endcomment
         assign rec_products = shop.metafields.vertex.homepage_trending.value
         assign rec_source   = 'trending'
-      endif
-
-    when 'cart_drawer_below_items'
-      if cart and cart.items.first and cart.items.first.product.metafields.vertex.recs
-        assign rec_products = cart.items.first.product.metafields.vertex.recs.value
-        assign rec_source   = 'metafield'
       endif
 
     else
@@ -144,24 +170,28 @@
   endcase
 
   comment
-    Fallback to sample products so the slot is always visually populated,
-    even when the precompute model hasn't written its metafield yet (or
-    the metafield is empty / all handles failed to resolve). Two failure
-    modes both need this fallback:
-      • metafield missing entirely → rec_products is empty string ('')
-      • metafield present but empty array → rec_products is [] (truthy
-        in Liquid, so `unless rec_products` wouldn't fire)
-    Hence the explicit size check, not just truthiness.
+    No picks for this page: show the shop's best sellers and call them that.
+    Never random products (bd seo-platform-78ptc): the old fallback put 4 random
+    items under "Complete Your Routine". The explicit size check is needed
+    because an empty list [] is truthy in Liquid. No best sellers either: the
+    section is not rendered.
   endcomment
   assign rec_products_size = rec_products.size | default: 0
-  if rec_products_size == 0
-    for col in collections
-      if col.products.size >= 4
-        assign rec_products = col.products | sample: 4
-        assign rec_source   = 'fallback_sample'
-        break
-      endif
-    endfor
+  if rec_products_size == 0 and shop.metafields.vertex.homepage_trending
+    assign rec_products = shop.metafields.vertex.homepage_trending.value
+    assign rec_source   = 'fallback_trending'
+    assign rec_offset   = 0
+  endif
+
+  comment
+    The heading must match what is in the rail: best sellers are not "for you",
+    and not the rest of a routine.
+  endcomment
+  assign vx_title_lower = rec_title | downcase
+  if rec_source == 'fallback_trending'
+    assign rec_title = 'Popular Right Now'
+  elsif rec_source == 'trending' and vx_title_lower contains 'for you'
+    assign rec_title = 'Popular Right Now'
   endif
 
   assign card_count = rec_products.size | default: 0
@@ -172,13 +202,15 @@
   actually rendered (avoids "header-with-no-cards" when every metafield
   handle resolves to a deleted/unpublished product).
 
-  Two iteration shapes:
-  1. Sample-fallback path → rec_products is a list of Shopify Product
-     objects (from `collections | sample: 4`). entry.url is set.
-  2. Metafield path → rec_products is a parsed JSON array of dicts
+  Two iteration shapes, both resolved via all_products[handle]:
+  1. Metafield path → rec_products is a parsed JSON array of dicts
      {id, handle, vendor, score, final_score, margin_pct} written by
-     precompute (type: "json", not list.product_reference). entry.url
-     is nil; we resolve via all_products[entry.handle].
+     precompute (type: "json", not list.product_reference).
+  2. Cart path → rec_products is a plain list of handles.
+
+  Shopify resolves at most 20 different all_products handles per page, shared
+  by every rail on it. So picks we can rule out by handle alone (hidden, in the
+  cart) are skipped BEFORE the lookup, and the loop stops at rec_limit cards.
 {%- endcomment -%}
 {%- comment -%}
   J11 S22 (bd 2i8b.76, web-team 2026-06-11): render-time exclusion guard.
@@ -208,15 +240,23 @@
   {%- endfor -%}
 {%- endif -%}
 {%- capture rail_html -%}
-  {%- for entry in rec_products limit: rec_limit offset: rec_offset -%}
+  {%- assign rec_shown = 0 -%}
+  {%- for entry in rec_products offset: rec_offset -%}
+    {%- if rec_shown >= rec_limit -%}{%- break -%}{%- endif -%}
+    {%- assign rec_handle = entry.handle | default: entry -%}
+    {%- comment -%} Layer 3 of the engine's exclude system (precompute/exclude_lookup.py):
+        the operator-managed exclude list, mirrored to
+        shop.metafields.vertex.excluded_handles every 15 min (J11 S22). {%- endcomment -%}
+    {%- if vx_excluded_handles and vx_excluded_handles contains rec_handle -%}{%- continue -%}{%- endif -%}
+    {%- comment -%} J16 S10/S11: skip products already in the cart. {%- endcomment -%}
+    {%- assign rec_cart_needle = '|' | append: rec_handle | append: '|' -%}
+    {%- if vx_cart_handles contains rec_cart_needle -%}{%- continue -%}{%- endif -%}
+    {%- comment -%} Best sellers can include the product being viewed. {%- endcomment -%}
+    {%- if placement contains 'pdp' and product and product.handle == rec_handle -%}{%- continue -%}{%- endif -%}
     {%- assign rec_p = nil -%}
-    {%- if entry.url -%}
-      {%- assign rec_p = entry -%}
-    {%- else -%}
-      {%- assign resolved = all_products[entry.handle] -%}
-      {%- if resolved and resolved.handle != blank -%}
-        {%- assign rec_p = resolved -%}
-      {%- endif -%}
+    {%- assign resolved = all_products[rec_handle] -%}
+    {%- if resolved and resolved.handle != blank -%}
+      {%- assign rec_p = resolved -%}
     {%- endif -%}
     {%- if rec_p -%}
       {%- assign rec_skip = false -%}
@@ -226,17 +266,8 @@
       {%- if rec_title_head == '»' or rec_p.title contains '% off' or rec_p.title contains '% OFF' -%}{%- assign rec_skip = true -%}{%- endif -%}
       {%- if rec_p.vendor contains 'Backbar' or rec_p.vendor contains 'backbar' -%}{%- assign rec_skip = true -%}{%- endif -%}
       {%- if rec_p.tags contains 'bb exclusive' or rec_p.tags contains 'hm salon professional' -%}{%- assign rec_skip = true -%}{%- endif -%}
-      {%- comment -%} Layer 3 of the engine's exclude system (precompute/exclude_lookup.py):
-          the operator-managed Google-Sheet exclude list, mirrored to
-          shop.metafields.vertex.excluded_handles every 15 min. This consult was
-          designed-in but never wired into the theme widget until J11 S22. {%- endcomment -%}
-      {%- if vx_excluded_handles and vx_excluded_handles contains rec_p.handle -%}{%- assign rec_skip = true -%}{%- endif -%}
-      {%- comment -%} J16 S10/S11: skip products already in the cart. {%- endcomment -%}
-      {%- if vx_cart_handles != '' -%}
-        {%- capture rec_cart_needle -%}|{{ rec_p.handle }}|{%- endcapture -%}
-        {%- if vx_cart_handles contains rec_cart_needle -%}{%- assign rec_skip = true -%}{%- endif -%}
-      {%- endif -%}
       {%- unless rec_skip -%}
+        {%- assign rec_shown = rec_shown | plus: 1 -%}
         {%- render 'vertex-rec-card', product: rec_p, placement: placement -%}
         {%- comment -%} bd 62z: accumulate only the IDs actually rendered (post-filter),
            so data-vertex-products matches what the shopper really sees. {%- endcomment -%}
