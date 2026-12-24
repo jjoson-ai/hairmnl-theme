@@ -9,11 +9,14 @@
 
   var script = document.currentScript;
   var Engine = window.HMGiftEngine;
-  var CHOICES = 'hm-gift-choices';
+  var STATE = 'hm-gift-state';
+  var MAX_WRITES = 5; // rounds of cart writes allowed in 10 seconds, so a fault can't loop
   var offersPromise = null;
   var stock = {};
   var running = false;
   var again = false;
+  var failed = {}; // gifts Shopify refused on this page
+  var writes = [];
 
   function json(url, options) {
     return fetch(url, options).then(function (r) {
@@ -30,23 +33,44 @@
     });
   }
 
-  function readChoices() {
-    try { return JSON.parse(localStorage.getItem(CHOICES)) || {}; } catch (e) {
-      console.warn('[hm-gifts] choices unreadable', e);
-      return {};
+  // What we remember about one cart: picked gifts, gifts it held after our last pass, and
+  // gifts the shopper took out. A new cart starts clean.
+  function readState(cart) {
+    var token = String(cart.token || '').split('?')[0];
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(STATE)); } catch (e) {
+      console.warn('[hm-gifts] saved state unreadable', e);
+    }
+    return saved && saved.cart === token ? saved : { cart: token, choices: {}, held: [], declined: [] };
+  }
+
+  function saveState(state) {
+    try { localStorage.setItem(STATE, JSON.stringify(state)); } catch (e) {
+      console.warn('[hm-gifts] state not saved', e);
     }
   }
 
+  // A gift we had put in the cart that is gone was taken out by the shopper: leave it out.
+  function noteRemovals(state, items) {
+    var gone = state.held.filter(function (id) {
+      return !items.some(function (i) { return i.variant_id === id; });
+    });
+    state.held = state.held.filter(function (id) { return gone.indexOf(id) === -1; });
+    state.declined = state.declined.concat(gone);
+    Object.keys(state.choices).forEach(function (offerId) {
+      state.choices[offerId] = state.choices[offerId].filter(function (id) { return gone.indexOf(id) === -1; });
+    });
+  }
+
   // A gift already in the cart counts as chosen, e.g. after storage was cleared.
-  function choicesFor(items) {
+  function choicesFor(items, state) {
     var choices = {};
     items.forEach(function (i) {
       var from = i.properties && i.properties[Engine.PROPERTY];
       if (!from) return;
       from.split(',').forEach(function (id) { (choices[id] = choices[id] || []).push(i.variant_id); });
     });
-    var stored = readChoices();
-    Object.keys(stored).forEach(function (id) { choices[id] = stored[id]; });
+    Object.keys(state.choices).forEach(function (id) { choices[id] = state.choices[id]; });
     return choices;
   }
 
@@ -72,6 +96,7 @@
   }
 
   function available(gift) {
+    if (failed[gift.variantId]) return false;
     var p = stock[gift.stockHandle];
     return Boolean(p && p[gift.stockVariantId]); // unknown stock: do not give it away
   }
@@ -86,8 +111,20 @@
     });
   }
 
-  function evaluate(list, items) {
-    return Engine.evaluate({ offers: list, items: items, now: Date.now(), choices: choicesFor(items), available: available });
+  function evaluate(list, cart) {
+    var state = readState(cart);
+    noteRemovals(state, cart.items);
+    var result = Engine.evaluate({
+      offers: list, items: cart.items, now: Date.now(), choices: choicesFor(cart.items, state), available: available,
+    });
+    // Once a declined gift is no longer earned, forget it: earning it again adds it again.
+    state.declined = state.declined.filter(function (id) {
+      return result.desired.some(function (d) { return d.variantId === id; });
+    });
+    result.desired = result.desired.filter(function (d) { return state.declined.indexOf(d.variantId) === -1; });
+    result.declined = state.declined;
+    saveState(state);
+    return result;
   }
 
   function sync() {
@@ -103,9 +140,11 @@
         return Engine.evaluate({ offers: [o], items: cart.items, now: Date.now() }).applied.length;
       });
       return loadStock(earnable).then(function () {
-        var result = evaluate(list, cart.items);
-        render(list, result);
-        return apply(Engine.diff(cart.items, result.desired, list));
+        var result = evaluate(list, cart);
+        render(list, result, cart);
+        return apply(Engine.diff(cart.items, result.desired, list)).then(function (after) {
+          remember(list, after || cart);
+        });
       });
     }).catch(function (e) {
       console.error('[hm-gifts]', e);
@@ -115,19 +154,44 @@
     });
   }
 
+  function remember(list, cart) {
+    var gifts = Engine.giftVariantIds(list);
+    var state = readState(cart);
+    state.held = cart.items.map(function (i) { return i.variant_id; }).filter(function (id) { return gifts[id]; });
+    saveState(state);
+  }
+
+  // Resolves to the cart after our writes, or null when nothing was written.
   function apply(changes) {
     var keys = Object.keys(changes.updates);
-    if (!keys.length && !changes.additions.length) return null;
-    var chain = keys.length ? post('/cart/update.js', { updates: changes.updates }) : Promise.resolve();
-    // One at a time: a sold-out gift must not stop the others.
+    if (!keys.length && !changes.additions.length) return Promise.resolve(null);
+    var now = Date.now();
+    writes = writes.filter(function (t) { return now - t < 10000; });
+    if (writes.length >= MAX_WRITES) {
+      console.error('[hm-gifts] stopped: the cart keeps changing', changes);
+      return Promise.resolve(null);
+    }
+    writes.push(now);
+
+    var wrote = false;
+    function done() { wrote = true; }
+    var chain = keys.length ? post('/cart/update.js', { updates: changes.updates }).then(done) : Promise.resolve();
+    // One at a time: a sold-out gift must not stop the others, and is not tried again.
     changes.additions.forEach(function (item) {
-      chain = chain.then(function () { return post('/cart/add.js', { items: [item] }); }).catch(function (e) {
-        console.warn('[hm-gifts] could not add gift', item.id, e);
+      chain = chain.then(function () {
+        return post('/cart/add.js', { items: [item] }).then(done, function (e) {
+          failed[item.id] = true;
+          console.warn('[hm-gifts] could not add gift', item.id, e);
+        });
       });
     });
-    return chain.then(function () { return json('/cart.js'); }).then(function (cart) {
+    return chain.then(function () {
+      return wrote ? json('/cart.js') : null;
+    }).then(function (cart) {
+      if (!cart) return null;
       document.dispatchEvent(new CustomEvent('theme:cart:change', { detail: { cart: cart }, bubbles: true }));
       document.dispatchEvent(new CustomEvent('theme:cart:reload', { bubbles: true }));
+      return cart;
     });
   }
 
@@ -139,7 +203,7 @@
   }
 
   // Plain first version. The look waits for the Figma prototype (bgs.6).
-  function render(list, result) {
+  function render(list, result, cart) {
     var byId = {};
     list.forEach(function (o) { byId[o.id] = o; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-cart-form]'), function (form) {
@@ -169,20 +233,41 @@
           var button = el('button', 'hm-gifts__option', (on ? '✓ ' : '') + gift.title);
           button.type = 'button';
           button.setAttribute('aria-pressed', on ? 'true' : 'false');
-          button.addEventListener('click', function () { choose(picker, gift.variantId); });
+          button.addEventListener('click', function () { choose(cart, picker, gift.variantId); });
           group.appendChild(button);
         });
         box.appendChild(group);
       });
+      result.declined.forEach(function (id) {
+        var gift = giftById(list, id);
+        var back = el('button', 'hm-gifts__option', 'Add back free gift: ' + gift.title);
+        back.type = 'button';
+        back.addEventListener('click', function () { undecline(cart, id); });
+        box.appendChild(back);
+      });
     });
   }
 
-  function choose(picker, variantId) {
-    var all = readChoices();
+  function giftById(list, id) {
+    var found = null;
+    list.forEach(function (o) { o.gifts.forEach(function (g) { if (g.variantId === id) found = g; }); });
+    return found;
+  }
+
+  function undecline(cart, variantId) {
+    var state = readState(cart);
+    state.declined = state.declined.filter(function (id) { return id !== variantId; });
+    saveState(state);
+    sync();
+  }
+
+  function choose(cart, picker, variantId) {
+    var state = readState(cart);
     var chosen = picker.chosen.filter(function (id) { return id !== variantId; });
     if (chosen.length === picker.chosen.length) chosen.push(variantId);
-    all[picker.offerId] = chosen.slice(-picker.slots);
-    localStorage.setItem(CHOICES, JSON.stringify(all));
+    state.choices[picker.offerId] = chosen.slice(-picker.slots);
+    state.declined = state.declined.filter(function (id) { return id !== variantId; });
+    saveState(state);
     sync();
   }
 

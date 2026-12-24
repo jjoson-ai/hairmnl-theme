@@ -19,13 +19,18 @@ Tickets: bd `seo-platform-bgs` (in seo-platform).
 
 ## Not the same as BOGOS yet
 
-- BOGOS sells untracked ₱0 copies of gift products. Who lowers the original's stock is not confirmed (bgs.4).
-- The 14 mix-and-match bundles are separate Shopify discounts, not part of this engine (bgs.7).
+- BOGOS sells untracked ₱0 copies of gift products and takes the original's stock on every order
+  (admin adjustment history, Dec 25). Our own stock job must take over at the switch (bgs.4).
+- The 14 mix-and-match bundles are not in the offers file. All give a free item, so they can
+  probably be rules here (bgs.7).
+- A gift the shopper takes out stays out for that cart; an "Add back" button returns it.
+- The ₱0 copies can be bought by link without the cart script, as with BOGOS today. The order
+  report in seo-platform (`gift_orders.py`) lists those as extra gifts.
 
 ## Trying it on a preview theme
 
 1. Make `assets/hm-gift-offers.json` with the importer (command at the top of `import-bogos.js`).
-   It is not committed: offers change weekly. Without it the cart script does nothing.
+   Offers change weekly, so make it again first. 45 of the 46 committed ones end Dec 31, 2026.
 2. Push the branch to an unpublished theme.
 3. In that theme: turn the BOGOS app embed off, then turn "Use our own free gifts" on.
 

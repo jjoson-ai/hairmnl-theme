@@ -109,6 +109,11 @@
         </div>
 
         <div class="cart__items__quantity">
+          {% if line_item.properties._hm_gift %}
+          {%- comment -%} Our own free gifts: the rules set the quantity. updates[] must stay, one per row. {%- endcomment -%}
+          <p class="small">Free gift × {{ line_item.quantity }}</p>
+          <input type="hidden" name="updates[]" value="{{ line_item.quantity }}">
+          {% else %}
           <div class="quantity__wrapper" data-quantity-selector>
             <button class="quantity__button quantity__button--minus" data-decrease-quantity>&minus;</button>
             <label for="updates_{{ line_item.key }}" class="visually-hidden">{{ 'cart.label.quantity' | t }}</label>
@@ -126,6 +131,7 @@
               value="{{ line_item.quantity }}"/>
             <button class="quantity__button quantity__button--plus" data-increase-quantity>+</button>
           </div>
+          {% endif %}
         </div>
 
        <div class="cart__items__total">

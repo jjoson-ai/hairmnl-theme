@@ -13,8 +13,10 @@ const offers = [{
   gifts: [{ variantId: 100, stockVariantId: 101, stockHandle: 'g', quantity: 1, title: 'G' }],
 }];
 
-function store(inStock) {
+function store(inStock, refuseGift) {
   let items = [{ key: 'k1', variant_id: 1, quantity: 1, vendor: 'A', original_line_price: 100, properties: {} }];
+  let token = 'cart-1?key=x';
+  const saved = {};
   const listeners = [];
   const writes = [];
   const reply = (body, text) => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(body), text: () => Promise.resolve(text) });
@@ -22,17 +24,18 @@ function store(inStock) {
     const body = options && JSON.parse(options.body);
     if (body) writes.push([url, body]);
     if (url === 'offers') return reply({ offers });
-    if (url === '/cart.js') return reply({ items: structuredClone(items) });
+    if (url === '/cart.js') return reply({ token, items: structuredClone(items) });
     if (url.startsWith('/cart?')) return reply(null, JSON.stringify(Object.fromEntries(items.map((i) => [i.key, i.variant_id === 1 ? [7] : []]))));
     if (url === '/products/g.js') return reply({ variants: [{ id: 101, available: inStock }] });
+    if (url === '/cart/add.js' && refuseGift) return Promise.resolve({ ok: false, status: 422 });
     if (url === '/cart/add.js') body.items.forEach((i) => items.push({ key: 'k' + i.id, variant_id: i.id, quantity: i.quantity, properties: i.properties, original_line_price: 0 }));
     if (url === '/cart/update.js') items = items.map((i) => ({ ...i, quantity: body.updates[i.key] ?? i.quantity })).filter((i) => i.quantity);
     return reply({});
   };
   const context = {
-    console, fetch, Date, JSON, Promise, Object, Array, Boolean, Math,
+    console: { warn() {}, error() {} }, fetch, Date, JSON, Promise, Object, Array, Boolean, Math,
     window: { HMGiftEngine: Engine },
-    localStorage: { getItem: () => null, setItem: () => {} },
+    localStorage: { getItem: (k) => saved[k] ?? null, setItem: (k, v) => { saved[k] = v; } },
     CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init.detail; } },
     DOMParser: class { parseFromString(text) { return { querySelector: () => ({ textContent: text }) }; } },
     document: {
@@ -47,6 +50,7 @@ function store(inStock) {
     writes, settle,
     items: () => items,
     start: () => { vm.runInNewContext(code, context); return settle(); },
+    newCart: () => { token = 'cart-2'; },
     change: (next) => { items = next(items); context.document.dispatchEvent({ type: 'theme:cart:change' }); return settle(); },
   };
 }
@@ -64,4 +68,31 @@ test('adds nothing when the gift is out of stock', async () => {
   const s = store(false);
   await s.start();
   assert.strictEqual(s.writes.length, 0);
+});
+
+const withoutGift = (items) => items.filter((i) => i.variant_id !== 100);
+const withoutBuy = (items) => items.filter((i) => i.variant_id !== 1);
+const buy = { key: 'k1', variant_id: 1, quantity: 1, vendor: 'A', original_line_price: 100, properties: {} };
+
+test('a gift the shopper takes out stays out, until it is earned again or the cart is new', async () => {
+  const s = store(true);
+  await s.start();
+  await s.change(withoutGift);
+  assert.deepStrictEqual(s.items().map((i) => i.variant_id), [1]);
+  await s.change((items) => items);
+  assert.deepStrictEqual(s.items().map((i) => i.variant_id), [1]);
+  await s.change(withoutBuy);
+  await s.change(() => [buy]);
+  assert.deepStrictEqual(s.items().map((i) => i.variant_id), [1, 100]);
+  await s.change(withoutGift);
+  s.newCart();
+  await s.change(() => [buy]);
+  assert.deepStrictEqual(s.items().map((i) => i.variant_id), [1, 100]);
+});
+
+test('a gift Shopify refuses is tried once, not in a loop', async () => {
+  const s = store(true, true);
+  await s.start();
+  await s.change((items) => items);
+  assert.strictEqual(s.writes.length, 1);
 });
