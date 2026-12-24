@@ -7,14 +7,16 @@
   renders it first; vertex-recs-instrumentation.liquid renders it on every page,
   so a cart drawer loaded later is covered too. It does its work once per page.
 
-  The side comes from the visitor id the events carry: last character even =
-  google, odd = own. scripts/picks-test-analysis.sql uses the same rule, so
-  add-to-carts and orders, which only carry the visitor id, can be split too.
-  The first answer is kept in localStorage, so a visitor never changes sides.
+  The side is kept in localStorage. The first time it comes from the last
+  character of Shopify's visitor id (odd = own), so a browser that clears its
+  storage (Safari does after 7 days) gets the same side again; without an id it
+  is drawn at random. vertex-recs-instrumentation.liquid reports the side
+  together with the id.
 
   To look at one side: add ?vx_picks=own or ?vx_picks=google to any address. That page
   sends no events and the choice is not kept.
 {%- endcomment -%}
+{%- render 'vertex-visitor-id' -%}
 <style>
   html:not(.vx-side-own) .vrec-slot[data-vx-side="own"],
   html.vx-side-own .vrec-slot[data-vx-side="google"] { display: none !important; }
@@ -25,28 +27,21 @@
   var KEY = "__vx_picks_side";
   var side = null;
   var forced = (window.location.search.match(/[?&]vx_picks=(own|google)(?:&|$)/) || [])[1];
-  if (forced) {
-    side = forced;
-    window.__vxSideForced = true;
-  } else {
-    try { side = localStorage.getItem(KEY); } catch (_) {}
-    if (side !== "own" && side !== "google") {
-      var id = null;
-      var cookie = (document.cookie || "").match(/(?:^|;\s*)_shopify_y=([^;]+)/);
-      if (cookie) id = decodeURIComponent(cookie[1]);
-      try {
-        id = id || localStorage.getItem("__vertex_vid");
-        if (!id) {
-          // Same shape and key as getVisitorId() in vertex-recs-instrumentation.
-          id = "anon-" + Math.random().toString(36).slice(2) + "-" + Date.now();
-          localStorage.setItem("__vertex_vid", id);
-        }
-      } catch (_) {}
-      side = "13579bdf".indexOf(String(id || "0").slice(-1).toLowerCase()) >= 0 ? "own" : "google";
-      try { localStorage.setItem(KEY, side); } catch (_) {}
+  try {
+    side = localStorage.getItem(KEY);
+    if (!forced && side !== "own" && side !== "google") {
+      var id = window.vxVisitorId();
+      var own = id ? parseInt(id.slice(-1), 16) % 2 === 1 : Math.random() < 0.5;
+      localStorage.setItem(KEY, own ? "own" : "google");
+      side = localStorage.getItem(KEY);
     }
+  } catch (_) {
+    side = null;
   }
-  window.__vxSide = side;
-  if (side === "own") document.documentElement.classList.add("vx-side-own");
+  // Nothing can be kept in this browser, so it can't take part: show Google's
+  // picks, as before the test, and send nothing about the rails.
+  window.__vxSideForced = !!forced || !side;
+  window.__vxSide = forced || side || "google";
+  if (window.__vxSide === "own") document.documentElement.classList.add("vx-side-own");
 })();
 </script>
