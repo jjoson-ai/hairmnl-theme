@@ -45,6 +45,13 @@
   endif
 -%}
 
+{%- comment -%}
+  crtfx: the cart page has no slide-out (sections/header.liquid skips snippets/cart-drawer.liquid here),
+  so the cart fixes have to be loaded by this section too.
+{%- endcomment -%}
+{{ 'hm-cart-fixes.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'hm-cart-fixes.js' | asset_url }}" defer></script>
+
 <div class="cart__template {{ no_ajax_class }} {{ hide_quantity }}"  data-section-id="{{ section.id }}" data-section-type="cart" data-ajax-disable="{{ ajax_disable }}">
   {% comment %} Cart is empty {% endcomment %}
   <div class="{{ empty_init }}" data-cart-empty>
