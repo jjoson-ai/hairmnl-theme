@@ -56,7 +56,9 @@ function convert(offer) {
   }
   if (s.cal_gift_for_other_rules) fail(offer, 'gift counts toward other rules');
   if (offer.gift_should_the_same && offer.gift_should_the_same.status) fail(offer, 'same-as-bought gift');
-  if (s.customer_will_receive !== 'number_of_gift_can_receive') fail(offer, s.customer_will_receive);
+  const all = s.customer_will_receive === 'auto_add_all_gifts' || Boolean(s.auto_add_all_gifts);
+  if (!all && s.customer_will_receive !== 'number_of_gift_can_receive') fail(offer, s.customer_will_receive);
+  if (Object.keys(s.auto_add_all_quantity || {}).length) fail(offer, 'auto-add quantities');
 
   const originals = s.original_products_to_clone || [];
   const gifts = offer.gift_items.map((g) => {
@@ -85,7 +87,7 @@ function convert(offer) {
     endsAt: offer.end_time || null,
     when: offer.offer_conditions.map((c) => conditionFor(offer, c)),
     gifts,
-    choose: s.auto_add_all_gifts ? null : Number(s.number_of_gift_can_receive),
+    choose: all ? null : Number(s.number_of_gift_can_receive),
   };
 }
 

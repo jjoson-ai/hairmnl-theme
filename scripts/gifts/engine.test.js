@@ -137,6 +137,8 @@ test('importer reads variants from inside each product and marks bundles', () =>
   });
   assert.deepStrictEqual(o.gifts[0], { variantId: 61, stockVariantId: 51, stockHandle: 'free-x', quantity: 1, title: 'FREE X' });
   assert.strictEqual(o.choose, null);
+  const auto = convert({ ...raw, gift_settings: { ...raw.gift_settings, customer_will_receive: 'auto_add_all_gifts' } });
+  assert.strictEqual(auto.choose, null);
 });
 
 test('importer refuses what it does not understand', () => {
