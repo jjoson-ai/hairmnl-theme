@@ -27,6 +27,8 @@
   the Custom Pixel.
 {%- endcomment -%}
 
+{%- comment -%} 50/50 test: every page needs the visitor's side, also one whose cart drawer arrives later. {%- endcomment -%}
+{%- if shop.metafields.vertex.picks_test.value.on -%}{%- render 'vertex-picks-side' -%}{%- endif -%}
 <script>
 (function () {
   if (window.__vertexRecsInstrumented) return;
@@ -86,7 +88,8 @@
   // endpoint (curl is not subject to CORS) — never the actual browser->server
   // hop. Verify transport changes with a real browser request, not a curl.
   function send(events) {
-    if (!events.length) return;
+    // __vxSideForced: someone is looking at one side with ?vx_picks=, not shopping.
+    if (!events.length || window.__vxSideForced) return;
     try {
       var body = JSON.stringify({ events: events });
       if (navigator.sendBeacon) {
@@ -124,6 +127,9 @@
     var ts = nowIso();
     for (var i = 0; i < widgets.length; i++) {
       var el = widgets[i];
+      // 50/50 test: the other side's rail is in the page but hidden.
+      var side = el.getAttribute("data-vx-side");
+      if (side && side !== window.__vxSide) continue;
       var widgetId = el.getAttribute("data-vertex-widget-id");
       var placement = el.getAttribute("data-vertex-placement") || null;
       var anchor = el.getAttribute("data-vertex-anchor-product-id") || null;
@@ -219,8 +225,32 @@
     }, true);
   }
 
+  // Adding straight from a card (the round cart button) is not a click on a
+  // link, so it was never counted. Its own event type keeps the click trend as
+  // it was. The button is hairmnl-common.js's [data-vrec-add].
+  function attachAddHandler() {
+    document.addEventListener("click", function (e) {
+      var button = e.target && e.target.closest && e.target.closest("[data-vrec-add]");
+      if (!button) return;
+      var widget = button.closest("[data-vertex-widget-id]");
+      var card = button.closest(".vrec-card[data-vertex-product-id]");
+      if (!widget || !card) return;
+      send([{
+        event_type: "vertex-rec-add",
+        visitor_id: getVisitorId(),
+        occurred_at: nowIso(),
+        product_id: card.getAttribute("data-vertex-product-id"),
+        widget_id: widget.getAttribute("data-vertex-widget-id"),
+        placement: widget.getAttribute("data-vertex-placement") || null,
+        anchor_product_id: widget.getAttribute("data-vertex-anchor-product-id") || null,
+        metadata: {},
+      }]);
+    }, true);
+  }
+
   function init() {
     attachClickHandler();
+    attachAddHandler();
     if (window.requestIdleCallback) {
       window.requestIdleCallback(fireImpressions, { timeout: 2000 });
     } else {

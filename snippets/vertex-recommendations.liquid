@@ -26,6 +26,14 @@
     title      {String}   — section heading (required for customer-facing copy)
     subtitle   {String}   — section subheading (optional)
     rationale  {String}   — dev note shown in theme editor only (never on live)
+    side       {String}   — set only by this snippet itself during the 50/50 test
+
+  ── 50/50 test of the picks (bd seo-platform-23yon) ──────────────────────
+  While shop.metafields.vertex.picks_test says on, the product, cart and drawer
+  rails are rendered twice, from vertex.picks_google and vertex.picks_own, and
+  snippets/vertex-picks-side.liquid shows each visitor one of them. Same rail,
+  same rules; only the picks differ. The nightly job writes both lists and the
+  flag, so turning the test off there returns every page to one rail.
 
   ── Safety gates ─────────────────────────────────────────────────────────
   · Empty-state: if rec_products resolves to 0 items, the entire <section>
@@ -44,6 +52,29 @@
 {%- endcomment -%}
 
 {%- liquid
+  assign vx_split = false
+  if side == blank and shop.metafields.vertex.picks_test.value.on
+    case placement
+      when 'pdp_below_atc'
+        if product.metafields.vertex.picks_google.value != blank and product.metafields.vertex.picks_own.value != blank
+          assign vx_split = true
+        endif
+      when 'cart_above_checkout', 'cart_drawer_below_items'
+        for li in cart.items
+          if li.final_price > 0 and li.product.metafields.vertex.picks_own.value != blank
+            assign vx_split = true
+            break
+          endif
+        endfor
+    endcase
+  endif
+-%}
+{%- if vx_split -%}
+  {%- render 'vertex-picks-side' -%}
+  {%- render 'vertex-recommendations', placement: placement, product: product, cart: cart, title: title, subtitle: subtitle, side: 'google' -%}
+  {%- render 'vertex-recommendations', placement: placement, product: product, cart: cart, title: title, subtitle: subtitle, side: 'own' -%}
+{%- else -%}
+{%- liquid
   assign placement    = placement | default: 'unknown'
   assign rec_title    = title     | default: 'You might also like'
   assign rec_subtitle = subtitle  | default: ''
@@ -56,9 +87,25 @@
   assign rec_handles_csv = ''
   assign rec_widget_id = placement
 
+  comment
+    50/50 test: this side's list. A list of products, not of handles, so it does
+    not count towards the 20 products a page may look up through all_products.
+  endcomment
+  assign vx_side_key = ''
+  assign vx_side_suffix = ''
+  assign vx_entries_are_products = false
+  if side != blank
+    assign vx_side_key = 'picks_' | append: side
+    assign vx_side_suffix = ':' | append: side
+  endif
+
   case placement
     when 'pdp_below_atc'
-      if product and product.metafields.vertex.recs
+      if side != blank
+        assign rec_products = product.metafields.vertex[vx_side_key].value
+        assign rec_source   = 'metafield'
+        assign vx_entries_are_products = true
+      elsif product and product.metafields.vertex.recs
         assign rec_products = product.metafields.vertex.recs.value
         assign rec_source   = 'metafield'
       endif
@@ -105,11 +152,20 @@
             if li.final_price == 0
               continue
             endif
-            assign vx_li_recs = li.product.metafields.vertex.cart_recs.value | default: li.product.metafields.vertex.recs.value
+            assign vx_li_recs = nil
+            if side != blank
+              assign vx_li_recs = li.product.metafields.vertex[vx_side_key].value
+            endif
+            if vx_li_recs == blank
+              assign vx_li_recs = li.product.metafields.vertex.cart_recs.value | default: li.product.metafields.vertex.recs.value
+            endif
             if vx_li_recs == blank
               continue
             endif
-            assign vx_handle = vx_li_recs[rank].handle
+            assign vx_handle = nil
+            for vx_pick in vx_li_recs offset: rank limit: 1
+              assign vx_handle = vx_pick.handle
+            endfor
             if vx_handle != blank
               assign vx_needle = '|' | append: vx_handle | append: '|'
               unless vx_seen contains vx_needle
@@ -177,6 +233,12 @@
     section is not rendered.
   endcomment
   assign rec_products_size = rec_products.size | default: 0
+  if vx_entries_are_products
+    comment
+      A side is only rendered when its list is there; see vx_split.
+    endcomment
+    assign rec_products_size = 1
+  endif
   if rec_products_size == 0 and shop.metafields.vertex.homepage_trending
     assign rec_products = shop.metafields.vertex.homepage_trending.value
     assign rec_source   = 'fallback_trending'
@@ -195,6 +257,9 @@
   endif
 
   assign card_count = rec_products.size | default: 0
+  if vx_entries_are_products
+    assign card_count = 1
+  endif
 -%}
 
 {%- comment -%}
@@ -254,7 +319,18 @@
     {%- comment -%} Best sellers can include the product being viewed. {%- endcomment -%}
     {%- if placement contains 'pdp' and product and product.handle == rec_handle -%}{%- continue -%}{%- endif -%}
     {%- assign rec_p = nil -%}
-    {%- assign resolved = all_products[rec_handle] -%}
+    {%- assign resolved = nil -%}
+    {%- if vx_entries_are_products -%}
+      {%- assign resolved = entry -%}
+    {%- elsif side != blank -%}
+      {%- for li in cart.items -%}
+        {%- for vx_pick in li.product.metafields.vertex[vx_side_key].value -%}
+          {%- if vx_pick.handle == rec_handle -%}{%- assign resolved = vx_pick -%}{%- break -%}{%- endif -%}
+        {%- endfor -%}
+        {%- if resolved -%}{%- break -%}{%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+    {%- if resolved == nil -%}{%- assign resolved = all_products[rec_handle] -%}{%- endif -%}
     {%- if resolved and resolved.handle != blank -%}
       {%- assign rec_p = resolved -%}
     {%- endif -%}
@@ -300,7 +376,8 @@
 
 <section
   class="vrec-slot vrec-slot--{{ placement }}"
-  data-vertex-placement="{{ placement }}"
+  data-vertex-placement="{{ placement }}{{ vx_side_suffix }}"
+  {% if side != blank %}data-vx-side="{{ side }}"{% endif %}
   data-vertex-anchor="{% if product %}{{ product.id }}{% endif %}"
   data-vertex-product-id="{% if product %}{{ product.id }}{% endif %}"
   data-vertex-source="{{ rec_source }}"
@@ -308,7 +385,7 @@
   data-vertex-anchor-product-id="{% if product %}{{ product.id }}{% endif %}"
   data-vertex-products="{{ rec_ids_csv | split: ',' | join: ',' }}"
   data-vertex-handles="{{ rec_handles_csv | split: ',' | join: ',' }}"
-  aria-labelledby="vrec-title-{{ placement }}"
+  aria-labelledby="vrec-title-{{ placement }}{{ side }}"
 >
   <header class="vrec-slot__header">
     {%- comment -%}
@@ -317,7 +394,7 @@
       (collection sliders, "Best Sellers", etc). The mockup's custom
       Cormorant Garamond was visually inconsistent with the live site.
     {%- endcomment -%}
-    <h2 id="vrec-title-{{ placement }}"
+    <h2 id="vrec-title-{{ placement }}{{ side }}"
         class="h2--body section-header__title vrec-slot__title">{{ rec_title }}</h2>
     {%- if rec_subtitle != '' -%}
       <p class="vrec-slot__subtitle">{{ rec_subtitle }}</p>
@@ -412,4 +489,5 @@
   })();
 </script>
 
+{%- endif -%}
 {%- endif -%}

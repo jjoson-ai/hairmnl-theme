@@ -22,10 +22,15 @@ end
 class VertexRailTest < Minitest::Test
   TEMPLATE = "{% render 'vertex-recommendations', placement: placement, product: product, cart: cart, title: title %}"
 
-  def product(handle, recs: nil, **extra)
+  # google:/own: are the 50/50 test's lists: products, not handles.
+  def product(handle, recs: nil, google: nil, own: nil, **extra)
     base = { "id" => handle.hash.abs, "handle" => handle, "title" => handle, "available" => true, "price" => 90_000,
              "vendor" => "Davines", "tags" => [], "metafields" => { "vertex" => {} } }
     base["metafields"]["vertex"]["recs"] = { "value" => recs.map { |h| { "handle" => h } } } if recs
+    { "picks_google" => google, "picks_own" => own }.each do |key, handles|
+      next unless handles
+      base["metafields"]["vertex"][key] = { "value" => handles.map { |h| h.is_a?(Hash) ? h : product(h) } }
+    end
     base.merge(extra.transform_keys(&:to_s))
   end
 
@@ -37,11 +42,12 @@ class VertexRailTest < Minitest::Test
     { "items" => lines, "item_count" => lines.size }
   end
 
-  def render(placement, title: "Complete Your Routine", catalog: {}, trending: nil, excluded: [], **vars)
-    all = AllProducts.new { |h, k| h[k] = product(k) }
+  def render(placement, title: "Complete Your Routine", catalog: {}, trending: nil, excluded: [], test_on: nil, lookups: true, **vars)
+    all = AllProducts.new { |h, k| lookups ? h[k] = product(k) : raise("looked up #{k}") }
     catalog.each { |handle, extra| all[handle] = product(handle, **extra) }
     vertex = { "excluded_handles" => { "value" => excluded } }
     vertex["homepage_trending"] = { "value" => trending.map { |h| { "handle" => h } } } if trending
+    vertex["picks_test"] = { "value" => { "on" => test_on } } unless test_on.nil?
     env = { "placement" => placement, "title" => title, "all_products" => all,
             "shop" => { "metafields" => { "vertex" => vertex } } }
     env.merge!(vars.transform_keys(&:to_s))
@@ -52,6 +58,13 @@ class VertexRailTest < Minitest::Test
   end
 
   def cards = @html.scan(/\[([^\]]+)\]/).flatten.reject { |h| h.start_with?("data-") }
+
+  # {"google" => [handles shown], "own" => [...]} of a page rendered for the 50/50 test
+  def sides
+    @html.scan(/<section.*?<\/section>/m).to_h do |rail|
+      [rail[/data-vx-side="([^"]*)"/, 1], rail.scan(/\[([a-z0-9]+)\]/).flatten]
+    end
+  end
   def heading = @html[/vrec-slot__title">([^<]*)/, 1]
   def attr(name) = @html[/data-vertex-#{name}="([^"]*)"/, 1]
 
@@ -112,5 +125,51 @@ class VertexRailTest < Minitest::Test
     render("home_below_hero", title: "Recommended for You", trending: %w[b1], customer: customer)
     assert_equal %w[mine], cards
     assert_equal "Recommended for You", heading
+  end
+
+  G = (1..12).map { |i| "g#{i}" }
+  O = (1..12).map { |i| "o#{i}" }
+
+  def test_split_shows_both_lists_on_the_same_rail
+    # Nothing here may use the 20 handle lookups a page gets.
+    render("pdp_below_atc", product: product("me", recs: PICKS, google: G, own: O), test_on: true, lookups: false)
+    assert_equal({ "google" => G.first(8), "own" => O.first(8) }, sides)
+    assert_equal %w[pdp_below_atc:google pdp_below_atc:own], @html.scan(/data-vertex-placement="([^"]*)"/).flatten
+    assert_equal %w[pdp-fbt pdp-fbt], @html.scan(/data-vertex-widget-id="([^"]*)"/).flatten
+    ids = @html.scan(/ id="([^"]*)"/).flatten
+    assert_equal ids.uniq, ids
+    assert_operator @html.index("__vxSide"), :<, @html.index("<section"), "the side must be known before the rails"
+  end
+
+  def test_split_applies_the_same_filters_to_both_sides
+    sold_out = product("s1", available: false)
+    render("pdp_below_atc", product: product("me", google: [sold_out, "x", *G], own: [sold_out, "x", "free", *O]),
+           excluded: %w[free], cart: cart(line(product("x"))), test_on: true)
+    assert_equal({ "google" => G.first(8), "own" => O.first(8) }, sides)
+  end
+
+  def test_no_split_when_off_or_when_a_list_is_missing
+    both = product("me", recs: PICKS, google: G, own: O)
+    [[both, nil], [both, false], [product("me", recs: PICKS, google: G), true], [product("me", recs: PICKS, own: O), true]].each do |item, on|
+      render("pdp_below_atc", product: item, test_on: on)
+      assert_equal PICKS.first(8), cards
+      assert_equal "pdp_below_atc", attr("placement")
+      refute_includes @html, "vx-side"
+    end
+    render("home_below_hero", title: "Trending now", trending: %w[b1], test_on: true)
+    assert_equal %w[b1], cards
+  end
+
+  def test_split_cart_takes_turns_per_side
+    a = product("a", recs: PICKS, google: %w[g1 x g3], own: %w[o1 b o3])
+    b = product("b", recs: PICKS, google: %w[g4 x], own: %w[o4 x])
+    render("cart_drawer_below_items", cart: cart(line(a), line(b)), test_on: true, lookups: false)
+    assert_equal({ "google" => %w[g1 g4 x g3], "own" => %w[o1 o4 x o3] }, sides)
+  end
+
+  def test_split_cart_item_without_a_pair_gives_both_sides_the_same_picks
+    a = product("a", google: %w[g1], own: %w[o1])
+    render("cart_above_checkout", cart: cart(line(a), line(product("new", recs: %w[n1]))), test_on: true)
+    assert_equal({ "google" => %w[g1 n1], "own" => %w[o1 n1] }, sides)
   end
 end
