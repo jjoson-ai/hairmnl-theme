@@ -1076,5 +1076,20 @@
         "label": "Homepage hero: mobile image (LCP preload)"
       }
     ]
+  },
+  {
+    "name": "Free gifts (own)",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Replaces the BOGOS app. Turn the BOGOS app embed OFF in this theme before turning this on: the two would fight over gift lines."
+      },
+      {
+        "type": "checkbox",
+        "id": "hm_gifts_enabled",
+        "label": "Use our own free gifts",
+        "default": false
+      }
+    ]
   }
 ]

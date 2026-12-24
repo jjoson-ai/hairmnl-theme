@@ -1,0 +1,67 @@
+// Runs assets/hm-gifts.js against a fake storefront: gift added once, removed when unearned.
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const Engine = require('../../assets/hm-gift-engine.js');
+
+const code = fs.readFileSync(require.resolve('../../assets/hm-gifts.js'), 'utf8');
+const offers = [{
+  id: 'a', priority: 1, stopLower: false, choose: null,
+  when: [{ unit: 'quantity', min: 1, max: null, multiply: false, match: { by: 'collection', values: [7] } }],
+  gifts: [{ variantId: 100, stockVariantId: 101, stockHandle: 'g', quantity: 1, title: 'G' }],
+}];
+
+function store(inStock) {
+  let items = [{ key: 'k1', variant_id: 1, quantity: 1, vendor: 'A', original_line_price: 100, properties: {} }];
+  const listeners = [];
+  const writes = [];
+  const reply = (body, text) => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(body), text: () => Promise.resolve(text) });
+  const fetch = (url, options) => {
+    const body = options && JSON.parse(options.body);
+    if (body) writes.push([url, body]);
+    if (url === 'offers') return reply({ offers });
+    if (url === '/cart.js') return reply({ items: structuredClone(items) });
+    if (url.startsWith('/cart?')) return reply(null, JSON.stringify(Object.fromEntries(items.map((i) => [i.key, i.variant_id === 1 ? [7] : []]))));
+    if (url === '/products/g.js') return reply({ variants: [{ id: 101, available: inStock }] });
+    if (url === '/cart/add.js') body.items.forEach((i) => items.push({ key: 'k' + i.id, variant_id: i.id, quantity: i.quantity, properties: i.properties, original_line_price: 0 }));
+    if (url === '/cart/update.js') items = items.map((i) => ({ ...i, quantity: body.updates[i.key] ?? i.quantity })).filter((i) => i.quantity);
+    return reply({});
+  };
+  const context = {
+    console, fetch, Date, JSON, Promise, Object, Array, Boolean, Math,
+    window: { HMGiftEngine: Engine },
+    localStorage: { getItem: () => null, setItem: () => {} },
+    CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init.detail; } },
+    DOMParser: class { parseFromString(text) { return { querySelector: () => ({ textContent: text }) }; } },
+    document: {
+      currentScript: { getAttribute: () => 'offers' },
+      addEventListener: (type, fn) => listeners.push([type, fn]),
+      dispatchEvent: (e) => listeners.filter(([t]) => t === e.type).forEach(([, fn]) => fn(e)),
+      querySelectorAll: () => [],
+    },
+  };
+  const settle = () => new Promise((r) => setTimeout(r, 30));
+  return {
+    writes, settle,
+    items: () => items,
+    start: () => { vm.runInNewContext(code, context); return settle(); },
+    change: (next) => { items = next(items); context.document.dispatchEvent({ type: 'theme:cart:change' }); return settle(); },
+  };
+}
+
+test('adds the gift once, then removes it when the qualifying item leaves', async () => {
+  const s = store(true);
+  await s.start();
+  assert.deepStrictEqual(s.items().map((i) => [i.variant_id, i.quantity]), [[1, 1], [100, 1]]);
+  assert.strictEqual(s.writes.length, 1);
+  await s.change((items) => items.filter((i) => i.variant_id !== 1));
+  assert.deepStrictEqual(s.items(), []);
+});
+
+test('adds nothing when the gift is out of stock', async () => {
+  const s = store(false);
+  await s.start();
+  assert.strictEqual(s.writes.length, 0);
+});

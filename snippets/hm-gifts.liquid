@@ -1,0 +1,4 @@
+{%- if settings.hm_gifts_enabled -%}
+  <script src="{{ 'hm-gift-engine.js' | asset_url }}" defer></script>
+  <script src="{{ 'hm-gifts.js' | asset_url }}" data-offers="{{ 'hm-gift-offers.json' | asset_url }}" defer></script>
+{%- endif -%}

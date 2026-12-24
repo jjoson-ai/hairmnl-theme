@@ -3,6 +3,8 @@
 Tickets: bd `seo-platform-bgs` (in seo-platform).
 
 - `assets/hm-gift-engine.js`: the rules. Pure functions.
+- `assets/hm-gifts.js`, `snippets/hm-gifts.liquid`, `sections/hm-gift-cart.liquid`: the cart side.
+  Off unless the theme setting "Use our own free gifts" is on.
 - `scripts/gifts/import-bogos.js`: converts BOGOS's public storefront rules to our format.
 - Tests: `node --test scripts/gifts/*.test.js`
 
@@ -19,3 +21,13 @@ Tickets: bd `seo-platform-bgs` (in seo-platform).
 
 - BOGOS sells untracked ₱0 copies of gift products. Who lowers the original's stock is not confirmed (bgs.4).
 - The 14 mix-and-match bundles are separate Shopify discounts, not part of this engine (bgs.7).
+
+## Trying it on a preview theme
+
+1. Make `assets/hm-gift-offers.json` with the importer (command at the top of `import-bogos.js`).
+   It is not committed: offers change weekly. Without it the cart script does nothing.
+2. Push the branch to an unpublished theme.
+3. In that theme: turn the BOGOS app embed off, then turn "Use our own free gifts" on.
+
+Still open: Buy it now skips the cart, so it skips gifts; the gift picker and progress bar are unstyled
+until the Figma prototype (bgs.6).
