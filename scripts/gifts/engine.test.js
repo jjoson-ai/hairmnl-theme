@@ -1,0 +1,147 @@
+// node --test scripts/gifts/
+// Offers and ids below are trimmed copies of live BOGOS rules (public storefront data).
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert');
+const { evaluate, diff } = require('../../assets/hm-gift-engine.js');
+const { convert } = require('./import-bogos.js');
+
+const NOW = Date.parse('2026-12-25T00:00:00Z');
+const gift = (variantId, extra) => ({ variantId, stockVariantId: variantId + 1, quantity: 1, title: 'g', ...extra });
+const offer = (id, extra) => ({ id, title: id, priority: 10, stopLower: false, choose: null, ...extra });
+const rule = (match, extra) => ({ unit: 'quantity', min: 1, max: null, multiply: false, match, ...extra });
+const vendor = (...values) => ({ by: 'vendor', values });
+const variant = (...values) => ({ by: 'variant', values });
+const line = (variant_id, quantity, vendorName, price, extra) => ({
+  key: 'k' + variant_id, variant_id, quantity, vendor: vendorName,
+  original_line_price: price * 100 * quantity, properties: {}, ...extra,
+});
+
+const lpMask = gift(100);
+const krSerum = gift(200);
+const krDrops = gift(300);
+const k18Mask = gift(400);
+const lp = offer('lp', { choose: 2, when: [rule({ by: 'collection', values: [7] })], gifts: [lpMask] });
+const krGenesis = offer('genesis', { when: [rule({ by: 'collection', values: [8] })], gifts: [krDrops] });
+const krAll = offer('kr', { priority: 14, stopLower: true, when: [rule(vendor('KÉRASTASE'))], gifts: [krSerum, krDrops] });
+const storeWide = offer('store', { priority: 15, choose: 1, when: [rule(vendor('KÉRASTASE', "L'Oreal"))], gifts: [krSerum, krDrops] });
+const k18 = offer('k18', {
+  priority: 5, stopLower: true,
+  when: [rule(variant(9), { unit: 'amount', min: 600000 })], gifts: [k18Mask],
+});
+const ALL = [lp, krGenesis, krAll, storeWide, k18];
+
+const run = (items, extra) => evaluate({ offers: ALL, items, now: NOW, ...extra });
+const wanted = (r) => Object.fromEntries(r.desired.map((d) => [d.variantId, d.quantity]));
+
+test('one gift with choose 2 gives two units (live: LP Vitamino mask)', () => {
+  const r = run([line(1, 1, "L'Oreal", 1170, { collections: [7] })]);
+  assert.deepStrictEqual(wanted(r), { 100: 2 });
+});
+
+test('same gift from two offers adds up, and stop-lower hides the store-wide picker (live: Genesis)', () => {
+  const r = run([line(2, 1, 'KÉRASTASE', 2170, { collections: [8] })]);
+  assert.deepStrictEqual(wanted(r), { 200: 1, 300: 2 });
+  assert.deepStrictEqual(r.pickers, []);
+});
+
+test('a met higher-priority stop offer removes lower ones (live: K18 6000 + Kérastase)', () => {
+  const r = run([line(9, 3, 'K18', 2000), line(2, 1, 'KÉRASTASE', 2170, { collections: [8] })]);
+  assert.deepStrictEqual(wanted(r), { 400: 1 });
+});
+
+test('a bundle needs every product, not three of one (live: Davines Purifying x3)', () => {
+  const bundle = offer('set', {
+    when: [rule({
+      by: 'variant', values: [11, 12, 13],
+      each: [11, 12, 13].map((id) => ({ variantIds: [id], quantity: 1 })),
+    }, { min: 3 })],
+    gifts: [gift(500)],
+  });
+  const go = (items) => wanted(evaluate({ offers: [bundle], items, now: NOW }));
+  assert.deepStrictEqual(go([line(11, 3, 'Davines', 1650)]), {});
+  assert.deepStrictEqual(go([11, 12, 13].map((id) => line(id, 1, 'Davines', 1650))), { 500: 1 });
+});
+
+test('choose 1 of 2 adds nothing until the shopper picks', () => {
+  const items = [line(3, 1, "L'Oreal", 500)];
+  assert.deepStrictEqual(wanted(run(items)), {});
+  assert.strictEqual(run(items).pickers[0].slots, 1);
+  assert.deepStrictEqual(wanted(run(items, { choices: { store: [300, 200] } })), { 300: 1 });
+});
+
+test('sold-out gifts drop out, and a sold-out offer stops nothing', () => {
+  const r = run([line(9, 3, 'K18', 2000), line(2, 1, 'KÉRASTASE', 2170)], {
+    available: (g) => g.variantId !== 400 && g.variantId !== 300,
+  });
+  assert.deepStrictEqual(wanted(r), { 200: 1 });
+});
+
+test('multiply, spend range and dates', () => {
+  const o = offer('m', { when: [rule(vendor('A'), { multiply: true })], gifts: [gift(600)] });
+  const range = offer('r', { when: [rule(vendor('A'), { unit: 'amount', min: 390000, max: 699900 })], gifts: [gift(700)] });
+  const ended = offer('e', { endsAt: '2026-12-01T00:00:00Z', when: [rule(vendor('A'))], gifts: [gift(800)] });
+  const go = (q, price) => wanted(evaluate({ offers: [o, range, ended], items: [line(1, q, 'A', price)], now: NOW }));
+  assert.deepStrictEqual(go(3, 2000), { 600: 3, 700: 1 });
+  assert.deepStrictEqual(go(1, 7000), { 600: 1 });
+});
+
+test('progress reports the shortfall', () => {
+  const r = run([line(9, 1, 'K18', 2000)]);
+  assert.deepStrictEqual(r.progress, [{ offerId: 'k18', unit: 'amount', have: 200000, need: 400000 }]);
+});
+
+test('diff adds missing gifts, fixes quantities and removes unearned or hand-added gifts', () => {
+  const items = [
+    line(1, 1, "L'Oreal", 1170),
+    line(100, 1, 'Promo', 0, { properties: { _hm_gift: 'lp' } }),
+    line(400, 1, 'Promo', 0),
+  ];
+  const desired = [{ variantId: 100, quantity: 2, offerIds: ['lp'] }, { variantId: 200, quantity: 1, offerIds: ['kr'] }];
+  assert.deepStrictEqual(diff(items, desired, ALL), {
+    updates: { k100: 2, k400: 0 },
+    additions: [{ id: 200, quantity: 1, properties: { _hm_gift: 'kr' } }],
+  });
+});
+
+test('gift lines do not count towards rules', () => {
+  const r = run([line(200, 1, 'KÉRASTASE', 0)]);
+  assert.deepStrictEqual(wanted(r), {});
+});
+
+const raw = {
+  id: '118307', title: 'Dav Bundle', offer_name: 'msg', priority: 1, stop_lower_priority: false,
+  start_time: '2026-09-07T00:00:00.000000Z', end_time: null, sub_conditions: null, condition_relationship: null,
+  offer_conditions: [{
+    unit: 'number_of_products', min_amount: '2', max_amount: null, is_multiply: false,
+    product_narrow: [{ type: 'variants_ids', filter_option: 'include', value: {
+      1000: { quantity: '1', variants: [{ id: 11 }] }, 2000: { quantity: '1', variants: [{ id: 12 }] },
+    } }],
+  }],
+  gift_settings: {
+    auto_add_all_gifts: true, number_of_gift_can_receive: 1, customer_will_receive: 'number_of_gift_can_receive',
+    cal_gift_for_other_rules: false,
+    original_products_to_clone: [{ product_shopify_id: 5, variants_qty: [{ id: 51, quantity: 1 }] }],
+  },
+  gift_items: [{
+    discount_type: 'percentage', discount_value: 100, price: 0, variant_shopify_id: 61,
+    original_variant_shopify_id: 51, original_product_shopify_id: 5,
+    gift_product: { original_product_handle: 'free-x', title: '» FREE X (100% off)' },
+  }],
+};
+
+test('importer reads variants from inside each product and marks bundles', () => {
+  const o = convert(raw);
+  assert.deepStrictEqual(o.when[0].match, {
+    by: 'variant', values: [11, 12], each: [{ variantIds: [11], quantity: 1 }, { variantIds: [12], quantity: 1 }],
+  });
+  assert.deepStrictEqual(o.gifts[0], { variantId: 61, stockVariantId: 51, stockHandle: 'free-x', quantity: 1, title: 'FREE X' });
+  assert.strictEqual(o.choose, null);
+});
+
+test('importer refuses what it does not understand', () => {
+  assert.throws(() => convert({ ...raw, sub_conditions: [{}] }), /sub-conditions/);
+  const bad = structuredClone(raw);
+  bad.offer_conditions[0].product_narrow[0].type = 'product_tags';
+  assert.throws(() => convert(bad), /match type product_tags/);
+});
