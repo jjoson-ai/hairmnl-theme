@@ -9,10 +9,19 @@
   be tied to an order. Checked on the live store Dec 25 2026: the three places
   below hold the same id. Server timing has it before the first script runs; the
   cookie is written by Klaviyo's pixel, so it is the last resort.
+
+  A visitor who refused analytics gets null: the Custom Pixel sends nothing
+  about them either. The check is Shopify's Customer Privacy API
+  (https://shopify.dev/docs/api/customer-privacy), which is only on the page
+  when a consent banner loaded it.
 {%- endcomment -%}
 <script>
 window.vxVisitorId = window.vxVisitorId || function () {
   var isId = function (v) { return typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v); };
+  try {
+    var privacy = window.Shopify && window.Shopify.customerPrivacy;
+    if (privacy && privacy.analyticsProcessingAllowed && !privacy.analyticsProcessingAllowed()) return null;
+  } catch (_) {}
   try {
     var timing = performance.getEntriesByType("navigation")[0].serverTiming || [];
     for (var i = 0; i < timing.length; i++) {

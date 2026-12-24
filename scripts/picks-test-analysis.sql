@@ -5,24 +5,29 @@
 --     -v start_date=2027-01-06 -v end_date=2027-02-03 -f scripts/picks-test-analysis.sql'
 --
 -- WHAT IS DECIDED, AND WHEN. Fixed before the test, so nobody has to argue later:
---   Main measure  share of visitors who used a rail: clicked a pick or added it
---                 straight from its card. Block 2.
+--   Main measure  share of visitors who used one of the tested rails: clicked a
+--                 pick or added it straight from its card. Block 2.
 --   Length        28 full days, starting 2 days after the test is switched on
 --                 (Shopify keeps serving old copies of pages for about 2 days).
---                 Read block 2 once, at the end. Looking earlier and stopping on
---                 a good day finds winners that aren't there.
---   Own picks win     if they are ahead at 95%. Switch PICKS_SOURCE to inhouse.
---   Google's win      if they are ahead at 95%. Turn the test off, keep Google's.
---   No clear winner   switch to our own anyway if add-to-carts and orders (block
---                 3) aren't worse at 95%: they learn from new orders, Google's
---                 lists are frozen.
---   Stop early    only for harm: after 14 days, if add-to-carts on one side are
+--                 Read block 2 once, at the end. If it says "no clear winner",
+--                 the test may run 28 more days and be read one last time.
+--                 Looking more often and stopping on a good day finds winners
+--                 that aren't there.
+--   The bar       |z| of 2.18 or more. That is 95% certainty when a test is
+--                 read twice (Pocock); 1.96 would only do for a single read.
+--   Own picks win     switch PICKS_SOURCE to inhouse, PICKS_TEST to off.
+--   Google's win      set PICKS_TEST to off, keep Google's lists.
+--   No clear winner   after the last read: switch to our own anyway if
+--                 add-to-carts and orders (block 3) aren't clearly worse. They
+--                 relearn from new orders every night; Google's are frozen.
+--   Stop early    only for harm: from day 14, if one side's add-to-carts are
 --                 lower with |z| above 3 (block 3).
 --
 -- WHAT IT CAN SHOW. From the 28 days to Dec 24 2026: ~800 product page visitors
--- a day, 488 of them clicked a rail (~2.4%). So 28 days find a difference of
--- about 25% in rail use, 14% in add-to-carts and 25% in orders (80% power).
--- Smaller differences stay unproven; that is not the same as no difference.
+-- a day, 488 of them clicked a rail in 28 days (~2%). So 28 days can show a
+-- difference of about 28% in rail use, 14% in add-to-carts and 27% in orders
+-- (80% of the time); 56 days about 20%, 10% and 19%. Smaller differences stay
+-- unproven, which is not the same as no difference.
 --
 -- WHO COUNTS. Visitors reported by a vertex-picks-side event: they had a rail in
 -- their page during the test and carry the same id as the Custom Pixel, so their
@@ -42,6 +47,7 @@
 \else
   \set slug hairmnl
 \endif
+\set bar 2.18
 \echo '50/50 test of the picks, Manila days from' :start_date 'up to, not including,' :end_date
 
 SET statement_timeout = '60s';
@@ -59,8 +65,9 @@ GROUP BY visitor_id;
 
 CREATE TEMP TABLE did AS
 SELECT v.visitor_id, v.side,
-       coalesce(bool_or(e.event_type = 'vertex-rec-click'), false) AS clicked,
-       coalesce(bool_or(e.event_type = 'vertex-rec-add'), false) AS rail_add,
+       -- Only the tested rails: ones whose placement carries this visitor's side.
+       coalesce(bool_or(e.event_type = 'vertex-rec-click' AND e.placement LIKE '%:' || v.side), false) AS clicked,
+       coalesce(bool_or(e.event_type = 'vertex-rec-add' AND e.placement LIKE '%:' || v.side), false) AS rail_add,
        coalesce(bool_or(e.event_type = 'add-to-cart'), false) AS cart_add,
        coalesce(bool_or(e.event_type = 'purchase-complete'), false) AS bought,
        coalesce(sum(e.revenue) FILTER (WHERE e.event_type = 'purchase-complete'), 0) AS revenue,
@@ -116,7 +123,7 @@ SELECT measure, g_x || ' of ' || g_n AS google, o_x || ' of ' || o_n AS own,
        round(100 * (po - pg) / nullif(pg, 0), 1) AS own_vs_google_pct,
        round((po - pg) / nullif(se, 0), 2) AS z,
        CASE WHEN sort > 1 THEN ''
-            WHEN abs(po - pg) <= 1.96 * se OR se = 0 THEN 'no clear winner'
+            WHEN abs(po - pg) < :bar * se OR se = 0 THEN 'no clear winner'
             WHEN po > pg THEN 'OWN PICKS WIN' ELSE 'GOOGLE''S PICKS WIN' END AS verdict
 FROM compared WHERE sort <= 3 ORDER BY sort;
 
@@ -126,7 +133,7 @@ SELECT measure, g_x || ' of ' || g_n AS google, o_x || ' of ' || o_n AS own,
        round(100 * pg, 2) AS google_pct, round(100 * po, 2) AS own_pct,
        round(100 * (po - pg) / nullif(pg, 0), 1) AS own_vs_google_pct,
        round((po - pg) / nullif(se, 0), 2) AS z,
-       CASE WHEN abs(po - pg) <= 1.96 * se OR se = 0 THEN 'no clear difference'
+       CASE WHEN abs(po - pg) < :bar * se OR se = 0 THEN 'no clear difference'
             WHEN po > pg THEN 'own picks better' ELSE 'own picks worse' END AS verdict
 FROM compared WHERE sort > 3 ORDER BY sort;
 
@@ -136,3 +143,26 @@ SELECT side, count(*) AS visitors, round(sum(revenue)::numeric) AS revenue_php,
        round(avg(revenue)::numeric, 1) AS per_visitor,
        round((1.96 * stddev_samp(revenue) / sqrt(count(*)))::numeric, 1) AS plus_minus
 FROM did GROUP BY side ORDER BY side;
+
+\echo
+\echo '5. By rail (for information; cards shown are counted by UTC day)'
+WITH shown AS (
+  SELECT split_part(placement, ':', 1) AS rail, split_part(placement, ':', 2) AS side, sum(impressions) AS cards_shown
+  FROM vertex_impression_daily
+  WHERE business_id = (SELECT id FROM businesses WHERE slug = :'slug')
+    AND placement LIKE '%:%' AND day >= :'start_date'::date AND day < :'end_date'::date
+  GROUP BY 1, 2
+), used AS (
+  SELECT split_part(placement, ':', 1) AS rail, split_part(placement, ':', 2) AS side,
+         count(*) FILTER (WHERE event_type = 'vertex-rec-click') AS clicks,
+         count(*) FILTER (WHERE event_type = 'vertex-rec-add') AS adds
+  FROM vertex_events
+  WHERE business_id = (SELECT id FROM businesses WHERE slug = :'slug')
+    AND event_type IN ('vertex-rec-click', 'vertex-rec-add') AND placement LIKE '%:%'
+    AND occurred_at >= :'start_date'::timestamp AT TIME ZONE 'Asia/Manila'
+    AND occurred_at < :'end_date'::timestamp AT TIME ZONE 'Asia/Manila'
+  GROUP BY 1, 2
+)
+SELECT rail, side, coalesce(cards_shown, 0) AS cards_shown, coalesce(clicks, 0) AS clicks, coalesce(adds, 0) AS adds,
+       round(100.0 * (coalesce(clicks, 0) + coalesce(adds, 0)) / nullif(cards_shown, 0), 3) AS used_per_100_cards
+FROM shown FULL JOIN used USING (rail, side) ORDER BY rail, side;

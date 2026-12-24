@@ -29,8 +29,8 @@
     side       {String}   — set only by this snippet itself during the 50/50 test
 
   ── 50/50 test of the picks (bd seo-platform-23yon) ──────────────────────
-  While shop.metafields.vertex.picks_test says on, the product, cart and drawer
-  rails are rendered twice, from vertex.picks_google and vertex.picks_own, and
+  While the test is on (snippets/vertex-picks-test-on.liquid), the product, cart
+  and drawer rails are rendered twice, from vertex.picks_google and vertex.picks_own, and
   snippets/vertex-picks-side.liquid shows each visitor one of them. Same rail,
   same rules; only the picks differ. The nightly job writes both lists and the
   flag, so turning the test off there returns every page to one rail.
@@ -53,17 +53,40 @@
 
 {%- liquid
   assign vx_split = false
-  if side == blank and shop.metafields.vertex.picks_test.value.on
+  assign vx_test_on = ''
+  if side == blank
+    capture vx_test_on
+      render 'vertex-picks-test-on'
+    endcapture
+  endif
+  comment
+    Lists of products are counted with .count; Shopify gives them no .size.
+  endcomment
+  if vx_test_on == 'on'
     case placement
       when 'pdp_below_atc'
-        if product.metafields.vertex.picks_google.value != blank and product.metafields.vertex.picks_own.value != blank
+        if product.metafields.vertex.picks_google.value.count > 0 and product.metafields.vertex.picks_own.value.count > 0
           assign vx_split = true
         endif
       when 'cart_above_checkout', 'cart_drawer_below_items'
+        comment
+          Only the first 3 paid items with picks feed the rail (see below), so
+          only they can make the two sides differ.
+        endcomment
+        assign vx_items_used = 0
         for li in cart.items
-          if li.final_price > 0 and li.product.metafields.vertex.picks_own.value != blank
+          if li.final_price == 0
+            continue
+          endif
+          if li.product.metafields.vertex.picks_google.value.count > 0 and li.product.metafields.vertex.picks_own.value.count > 0
             assign vx_split = true
             break
+          endif
+          if li.product.metafields.vertex.cart_recs.value != blank or li.product.metafields.vertex.recs.value != blank
+            assign vx_items_used = vx_items_used | plus: 1
+            if vx_items_used == 3
+              break
+            endif
           endif
         endfor
     endcase
@@ -153,15 +176,22 @@
               continue
             endif
             assign vx_li_recs = nil
+            assign vx_li_has_recs = false
             if side != blank
               assign vx_li_recs = li.product.metafields.vertex[vx_side_key].value
+              if vx_li_recs.count > 0
+                assign vx_li_has_recs = true
+              endif
             endif
-            if vx_li_recs == blank
+            unless vx_li_has_recs
               assign vx_li_recs = li.product.metafields.vertex.cart_recs.value | default: li.product.metafields.vertex.recs.value
-            endif
-            if vx_li_recs == blank
+              if vx_li_recs != blank
+                assign vx_li_has_recs = true
+              endif
+            endunless
+            unless vx_li_has_recs
               continue
-            endif
+            endunless
             assign vx_handle = nil
             for vx_pick in vx_li_recs offset: rank limit: 1
               assign vx_handle = vx_pick.handle

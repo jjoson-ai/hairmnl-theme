@@ -14,6 +14,16 @@ class Snippets
   end
 end
 
+# A list of products in a metafield, as Shopify hands it to Liquid: it can be
+# looped over and counted with .count, but has no .size and no [0].
+class ProductList < Liquid::Drop
+  include Enumerable
+
+  def initialize(items) = @items = items
+  def each(&block) = @items.each(&block)
+  def count = @items.size
+end
+
 # Shopify's all_products: any handle can be looked up.
 class AllProducts < Hash
   def key?(_) = true
@@ -29,7 +39,7 @@ class VertexRailTest < Minitest::Test
     base["metafields"]["vertex"]["recs"] = { "value" => recs.map { |h| { "handle" => h } } } if recs
     { "picks_google" => google, "picks_own" => own }.each do |key, handles|
       next unless handles
-      base["metafields"]["vertex"][key] = { "value" => handles.map { |h| h.is_a?(Hash) ? h : product(h) } }
+      base["metafields"]["vertex"][key] = { "value" => ProductList.new(handles.map { |h| h.is_a?(Hash) ? h : product(h) }) }
     end
     base.merge(extra.transform_keys(&:to_s))
   end
@@ -42,13 +52,13 @@ class VertexRailTest < Minitest::Test
     { "items" => lines, "item_count" => lines.size }
   end
 
-  def render(placement, title: "Complete Your Routine", catalog: {}, trending: nil, excluded: [], test_on: nil, lookups: true, **vars)
+  def render(placement, title: "Complete Your Routine", catalog: {}, trending: nil, excluded: [], test_on: nil, lookups: true, theme_id: 141, **vars)
     all = AllProducts.new { |h, k| lookups ? h[k] = product(k) : raise("looked up #{k}") }
     catalog.each { |handle, extra| all[handle] = product(handle, **extra) }
     vertex = { "excluded_handles" => { "value" => excluded } }
     vertex["homepage_trending"] = { "value" => trending.map { |h| { "handle" => h } } } if trending
-    vertex["picks_test"] = { "value" => { "on" => test_on } } unless test_on.nil?
-    env = { "placement" => placement, "title" => title, "all_products" => all,
+    vertex["picks_test"] = { "value" => test_on.is_a?(Hash) ? test_on : { "on" => test_on } } unless test_on.nil?
+    env = { "placement" => placement, "title" => title, "all_products" => all, "theme" => { "id" => theme_id },
             "shop" => { "metafields" => { "vertex" => vertex } } }
     env.merge!(vars.transform_keys(&:to_s))
     template = Liquid::Template.parse(TEMPLATE, error_mode: :strict)
@@ -150,7 +160,11 @@ class VertexRailTest < Minitest::Test
 
   def test_no_split_when_off_or_when_a_list_is_missing
     both = product("me", recs: PICKS, google: G, own: O)
-    [[both, nil], [both, false], [product("me", recs: PICKS, google: G), true], [product("me", recs: PICKS, own: O), true]].each do |item, on|
+    cases = [[both, nil], [both, false], [both, "true"], [both, { "on" => false, "preview_theme_id" => 140 }],
+             [both, { "on" => false, "preview_theme_id" => nil }], [both, {}],
+             [product("me", recs: PICKS, google: G), true], [product("me", recs: PICKS, own: O), true],
+             [product("me", recs: PICKS, google: [], own: O), true]]
+    cases.each do |item, on|
       render("pdp_below_atc", product: item, test_on: on)
       assert_equal PICKS.first(8), cards
       assert_equal "pdp_below_atc", attr("placement")
@@ -158,6 +172,21 @@ class VertexRailTest < Minitest::Test
     end
     render("home_below_hero", title: "Trending now", trending: %w[b1], test_on: true)
     assert_equal %w[b1], cards
+  end
+
+  def test_an_unpublished_theme_can_show_the_test_before_it_starts
+    flag = { "on" => false, "preview_theme_id" => 140 }
+    render("pdp_below_atc", product: product("me", recs: PICKS, google: G, own: O), test_on: flag, theme_id: 140)
+    assert_equal %w[google own], sides.keys
+  end
+
+  def test_split_cart_only_when_an_item_that_feeds_the_rail_has_both_lists
+    plain = (1..3).map { |i| line(product("n#{i}", recs: %w[r1 r2])) }
+    paired = line(product("a", recs: PICKS, google: %w[g1], own: %w[o1]))
+    render("cart_drawer_below_items", cart: cart(*plain, paired), test_on: true)
+    refute_includes @html, "vx-side"
+    render("cart_drawer_below_items", cart: cart(line(product("gift", own: %w[o9], google: %w[g9]), price: 0), *plain.first(2), paired), test_on: true)
+    assert_equal %w[google own], sides.keys
   end
 
   def test_split_cart_takes_turns_per_side

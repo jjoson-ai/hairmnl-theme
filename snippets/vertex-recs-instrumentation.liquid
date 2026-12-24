@@ -29,7 +29,8 @@
 
 {%- comment -%} 50/50 test: every page needs the visitor's side, also one whose cart drawer arrives later. {%- endcomment -%}
 {%- render 'vertex-visitor-id' -%}
-{%- if shop.metafields.vertex.picks_test.value.on -%}{%- render 'vertex-picks-side' -%}{%- endif -%}
+{%- capture vx_test_on -%}{%- render 'vertex-picks-test-on' -%}{%- endcapture -%}
+{%- if vx_test_on == 'on' -%}{%- render 'vertex-picks-side' -%}{%- endif -%}
 <script>
 (function () {
   if (window.__vertexRecsInstrumented) return;
