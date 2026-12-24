@@ -143,6 +143,7 @@
     var byId = {};
     list.forEach(function (o) { byId[o.id] = o; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-cart-form]'), function (form) {
+      if (form.querySelector('[data-cart-form]')) return; // the cart page nests two: fill the inner one only
       var box = form.previousElementSibling;
       if (!box || !box.hasAttribute('data-hm-gifts')) {
         box = el('div', 'hm-gifts');
