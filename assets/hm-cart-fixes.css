@@ -6,6 +6,9 @@
 .hm-added { margin: 0 0 12px; font-weight: 600; }
 .hm-bar { display: none; }
 
+/* Our own free gift rows ("Free gift x N", a hidden updates[] field) don't offer gift-wrap. */
+[data-cart-item]:has(.cart__items__quantity > input[type="hidden"][name="updates[]"]) .ldt-gw-line-item-gift-option-container { display: none !important; }
+
 @media only screen and (max-width: 767px) {
   /* The gift-wrap app lifts cart rows above whatever covers them, including the header. */
   .cart__template [data-ldt-gw-lifted] { z-index: auto !important; }
