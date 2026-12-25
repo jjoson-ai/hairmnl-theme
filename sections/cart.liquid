@@ -128,7 +128,7 @@
           </div>
           <div class="cart__footer__total">
             
-            <div class="cart__page__shipping" data-hm-page="ship">{% render 'hm-free-shipping' %}</div>
+            {% capture hm_sig %}{{ cart.total_price }}|{% for item in cart.items %}{{ item.key }}x{{ item.quantity }},{% endfor %}{% endcapture %}<div class="cart__page__shipping" data-hm-page="ship" data-hm-sig="{{ hm_sig | strip | escape }}">{% render 'hm-free-shipping' %}</div>
             
             <div class="page__footer__subtotal" data-cart-subtotal>
               {% render 'cart-subtotal' %}

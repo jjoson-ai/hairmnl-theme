@@ -38,7 +38,9 @@
     </div>
     <div class="drawer__body" data-drawer-scrolls>
       {%- comment -%} crtfx: server-rendered; hm-cart-fixes.js re-renders both after cart changes. {%- endcomment -%}
-      <div data-hm-drawer="ship">{% render 'hm-free-shipping' %}</div>
+      {%- comment -%} data-hm-sig: the cart these two were drawn for, so the script skips a cart that has not changed. {%- endcomment -%}
+      {% capture hm_sig %}{{ cart.total_price }}|{% for item in cart.items %}{{ item.key }}x{{ item.quantity }},{% endfor %}{% endcapture %}
+      <div data-hm-drawer="ship" data-hm-sig="{{ hm_sig | strip | escape }}">{% render 'hm-free-shipping' %}</div>
 
       <div class="errors" data-form-errors style="display: none;"></div>
 
