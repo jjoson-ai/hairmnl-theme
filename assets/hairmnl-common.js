@@ -734,8 +734,7 @@
       .then(function (r) { if (!r.ok) throw new Error('add failed: ' + r.status); return r.json(); })
       .then(function () {
         // Our own free gifts (bd seo-platform-bgs): let them join the cart before leaving.
-        if (!window.HMGifts) return;
-        return Promise.race([window.HMGifts.settle(), new Promise(function (done) { setTimeout(done, 6000); })]);
+        return window.HMGifts && window.HMGifts.settle();
       })
       .then(function () {
         // bd ioba.1: this path jumps straight to /checkout, bypassing both

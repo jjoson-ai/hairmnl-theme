@@ -31,12 +31,13 @@ function store(inStock, refuse, start, product) {
     requests.push(url);
     if (url === 'offers') return reply({ offers });
     if (url === '/cart.js') return reply({ token, items: structuredClone(items) });
-    if (url.startsWith('/cart?')) return reply(null, JSON.stringify(Object.fromEntries(items.map((i) => [i.key, i.variant_id === 1 || i.variant_id === 9 ? [7] : []]))));
+    if (url.startsWith('/cart?')) return reply(null, JSON.stringify(Object.fromEntries(items.map((i) => [i.key, [1, 2, 9].includes(i.variant_id) ? [7] : []]))));
     if (url === '/products/g.js') return reply({ variants: [{ id: 101, available: inStock }] });
     if (url === '/cart/add.js' && body.items[0].id === 9) return Promise.resolve({ ok: false, status: 422 });
     if (url === '/cart/add.js' && body.items[0].id !== 100) {
-      body.items.forEach((i) => items.push({ key: 'k' + i.id, variant_id: i.id, quantity: i.quantity, properties: i.properties, original_line_price: 100 }));
-      return reply({});
+      const added = body.items.map((i) => ({ key: 'k' + i.id, variant_id: i.id, quantity: i.quantity, properties: i.properties, original_line_price: 100 }));
+      items.push(...added);
+      return reply({ items: added });
     }
     if (url === '/cart/add.js' && refusals && refusals.length) return Promise.resolve({ ok: false, status: refusals.shift() });
     if (url === '/cart/add.js' && refuse && !refusals) return Promise.resolve({ ok: false, status: refuse === true ? 422 : refuse });
@@ -46,10 +47,11 @@ function store(inStock, refuse, start, product) {
   };
   const gone = []; // pages the script sent the shopper to
   const captured = [];
+  const onShow = [];
   const context = {
     console: { warn() {}, error() {} }, fetch, Date, JSON, Promise, Object, Array, Boolean, Math, Error,
-    setTimeout: (fn) => setTimeout(fn, 5), // the retry wait, shortened
-    window: { HMGiftEngine: Engine, location: { assign: (url) => gone.push(url) }, addEventListener() {} },
+    setTimeout: (fn, ms) => setTimeout(fn, ms / 200), // retry 10 ms, patience 30 ms
+    window: { HMGiftEngine: Engine, location: { assign: (url) => gone.push(url) }, addEventListener: (type, fn) => onShow.push(fn) },
     localStorage: { getItem: (k) => saved[k] ?? null, setItem: (k, v) => { saved[k] = v; } },
     CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init.detail; } },
     DOMParser: class { parseFromString(text) { return { querySelector: () => ({ textContent: text }) }; } },
@@ -61,7 +63,7 @@ function store(inStock, refuse, start, product) {
       querySelectorAll: () => [],
     },
   };
-  const settle = () => new Promise((r) => setTimeout(r, 30));
+  const settle = () => new Promise((r) => setTimeout(r, 60));
   // A click on Buy it now. Says whether the script took it over from Shopify.
   const buyNow = async (fields, data) => {
     const result = { taken: false, clicks: 0 };
@@ -85,6 +87,7 @@ function store(inStock, refuse, start, product) {
   };
   return {
     writes, requests, settle, gone, buyNow,
+    back: () => { onShow.forEach((fn) => fn()); return settle(); }, // the page restored as it was left
     items: () => items,
     start: () => { vm.runInNewContext(code, context); return settle(); },
     newCart: () => { token = 'cart-2'; },
@@ -160,7 +163,8 @@ test('an empty cart asks for the cart and nothing else, also when the theme anno
   assert.deepStrictEqual(s.items().map((i) => i.variant_id), [1, 100]);
 });
 
-const earns = { vendor: 'A', collections: [7], prices: { 1: 100, 9: 100 } };
+const earns = { vendor: 'A', collections: [7], prices: { 1: 100, 2: 100, 9: 100 } };
+const inCart = (s) => s.items().map((i) => [i.variant_id, i.quantity]);
 const form = { id: '1', quantity: '2', 'properties[Note]': 'hi', 'properties[_empty]': '' };
 
 test('Buy it now with a gift: adds the product and the gift, then checks out', async () => {
@@ -211,4 +215,44 @@ test('Buy it now goes back to Shopify when the product cannot be added', async (
   const click = await s.buyNow({ id: '9', quantity: '1' }, earns);
   assert.strictEqual(click.clicks, 2); // ours, then the same click handed to Shopify
   assert.deepStrictEqual(s.gone, []);
+});
+
+test('Buy it now pressed again after coming back does not add the product twice', async () => {
+  const s = store(true, false, [], true);
+  await s.start();
+  await s.buyNow({ id: '1', quantity: '1' }, earns);
+  await s.back();
+  await s.buyNow({ id: '1', quantity: '1' }, earns);
+  assert.deepStrictEqual(inCart(s), [[1, 1], [100, 1]]);
+  await s.back();
+  await s.buyNow({ id: '1', quantity: '3' }, earns);
+  assert.deepStrictEqual(inCart(s), [[1, 3], [100, 1]]);
+  assert.deepStrictEqual(s.gone, ['/checkout', '/checkout', '/checkout']);
+});
+
+test('Buy it now on another product drops what the last one left behind', async () => {
+  const s = store(true, false, [], true);
+  await s.start();
+  await s.buyNow({ id: '1', quantity: '1' }, earns);
+  await s.back();
+  await s.buyNow({ id: '2', quantity: '1' }, earns);
+  assert.deepStrictEqual(inCart(s).sort(), [[100, 1], [2, 1]]);
+  assert.deepStrictEqual(s.gone, ['/checkout', '/checkout']);
+});
+
+test('Buy it now keeps what the shopper put in the cart, and does not raise its quantity', async () => {
+  const s = store(true, false, [{ ...buy, quantity: 2 }, { key: 'k5', variant_id: 5, quantity: 1, vendor: 'B', original_line_price: 50, properties: {} }], true);
+  await s.start();
+  await s.buyNow({ id: '1', quantity: '1' }, earns);
+  assert.deepStrictEqual(inCart(s), [[1, 2], [5, 1], [100, 1]]);
+  assert.deepStrictEqual(s.gone, ['/cart']);
+});
+
+test('Buy it now waits for gift changes under way: two writes at once can lose one', async () => {
+  const s = store(true, false, [], true);
+  await s.start();
+  s.change(() => [buy]); // not awaited: the gift for this is still on its way
+  await s.buyNow({ id: '2', quantity: '1' }, earns);
+  assert.deepStrictEqual(s.writes.filter(([url]) => url === '/cart/add.js').map(([, body]) => body.items[0].id), [100, 2]);
+  assert.deepStrictEqual(s.gone, ['/cart']);
 });
