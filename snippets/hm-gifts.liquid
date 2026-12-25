@@ -8,6 +8,8 @@
     .hm-gifts__option { display: block; width: 100%; min-height: 44px; margin-top: 8px; padding: 10px 12px; text-align: left; white-space: normal; font: inherit; color: inherit; background: transparent; border: 1px solid rgba(0, 0, 0, 0.25); border-radius: 4px; cursor: pointer; }
     .hm-gifts__option[aria-pressed='true'] { border: 2px solid currentColor; font-weight: 600; }
     .hm-gifts__progress progress { width: 100%; }
+    /* Our own free gift rows don't offer gift-wrap. */
+    [data-hm-gift-row] .ldt-gw-line-item-gift-option-container { display: none !important; }
   </style>
   <script src="{{ 'hm-gift-engine.js' | asset_url }}" defer></script>
   <script src="{{ 'hm-gifts.js' | asset_url }}" data-offers="{{ 'hm-gift-offers.json' | asset_url }}" defer></script>

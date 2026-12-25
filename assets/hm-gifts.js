@@ -11,16 +11,23 @@
   var Engine = window.HMGiftEngine;
   var STATE = 'hm-gift-state';
   var MAX_WRITES = 5; // rounds of cart writes allowed in 10 seconds, so a fault can't loop
+  var RETRY_MS = 2000;
   var offersPromise = null;
   var stock = {};
   var running = false;
   var again = false;
   var failed = {}; // gifts Shopify refused on this page
+  var tries = {}; // gift adds that failed some other way, such as a dropped connection
+  var started = false;
   var writes = [];
 
   function json(url, options) {
     return fetch(url, options).then(function (r) {
-      if (!r.ok) throw new Error(url + ' ' + r.status);
+      if (!r.ok) {
+        var error = new Error(url + ' ' + r.status);
+        error.status = r.status;
+        throw error;
+      }
       return r.json();
     });
   }
@@ -127,10 +134,21 @@
     return result;
   }
 
+  // Most pages load with an empty cart: then the cart alone is asked for, and nothing else.
+  // After that the three requests go out together, so a gift is not kept waiting.
+  function load() {
+    var cart = json('/cart.js');
+    if (started) return Promise.all([offers(), cart, collections()]);
+    started = true;
+    return cart.then(function (c) {
+      return c.items.length ? Promise.all([offers(), c, collections()]) : [[], c, {}];
+    });
+  }
+
   function sync() {
     if (running) { again = true; return; }
     running = true;
-    Promise.all([offers(), json('/cart.js'), collections()]).then(function (all) {
+    load().then(function (all) {
       var list = all[0];
       var cart = all[1];
       cart.items.forEach(function (i) { i.collections = all[2][i.key] || []; });
@@ -174,18 +192,24 @@
     writes.push(now);
 
     var wrote = false;
+    var retry = false;
     function done() { wrote = true; }
     var chain = keys.length ? post('/cart/update.js', { updates: changes.updates }).then(done) : Promise.resolve();
-    // One at a time: a sold-out gift must not stop the others, and is not tried again.
+    // One at a time: a sold-out gift must not stop the others. Shopify answers 422 for a gift
+    // it will not sell, and that one is not tried again. Any other failure may be a blip, so
+    // it gets one more try before the gift is given up for this page.
     changes.additions.forEach(function (item) {
       chain = chain.then(function () {
         return post('/cart/add.js', { items: [item] }).then(done, function (e) {
-          failed[item.id] = true;
+          tries[item.id] = (tries[item.id] || 0) + 1;
+          if (e.status === 422 || tries[item.id] > 1) failed[item.id] = true;
+          else retry = true;
           console.warn('[hm-gifts] could not add gift', item.id, e);
         });
       });
     });
     return chain.then(function () {
+      if (retry) setTimeout(sync, RETRY_MS);
       return wrote ? json('/cart.js') : null;
     }).then(function (cart) {
       if (!cart) return null;
