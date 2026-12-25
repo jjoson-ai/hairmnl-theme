@@ -1,7 +1,8 @@
 /*
  * Cart page and slide-out fixes (bd seo-platform-crtfx).
  * After a cart change, re-renders the free-shipping line and the recommendations on the
- * server, says when a recommended item was added, and keeps a Check Out bar on phones.
+ * server, says when a recommended item was added, keeps a Check Out bar on phones, and
+ * reports a cart view to Google Analytics when the slide-out opens.
  * MIGRATION-DEBT: bespoke; ports as-is (plain DOM + fetch, needs theme:cart:change).
  */
 (function () {
@@ -82,6 +83,10 @@
   document.addEventListener('theme:cart:change', function (e) {
     var cart = e.detail && e.detail.cart;
     total(cart);
+    if (cart && cart.items) {
+      lastCart = cart;
+      if (viewWaiting) reportView();
+    }
     // The theme announces the cart on page load too: nothing to redraw when it is the same cart.
     var sig = signature(cart);
     if (sig && sig === seen) return;
@@ -111,6 +116,27 @@
     clearTimeout(note.hmTimer);
     note.hmTimer = setTimeout(function () { note.hidden = true; }, 5000);
   });
+
+  // Shopify reports view_cart for the cart page only, so the slide-out was never counted.
+  // The event does not bubble, hence the capture listener.
+  var lastCart = null;
+  var viewWaiting = false; // opened before the cart was known
+
+  function reportView() {
+    viewWaiting = false;
+    if (!lastCart.item_count || typeof window.gtag !== 'function') return;
+    window.gtag('event', 'view_cart', {
+      currency: lastCart.currency, value: lastCart.total_price / 100, cart_surface: 'drawer',
+    });
+  }
+
+  document.addEventListener('theme:drawer:open', function (e) {
+    var drawer = e.target;
+    if (!drawer.matches || !drawer.matches('[data-drawer="drawer-cart"]')) return;
+    if (drawer.classList.contains('drawer--visible')) return; // an add inside the open slide-out
+    if (lastCart) reportView();
+    else viewWaiting = true;
+  }, true);
 
   var GATE = '.cart__template [data-checkout-gate]';
   var bar = document.querySelector('[data-hm-bar]');
