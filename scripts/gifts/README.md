@@ -32,7 +32,8 @@ Tickets: bd `seo-platform-bgs` (in seo-platform).
 - A gift the shopper takes out stays out for that cart; an "Add back" button returns it.
 - A gift Shopify refuses (422, sold out) is not tried again on that page. Any other failed add
   gets one more try after two seconds.
-- While the cart is empty, each pass asks only for `/cart.js`.
+- While the cart is empty, each pass asks only for `/cart.js`. Product pages also load the offers
+  (9 KB), to know whether Buy it now earns a gift.
 - No BOGOS script or style hides the ₱0 copies. On live (Dec 25) search and suggestions don't show
   them, but /collections/all sorted by lowest price does (35 of the first 36). Skipping them in the
   section leaves an almost empty page, because Shopify splits the pages first. The fix is a
@@ -51,7 +52,8 @@ Tickets: bd `seo-platform-bgs` (in seo-platform).
 
 Buy it now skips the cart. When the product alone earns an automatic gift, `hm-gifts.js` takes the
 click: it adds the product, waits for the gift and goes to checkout (to the cart if something was
-in it already). A gift the shopper would only get to choose does not stop Buy it now.
+in it already). Pressing it again after coming back from checkout does not add the product twice, and a
+product left behind by an earlier Buy it now goes when another one is bought. A gift the shopper would only get to choose does not stop Buy it now.
 
 Still open: the gift picker and progress bar are unstyled
 until the Figma prototype (bgs.6).

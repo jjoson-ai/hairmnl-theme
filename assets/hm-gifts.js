@@ -15,6 +15,7 @@
   var STATE = 'hm-gift-state';
   var MAX_WRITES = 5; // rounds of cart writes allowed in 10 seconds, so a fault can't loop
   var RETRY_MS = 2000;
+  var PATIENCE_MS = 6000; // how long a shopper on the way to checkout waits for gifts
   var offersPromise = null;
   var stock = {};
   var pictures = {}; // gift's real variant id -> image address
@@ -29,6 +30,7 @@
   var loaded = null; // offers, once fetched
   var bypass = false; // the next Buy it now click is left to Shopify
   var buying = null; // the Buy it now button we are busy with
+  var bought = null; // the cart line Buy it now just made, until it is saved
 
   function json(url, options) {
     return fetch(url, options).then(function (r) {
@@ -167,6 +169,7 @@
     if (running) { again = true; return; }
     running = true;
     retrying = false;
+    var served = waiting.splice(0); // this pass reads the cart after they asked
     load().then(function (all) {
       var list = all[0];
       var cart = all[1];
@@ -187,15 +190,17 @@
       console.error('[hm-gifts]', e);
     }).then(function () {
       running = false;
-      if (again) { again = false; sync(); return; }
-      if (!retrying) waiting.splice(0).forEach(function (done) { done(); });
+      if (retrying) waiting = served.concat(waiting);
+      else served.forEach(function (done) { done(); });
+      if (again) { again = false; sync(); }
     });
   }
 
-  // Resolves once the cart holds its gifts.
+  // Resolves once the cart holds its gifts, or when the shopper has waited long enough.
   function settle() {
     return new Promise(function (done) {
       waiting.push(done);
+      setTimeout(done, PATIENCE_MS);
       sync();
     });
   }
@@ -204,6 +209,8 @@
     var gifts = Engine.giftVariantIds(list);
     var state = readState(cart);
     state.held = cart.items.map(function (i) { return i.variant_id; }).filter(function (id) { return gifts[id]; });
+    if (bought) state.bought = bought;
+    bought = null;
     saveState(state);
   }
 
@@ -361,6 +368,38 @@
     };
   }
 
+  function lineMark(line) { return line.key + ' x' + line.quantity; }
+
+  // Makes the cart hold what Buy it now would order. Resolves to whether that is all it holds.
+  // A shopper who comes back from checkout and presses again must not get it twice, and what
+  // an earlier Buy it now left behind goes when another product is bought.
+  function putInCart(add, cart) {
+    var gifts = Engine.giftVariantIds(loaded);
+    var lines = cart.items.filter(function (i) { return !gifts[i.variant_id]; });
+    var same = lines.filter(function (i) {
+      return i.variant_id === add.id && JSON.stringify(i.properties || {}) === JSON.stringify(add.properties);
+    })[0];
+    var others = lines.filter(function (i) { return i !== same; });
+    var updates = {};
+    if (others.length === 1 && lineMark(others[0]) === readState(cart).bought) {
+      updates[others[0].key] = 0;
+      others = [];
+    }
+    var alone = !others.length;
+    if (same) {
+      var quantity = alone ? add.quantity : Math.max(same.quantity, add.quantity);
+      if (quantity !== same.quantity) updates[same.key] = quantity;
+      if (alone) bought = lineMark({ key: same.key, quantity: quantity });
+    }
+    var ready = Object.keys(updates).length ? post('/cart/update.js', { updates: updates }) : Promise.resolve();
+    return ready.then(function () {
+      return same ? null : post('/cart/add.js', { items: [add] });
+    }).then(function (added) {
+      if (added && alone) bought = lineMark(added.items[0]);
+      return alone;
+    });
+  }
+
   // Buy it now goes straight to checkout with the product alone. When that product earns a
   // gift by itself, add it to the cart, let the gifts join it, then go on. A gift the shopper
   // only gets to choose is not worth stopping for: that button stays as it is.
@@ -384,16 +423,18 @@
     if (buying) return;
     buying = button;
     button.setAttribute('aria-busy', 'true');
-    json('/cart.js').then(function (before) {
-      return post('/cart/add.js', { items: [line.add] }).then(function () {
-        // Never hold the shopper back for long: go on after 6 seconds, gifts or not.
-        return Promise.race([settle(), new Promise(function (done) { setTimeout(done, 6000); })]);
-      }).then(function () {
+    // Two cart writes at once can lose one, so let a pass that is under way finish first.
+    (running ? settle() : Promise.resolve()).then(function () {
+      return json('/cart.js');
+    }).then(function (cart) {
+      return putInCart(line.add, cart);
+    }).then(function (alone) {
+      return settle().then(function () {
         // With other things already in the cart, show it: checkout would order those too.
-        window.location.assign(before.items.length ? '/cart' : '/checkout');
+        window.location.assign(alone ? '/checkout' : '/cart');
       });
     }).catch(function (e) {
-      // Nothing was added: hand the click back to Shopify, which says why at checkout.
+      // The product did not go in: hand the click back to Shopify, which says why at checkout.
       console.warn('[hm-gifts] Buy it now handed back to Shopify', e);
       release();
       bypass = true;

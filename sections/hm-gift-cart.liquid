@@ -1,11 +1,12 @@
 {%- comment -%}
   Data for assets/hm-gifts.js, fetched as /cart?section_id=hm-gift-cart.
   cart.js does not say which collections a product is in, so the server adds it.
+  `map` and not a loop: Shopify stops a loop over a long list at 50.
 {%- endcomment -%}
 <script type="application/json" data-hm-gift-cart>
   {
     {%- for item in cart.items -%}
-      {{ item.key | json }}: [{% for collection in item.product.collections %}{{ collection.id }}{% unless forloop.last %},{% endunless %}{% endfor %}]{% unless forloop.last %},{% endunless %}
+      {{ item.key | json }}: {{ item.product.collections | map: 'id' | json }}{% unless forloop.last %},{% endunless %}
     {%- endfor -%}
   }
 </script>
