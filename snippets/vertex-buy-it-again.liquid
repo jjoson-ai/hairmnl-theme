@@ -6,9 +6,9 @@
   row is always up to date and no job has to run.
 
   Until Dec 2026 this read customer.metafields.vertex.repurchase_handles, a
-  list written by a Google model through a job that never got a schedule. Its
-  last run was Jul 19 2026, so customers saw lists that were months old, and
-  most customers had no list at all. Those metafields are no longer read.
+  list written by a Google model through a job that never got a schedule and
+  had no run in the logs of the 30 days to Dec 25 2026. So customers saw old
+  lists, and most had no list at all. Those metafields are no longer read.
 
   A product is shown when:
     - the customer's LATEST order of it is at least `min_days` old (30 unless
