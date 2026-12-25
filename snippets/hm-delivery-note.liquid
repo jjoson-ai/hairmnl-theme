@@ -1,0 +1,35 @@
+{%- comment -%}
+  What delivery costs and how to pay, next to Check Out (cart page and slide-out).
+  MIGRATION-DEBT: bespoke; ports as-is (plain Liquid on the cart).
+  The fees mirror the shipping-rate Worker (seo-platform infra/shipping-rates-worker/src/config.json).
+  Change both together. Carts with a bulky item or a salon package have other fees, and so do carts
+  with only free items, so they get no line. Cash on delivery is free from the Metro Manila limit with a
+  paid Kerastase item, so its fee is left out then. The ways to pay are typed out because Shopify gives
+  this store an empty shop.enabled_payment_types (outside payment companies); change them with checkout.
+{%- endcomment -%}
+{%- liquid
+  assign hm_other_fees = false
+  assign hm_has_kr = false
+  assign hm_mm = settings.free_shipping_limit | plus: 0 | times: 100
+  if cart.item_count > 0 and cart.total_price == 0
+    assign hm_other_fees = true
+  endif
+  for item in cart.items
+    assign sku = item.sku | default: '' | strip | downcase
+    assign sku4 = sku | slice: 0, 4
+    assign sku7 = sku | slice: 0, 7
+    if sku4 == 'blk-' or sku4 == 'hms-' or sku7 == 'tigips-'
+      assign hm_other_fees = true
+    endif
+    assign vendor = item.vendor | downcase
+    if vendor contains 'rastase' and item.final_price > 0 and cart.total_price >= hm_mm
+      assign hm_has_kr = true
+    endif
+  endfor
+-%}
+<div class="hm-delivery">
+  {%- unless hm_other_fees -%}
+    <p>Delivery, when not free: ₱60 in Metro Manila, ₱100 in Rizal, ₱195 to ₱205 elsewhere. Cash on delivery{% unless hm_has_kr %} (₱180){% endunless %} is for Metro Manila only.</p>
+  {%- endunless -%}
+  <p>Pay online with GCash, Maya, GrabPay, card or BillEase.</p>
+</div>
