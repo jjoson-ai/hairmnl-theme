@@ -86,6 +86,19 @@ const ID = "6f0c1c1e-0000-4000-8000-00000000000a";
       return [...document.querySelectorAll("#drawer .vrec-slot")].filter((e) => e.offsetParent !== null).map((e) => e.dataset.vxSide);
     }, rail("google", "cart-drawer", "d") + rail("own", "cart-drawer", "d"));
     assert.deepStrictEqual(late, [side]);
+    // The cart code says when it drew a row. The side in view is counted, once per set of products.
+    v.events.length = 0;
+    await v.p.evaluate(() => {
+      const root = document.getElementById("drawer");
+      const drawn = () => document.dispatchEvent(new CustomEvent("hm:rail:rendered", { detail: { root } }));
+      drawn();
+      drawn();
+    });
+    await v.p.waitForTimeout(200);
+    assert.deepStrictEqual(brief(v.events), [
+      ["vertex-rec-impression", side + "1", "d:" + side, ID],
+      ["vertex-rec-impression", side + "2", "d:" + side, ID],
+    ]);
     assert.deepStrictEqual(v.errors, []);
   }
 

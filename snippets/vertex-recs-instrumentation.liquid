@@ -142,12 +142,18 @@
     }]);
   }
 
-  function fireImpressions() {
+  // Rows already counted on this page, so a row that is drawn again with the
+  // same products is not counted twice.
+  var counted = {};
+
+  // root: the box to look in. The whole page at load; later the box in which the
+  // cart was drawn again (see "hm:rail:rendered" in init).
+  function fireImpressions(root) {
     // Holdout sees no rails, so it must log no impressions — there is no
     // IntersectionObserver here, and without this guard a display:none rail
     // would still emit a full set of impressions and destroy the CTR baseline.
     if (vxBucket() === "holdout") return;
-    var widgets = document.querySelectorAll("[data-vertex-widget-id]");
+    var widgets = (root || document).querySelectorAll("[data-vertex-widget-id]");
     if (!widgets.length) return;
     var visitorId = getVisitorId();
     var events = [];
@@ -161,6 +167,9 @@
       if (side) sawSplit = true;
       var widgetId = el.getAttribute("data-vertex-widget-id");
       var placement = el.getAttribute("data-vertex-placement") || null;
+      var shown = widgetId + "|" + placement + "|" + el.getAttribute("data-vertex-products");
+      if (counted[shown]) continue;
+      counted[shown] = true;
       var anchor = el.getAttribute("data-vertex-anchor-product-id") || null;
       var products = (el.getAttribute("data-vertex-products") || "")
         .split(",").map(function (s) { return s.trim(); }).filter(Boolean);
@@ -287,10 +296,15 @@
     attachClickHandler();
     attachAddHandler();
     if (window.requestIdleCallback) {
-      window.requestIdleCallback(fireImpressions, { timeout: 2000 });
+      window.requestIdleCallback(function () { fireImpressions(); }, { timeout: 2000 });
     } else {
       setTimeout(fireImpressions, 0);
     }
+    // The cart code redraws its rows without a page load, then sends this with
+    // the box it filled as detail.root.
+    document.addEventListener("hm:rail:rendered", function (e) {
+      fireImpressions(e.detail && e.detail.root);
+    });
   }
 
   if (document.readyState === "loading") {
