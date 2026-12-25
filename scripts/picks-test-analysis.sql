@@ -34,6 +34,10 @@
 -- their page during the test and carry the same id as the Custom Pixel, so their
 -- add-to-carts and orders can be found. People with ad blockers are missing on
 -- both sides alike. What they did before being reported is not counted.
+-- A browser reports its side once. So a visitor first reported in the two days
+-- before start_date is not in the test at all, on either side alike. Taking them
+-- in was weighed on Dec 25 2026 and left: most never come back, so they would add
+-- about 8% more visitors with little to count, and gain nothing.
 --
 -- About half of these visitors never show up in the Custom Pixel (first look, Dec 25:
 -- 46 of 89). It leaves out bots, and blockers stop it; the theme counts them. They
