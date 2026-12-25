@@ -76,6 +76,11 @@ class VertexRestockTest < Minitest::Test
     assert_equal %w[mask oil serum], cards
   end
 
+  def test_a_recent_order_hides_the_product_whatever_order_the_orders_come_in
+    row([order(60, "shampoo", "mask", "oil", "serum"), order(5, "shampoo")])
+    assert_equal %w[mask oil serum], cards
+  end
+
   def test_each_product_once_and_eight_at_most
     many = (1..12).map { |i| "p#{i}" }
     row([order(45, *many.first(6)), order(100, "p1", *many.last(6))])

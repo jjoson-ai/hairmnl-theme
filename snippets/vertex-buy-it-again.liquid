@@ -16,7 +16,7 @@
     - it is something people use up: not a tool, an accessory or a gift card
     - it passes the shared guard (snippets/vertex-rec-skip.liquid): in stock,
       not a free gift, not salon-only, not on the hidden list, not in the cart
-  Newest purchases first, 8 cards at most.
+  In the order Shopify lists the orders (newest first), 8 cards at most.
 
   The row carries the same data attributes as the other rails (widget id
   "buy-it-again", placement "buy_it_again"), so snippets/vertex-recs-instrumentation
@@ -38,21 +38,38 @@
   {%- assign bia_ids = '' -%}
   {%- assign bia_handles = '' -%}
 
+  {%- comment -%}
+    First what was bought lately: an older order of the same product must not
+    bring it back. Done as its own pass so the row does not depend on the order
+    Shopify lists the orders in.
+  {%- endcomment -%}
+  {%- for bia_order in customer.orders -%}
+    {%- if bia_order.cancelled -%}{%- continue -%}{%- endif -%}
+    {%- assign bia_then = bia_order.created_at | date: '%s' | plus: 0 -%}
+    {%- assign bia_days = bia_now | minus: bia_then | divided_by: 86400 -%}
+    {%- if bia_days >= bia_min_days -%}{%- continue -%}{%- endif -%}
+    {%- for bia_line in bia_order.line_items -%}
+      {%- if bia_line.product and bia_line.product.handle != blank -%}
+        {%- assign bia_seen = bia_seen | append: bia_line.product.handle | append: '|' -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endfor -%}
+
   {%- capture bia_rail -%}
     {%- for bia_order in customer.orders -%}
       {%- if bia_count >= 8 -%}{%- break -%}{%- endif -%}
       {%- if bia_order.cancelled -%}{%- continue -%}{%- endif -%}
       {%- assign bia_then = bia_order.created_at | date: '%s' | plus: 0 -%}
       {%- assign bia_days = bia_now | minus: bia_then | divided_by: 86400 -%}
+      {%- if bia_days < bia_min_days -%}{%- continue -%}{%- endif -%}
       {%- for bia_line in bia_order.line_items -%}
         {%- if bia_count >= 8 -%}{%- break -%}{%- endif -%}
         {%- assign bia_p = bia_line.product -%}
         {%- unless bia_p and bia_p.handle != blank -%}{%- continue -%}{%- endunless -%}
         {%- assign bia_key = '|' | append: bia_p.handle | append: '|' -%}
         {%- if bia_seen contains bia_key -%}{%- continue -%}{%- endif -%}
-        {%- comment -%} Seen from here on, also when it is too recent: an older order of it must not bring it back. {%- endcomment -%}
         {%- assign bia_seen = bia_seen | append: bia_p.handle | append: '|' -%}
-        {%- if bia_days < bia_min_days or bia_line.gift_card -%}{%- continue -%}{%- endif -%}
+        {%- if bia_line.gift_card -%}{%- continue -%}{%- endif -%}
         {%- case bia_p.type -%}
           {%- when 'Hair Tools', 'Hair Accessories', 'Bath Accessories', 'Air Purifier', 'Gift Card', 'Note Card', 'Pump', 'Promo Tracking' -%}
             {%- continue -%}
