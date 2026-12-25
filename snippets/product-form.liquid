@@ -349,6 +349,16 @@
 
         {% if buybutton_setting %}
           <div id="dynamic-checkout-cart" class="product__submit__quick">
+            {%- if settings.hm_gifts_enabled -%}
+              {%- comment -%} For assets/hm-gifts.js: does Buy it now earn a free gift? (bd seo-platform-bgs) {%- endcomment -%}
+              <script type="application/json" data-hm-buy>
+                {
+                  "vendor": {{ product.vendor | json }},
+                  "collections": [{% for collection in product.collections %}{{ collection.id }}{% unless forloop.last %},{% endunless %}{% endfor %}],
+                  "prices": { {%- for variant in product.variants -%}"{{ variant.id }}": {{ variant.price }}{% unless forloop.last %},{% endunless %}{%- endfor -%} }
+                }
+              </script>
+            {%- endif -%}
             {{ form | payment_button }}
           </div> 
         {% endif %}
