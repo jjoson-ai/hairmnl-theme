@@ -246,7 +246,7 @@
 
 /* hm cart fix 11: keep the chat bubble and the rewards card off the checkout area on phones */
 @media (max-width: 767px) {
-  body:has(.cart__drawer.drawer--visible) .lion-notification-container,
+  body:has(.cart__drawer.drawer--visible) [class*="lion-notification-container"],
   body:has(.cart__drawer.drawer--visible) #reamaze-widget,
   body:has(.cart__drawer.drawer--visible) #reamaze-defer-placeholder { visibility: hidden !important; }
   body:has(.hm-bar:not([hidden]):not(.is-off)) #reamaze-defer-placeholder { bottom: calc(80px + env(safe-area-inset-bottom)) !important; }
