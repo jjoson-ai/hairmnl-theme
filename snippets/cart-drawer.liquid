@@ -42,6 +42,8 @@
       {% capture hm_sig %}{{ cart.total_price }}|{% for item in cart.items %}{{ item.key }}x{{ item.quantity }},{% endfor %}{% endcapture %}
       <div data-hm-drawer="ship" data-hm-sig="{{ hm_sig | strip | escape }}">{% render 'hm-free-shipping' %}</div>
 
+      <p class="hm-adding__line" data-hm-adding role="status" hidden>Adding to your cart…</p>
+
       <div class="errors" data-form-errors style="display: none;"></div>
 
       {% comment %}Shown if cart is empty{% endcomment %}
@@ -104,6 +106,7 @@
       {%- endif -%}
 
       <p class="drawer__bottom__meta small"><em>{{ 'cart.general.shipping_at_checkout' | t }}</em></p>
+      {% render 'hm-delivery-note' %}
 
       <div class="drawer__footer__subtotal" data-cart-subtotal>
         {% render 'cart-subtotal' %}

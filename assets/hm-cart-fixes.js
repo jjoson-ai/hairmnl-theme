@@ -147,9 +147,91 @@
     var drawer = e.target;
     if (!drawer.matches || !drawer.matches('[data-drawer="drawer-cart"]')) return;
     if (drawer.classList.contains('drawer--visible')) return; // an add inside the open slide-out
-    if (lastCart) reportView();
+    if (e.detail && e.detail.hmPending) viewWaiting = true; // count it once the added item is in
+    else if (lastCart) reportView();
     else viewWaiting = true;
   }, true);
+
+  // Open the slide-out on the tap, not after the add and the cart have come back.
+  var adding = null;
+
+  function endAdding() {
+    if (!adding) return;
+    adding.observer.disconnect();
+    clearTimeout(adding.timer);
+    adding.drawer.classList.remove('hm-adding');
+    var line = adding.drawer.querySelector('[data-hm-adding]');
+    if (line) line.hidden = true;
+    adding = null;
+  }
+
+  function startAdding(button, drawer) {
+    endAdding();
+    var line = drawer.querySelector('[data-hm-adding]');
+    if (!line) return;
+    drawer.classList.add('hm-adding');
+    line.hidden = false;
+    var observer = new MutationObserver(function () {
+      // The theme removes "loading" when the add ends and adds "has-success" if it worked.
+      if (button.classList.contains('loading')) return;
+      if (button.classList.contains('has-success')) {
+        observer.disconnect(); // the line goes when the slide-out has the new cart
+        return;
+      }
+      endAdding();
+      viewWaiting = false;
+      // Close it so the error under the product button can be read.
+      drawer.dispatchEvent(new CustomEvent('theme:drawer:close', { bubbles: false }));
+    });
+    observer.observe(button, { attributes: true, attributeFilter: ['class'] });
+    adding = { drawer: drawer, observer: observer, timer: setTimeout(endAdding, 12000) };
+    drawer.dispatchEvent(new CustomEvent('theme:drawer:open', { bubbles: false, detail: { hmPending: true } }));
+  }
+
+  document.addEventListener('click', function (e) {
+    var button = e.target.closest && e.target.closest('[data-add-to-cart]');
+    var drawer = document.querySelector('[data-drawer="drawer-cart"]');
+    if (!button || !drawer) return;
+    if (button.closest('[data-upsell-holder], [data-drawer="drawer-cart"]')) return;
+    // Next tick: the theme marks the button "loading" only when it really adds in the background.
+    setTimeout(function () {
+      if (button.classList.contains('loading') && !drawer.classList.contains('drawer--visible')) startAdding(button, drawer);
+    }, 0);
+  }, true);
+
+  // The slide-out redraws its rows after the cart changes; the new rows are the end of the wait.
+  var lines = document.querySelector('[data-drawer="drawer-cart"] [data-line-items]');
+  if (lines && window.MutationObserver) {
+    new MutationObserver(function () {
+      if (adding && !lines.querySelector('.cart__items--blankstate')) setTimeout(endAdding, 0);
+    }).observe(lines, { childList: true });
+  }
+
+  // Cart page: "Recently viewed" should not offer what is already in the cart.
+  var recent = document.querySelector('.cart__template') && document.querySelector('[data-recent-wrapper]');
+
+  function hideInCart() {
+    if (!recent || !lastCart || !lastCart.items) return;
+    var inCart = {};
+    lastCart.items.forEach(function (i) { inCart[i.handle] = true; });
+    var cards = Array.prototype.slice.call(recent.querySelectorAll('[data-grid-item]'));
+    var left = 0;
+    cards.forEach(function (card) {
+      var link = card.querySelector('a[href*="/products/"]');
+      var match = link && link.getAttribute('href').match(/\/products\/([^/?#]+)/);
+      var hide = !!match && inCart[match[1]] === true;
+      card.classList.toggle('hm-in-cart', hide);
+      if (!hide) left += 1;
+    });
+    var section = recent.closest('.section-recent') || recent;
+    section.classList.toggle('hm-in-cart', cards.length > 0 && left === 0);
+  }
+
+  if (recent && window.MutationObserver) {
+    // The theme fills the row after the page loads.
+    new MutationObserver(hideInCart).observe(recent, { childList: true, subtree: true });
+    document.addEventListener('theme:cart:change', hideInCart);
+  }
 
   var GATE = '.cart__template [data-checkout-gate]';
   var bar = document.querySelector('[data-hm-bar]');

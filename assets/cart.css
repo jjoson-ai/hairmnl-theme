@@ -230,3 +230,24 @@
   /* Room under the page so the bar never covers the last lines of the footer. */
   body:has(.hm-bar:not([hidden])) { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
 }
+
+/* hm cart fixes 8 and 9: loading line in the slide-out, delivery and payment note */
+.hm-adding__line { margin: 0 0 12px; text-align: center; font-size: 14px; }
+.drawer.hm-adding .hm-adding__line { display: block; }
+.drawer.hm-adding [data-cart-empty] { display: none; }
+.drawer.hm-adding [data-cart-bottom] { opacity: .5; pointer-events: none; }
+.hm-delivery { font-size: 12px; line-height: 1.4; margin: 6px 0; }
+.hm-delivery p { margin: 0 0 4px; }
+.hm-delivery__pay { display: flex; flex-wrap: wrap; gap: 4px; list-style: none; margin: 0; padding: 0; }
+.hm-delivery__pay .payment-icon { width: 30px; height: 19px; }
+
+/* hm cart fix 10: no "Recently viewed" copies of what is in the cart */
+.hm-in-cart { display: none !important; }
+
+/* hm cart fix 11: keep the chat bubble and the rewards card off the checkout area on phones */
+@media (max-width: 767px) {
+  body:has(.cart__drawer.drawer--visible) .lion-notification-container,
+  body:has(.cart__drawer.drawer--visible) #reamaze-widget,
+  body:has(.cart__drawer.drawer--visible) #reamaze-defer-placeholder { visibility: hidden !important; }
+  body:has(.hm-bar:not([hidden]):not(.is-off)) #reamaze-defer-placeholder { bottom: calc(80px + env(safe-area-inset-bottom)) !important; }
+}
