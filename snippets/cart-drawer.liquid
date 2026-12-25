@@ -106,7 +106,7 @@
       {%- endif -%}
 
       <p class="drawer__bottom__meta small"><em>{{ 'cart.general.shipping_at_checkout' | t }}</em></p>
-      {% render 'hm-delivery-note' %}
+      <div data-hm-drawer="note">{% render 'hm-delivery-note' %}</div>
 
       <div class="drawer__footer__subtotal" data-cart-subtotal>
         {% render 'cart-subtotal' %}

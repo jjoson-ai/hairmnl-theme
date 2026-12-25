@@ -1,3 +1,4 @@
-{%- comment -%} For assets/hm-cart-fixes.js: the cart page's free-shipping line and recommendations. {%- endcomment -%}
+{%- comment -%} For assets/hm-cart-fixes.js: the cart page's free-shipping line, recommendations and delivery note. {%- endcomment -%}
 <div data-hm-part="ship">{% render 'hm-free-shipping' %}</div>
 <div data-hm-part="rail">{% if cart.item_count > 0 %}{% render 'vertex-recommendations', placement: 'cart_above_checkout', cart: cart, title: 'Recommended for You' %}{% endif %}</div>
+<div data-hm-part="note">{% render 'hm-delivery-note' %}</div>

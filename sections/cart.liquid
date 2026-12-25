@@ -139,7 +139,7 @@
               <span class="cart__footer__value" data-cart-final><span style="display:none" class="tdf-cart-total-flag"></span>{{ cart.total_price | money }}</span>
             </p>
             <p class="cart__footer__small">{{ 'cart.general.shipping_at_checkout' | t }}</p>
-            {% render 'hm-delivery-note' %}
+            <div data-hm-page="note">{% render 'hm-delivery-note' %}</div>
           </div>
 
 
