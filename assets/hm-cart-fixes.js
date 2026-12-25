@@ -207,6 +207,32 @@
     }).observe(lines, { childList: true });
   }
 
+  // Cart page: "Recently viewed" should not offer what is already in the cart.
+  var recent = document.querySelector('.cart__template') && document.querySelector('[data-recent-wrapper]');
+
+  function hideInCart() {
+    if (!recent || !lastCart || !lastCart.items) return;
+    var inCart = {};
+    lastCart.items.forEach(function (i) { inCart[i.handle] = true; });
+    var cards = Array.prototype.slice.call(recent.querySelectorAll('[data-grid-item]'));
+    var left = 0;
+    cards.forEach(function (card) {
+      var link = card.querySelector('a[href*="/products/"]');
+      var match = link && link.getAttribute('href').match(/\/products\/([^/?#]+)/);
+      var hide = !!match && inCart[match[1]] === true;
+      card.classList.toggle('hm-in-cart', hide);
+      if (!hide) left += 1;
+    });
+    var section = recent.closest('.section-recent') || recent;
+    section.classList.toggle('hm-in-cart', cards.length > 0 && left === 0);
+  }
+
+  if (recent && window.MutationObserver) {
+    // The theme fills the row after the page loads.
+    new MutationObserver(hideInCart).observe(recent, { childList: true, subtree: true });
+    document.addEventListener('theme:cart:change', hideInCart);
+  }
+
   var GATE = '.cart__template [data-checkout-gate]';
   var bar = document.querySelector('[data-hm-bar]');
   var checkout = document.querySelector(GATE);

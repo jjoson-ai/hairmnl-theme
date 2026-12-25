@@ -240,3 +240,14 @@
 .hm-delivery p { margin: 0 0 4px; }
 .hm-delivery__pay { display: flex; flex-wrap: wrap; gap: 4px; list-style: none; margin: 0; padding: 0; }
 .hm-delivery__pay .payment-icon { width: 30px; height: 19px; }
+
+/* hm cart fix 10: no "Recently viewed" copies of what is in the cart */
+.hm-in-cart { display: none !important; }
+
+/* hm cart fix 11: keep the chat bubble and the rewards card off the checkout area on phones */
+@media (max-width: 767px) {
+  body:has(.cart__drawer.drawer--visible) .lion-notification-container,
+  body:has(.cart__drawer.drawer--visible) #reamaze-widget,
+  body:has(.cart__drawer.drawer--visible) #reamaze-defer-placeholder { visibility: hidden !important; }
+  body:has(.hm-bar:not([hidden]):not(.is-off)) #reamaze-defer-placeholder { bottom: calc(80px + env(safe-area-inset-bottom)) !important; }
+}
