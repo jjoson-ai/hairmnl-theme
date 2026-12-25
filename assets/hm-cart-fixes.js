@@ -2,12 +2,13 @@
  * Cart page and slide-out fixes (bd seo-platform-crtfx).
  * After a cart change, re-renders the free-shipping line and the recommendations on the
  * server, says when a recommended item was added, and keeps a Check Out bar on phones.
+ * MIGRATION-DEBT: bespoke; ports as-is (plain DOM + fetch, needs theme:cart:change).
  */
 (function () {
   'use strict';
 
   var timer = null;
-  var runs = 0;
+  var latest = {}; // newest request per scope, so a slow older answer never wins
 
   function all(selector) {
     return Array.prototype.slice.call(document.querySelectorAll(selector));
@@ -26,31 +27,45 @@
 
   function refresh(section, scope) {
     if (!all('[data-hm-' + scope + ']').length) return;
-    var run = ++runs;
-    fetch('/cart?section_id=' + section)
+    var run = latest[scope] = (latest[scope] || 0) + 1;
+    var cartUrl = (window.theme && window.theme.routes && window.theme.routes.cart) || '/cart';
+    fetch(cartUrl + '?section_id=' + section)
       .then(function (r) {
         if (!r.ok) throw new Error(section + ' ' + r.status);
         return r.text();
       })
       .then(function (html) {
-        if (run < runs - 1) return; // a newer pair of requests is already on its way
+        if (run !== latest[scope]) return; // a newer request is already on its way
         var doc = new DOMParser().parseFromString(html, 'text/html');
         all('[data-hm-' + scope + ']').forEach(function (box) {
-          var part = doc.querySelector('[data-hm-part="' + box.getAttribute('data-hm-' + scope) + '"]');
-          if (part && box.hmHtml !== part.innerHTML) {
-            box.hmHtml = part.innerHTML;
-            fill(box, part.innerHTML);
+          var name = box.getAttribute('data-hm-' + scope);
+          var part = doc.querySelector('[data-hm-part="' + name + '"]');
+          if (!part || box.hmHtml === part.innerHTML) return;
+          box.hmHtml = part.innerHTML;
+          fill(box, part.innerHTML);
+          // snippets/vertex-recs-instrumentation.liquid counts a row put in after page load.
+          if (name === 'rail') {
+            document.dispatchEvent(new CustomEvent('hm:rail:rendered', { bubbles: true, detail: { root: box } }));
           }
         });
       })
       .catch(function (e) { console.warn('[hm-cart]', e); });
   }
 
+  // The same formatter the cart page uses for its own total.
+  function money(cents) {
+    var currency = window.themeVendor && window.themeVendor.themeCurrency;
+    var format = window.theme && window.theme.moneyFormat;
+    if (currency && format) return currency.formatMoney(cents, format);
+    return '₱' + (cents / 100).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
   function total(cart) {
+    if (!cart || cart.total_price == null) return;
     var node = document.querySelector('[data-hm-bar-total]');
-    if (node && cart) node.textContent = '₱ ' + (cart.total_price / 100).toLocaleString('en-PH');
+    if (node) node.innerHTML = money(cart.total_price);
     var bar = document.querySelector('[data-hm-bar]');
-    if (bar && cart) bar.hidden = !cart.item_count;
+    if (bar) bar.hidden = !cart.item_count;
   }
 
   document.addEventListener('theme:cart:change', function (e) {
@@ -81,14 +96,18 @@
     note.hmTimer = setTimeout(function () { note.hidden = true; }, 5000);
   });
 
+  var GATE = '.cart__template [data-checkout-gate]';
   var bar = document.querySelector('[data-hm-bar]');
-  var checkout = document.querySelector('.cart__template [data-checkout-gate]');
+  var checkout = document.querySelector(GATE);
   if (bar && checkout) {
     // Clicking the real button keeps everything attached to it, such as the rewards check.
-    bar.querySelector('button').addEventListener('click', function () { checkout.click(); });
+    bar.querySelector('button').addEventListener('click', function () {
+      var real = document.querySelector(GATE);
+      if (real) real.click();
+    });
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (entries) {
-        bar.classList.toggle('is-off', entries[0].isIntersecting);
+        bar.classList.toggle('is-off', entries[entries.length - 1].isIntersecting);
       }).observe(checkout);
     }
   }

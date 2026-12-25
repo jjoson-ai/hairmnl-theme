@@ -1,10 +1,17 @@
 {%- comment -%}
   Free-shipping line for the cart page and slide-out. The only copy of the rules in the theme:
   assets/hm-cart-fixes.js re-fetches it after cart changes instead of repeating them.
-  Rules mirror the shipping-rate Worker (seo-platform infra/shipping-rates-worker/src/config.json):
-  free prepaid shipping in Metro Manila from the theme's free_shipping_limit, elsewhere from
-  PHP 3,800; a paid Kerastase item is free in Metro Manila at any value, and elsewhere from
-  the Metro Manila limit. Reward items do not count.
+  MIGRATION-DEBT: bespoke; ports as-is (plain Liquid on cart and theme settings).
+
+  Rules mirror the shipping-rate Worker (seo-platform infra/shipping-rates-worker/src/engine.mjs
+  and config.json). Change both together:
+  - Free prepaid shipping in Metro Manila from the theme's free_shipping_limit, elsewhere from
+    PHP 3,800. A paid Kerastase item is free in Metro Manila at any value, and elsewhere from
+    the Metro Manila limit.
+  - Reward and promo items (tag hrewards, vendor HairMNL Rewards or Promo, SKU reward- or
+    promo-) and items that are not shipped do not count, and are not a Kerastase purchase.
+  - A cart with a bulky item (SKU BLK-) or a salon package (SKU TIGIPS-, HMS-) never ships
+    free, so it gets no line at all.
 {%- endcomment -%}
 {%- if settings.show_free_shipping_message and settings.free_shipping_limit != blank -%}
   {%- liquid
@@ -12,14 +19,26 @@
     assign nationwide = 380000
     assign total = cart.total_price
     assign has_kr = false
+    assign never_free = false
     for item in cart.items
-      if item.product.tags contains 'hrewards'
+      assign sku = item.sku | default: '' | strip | downcase
+      assign sku4 = sku | slice: 0, 4
+      assign sku6 = sku | slice: 0, 6
+      assign sku7 = sku | slice: 0, 7
+      assign vendor = item.vendor | downcase
+      if sku4 == 'blk-' or sku4 == 'hms-' or sku7 == 'tigips-'
+        assign never_free = true
+      endif
+      assign counted = true
+      if item.requires_shipping == false or item.product.tags contains 'hrewards'
+        assign counted = false
+      elsif vendor == 'hairmnl rewards' or vendor == 'promo' or sku7 == 'reward-' or sku6 == 'promo-'
+        assign counted = false
+      endif
+      if counted == false
         assign total = total | minus: item.final_line_price
-      else
-        assign vendor = item.vendor | downcase
-        if vendor contains 'rastase' and item.final_price > 0
-          assign has_kr = true
-        endif
+      elsif vendor contains 'rastase' and item.final_price > 0
+        assign has_kr = true
       endif
     endfor
     assign target = nationwide
@@ -28,7 +47,7 @@
     endif
     assign left = target | minus: total
   -%}
-  {%- if total > 0 -%}
+  {%- if total > 0 and never_free == false -%}
     <div class="hm-ship" role="status">
       <p class="hm-ship__text">
         {%- if has_kr -%}
