@@ -117,6 +117,8 @@
           adding.now = cart;
         }
       }
+      // Closed before the item came in: count it when the shopper opens the slide-out again.
+      if (adding && adding.now && !adding.drawer.classList.contains('drawer--visible')) viewWaiting = false;
       if (viewWaiting && !(adding && !adding.now)) reportView();
     }
     // The theme announces the cart on page load too: nothing to redraw when it is the same cart.
