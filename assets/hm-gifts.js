@@ -3,6 +3,7 @@
  * Runs hm-gift-engine.js when the cart changes, then adds or removes gift lines.
  * Loaded only when the theme setting "hm_gifts_enabled" is on. Never run next to
  * BOGOS: two apps managing the same gift lines would fight.
+ * MIGRATION-DEBT: bespoke; ports as-is (plain DOM + fetch, needs theme:cart:change).
  */
 (function () {
   'use strict';
