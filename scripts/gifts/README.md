@@ -49,5 +49,9 @@ Tickets: bd `seo-platform-bgs` (in seo-platform).
 2. Push the branch to an unpublished theme.
 3. In that theme: turn the BOGOS app embed off, then turn "Use our own free gifts" on.
 
-Still open: Buy it now skips the cart, so it skips gifts; the gift picker and progress bar are unstyled
+Buy it now skips the cart. When the product alone earns an automatic gift, `hm-gifts.js` takes the
+click: it adds the product, waits for the gift and goes to checkout (to the cart if something was
+in it already). A gift the shopper would only get to choose does not stop Buy it now.
+
+Still open: the gift picker and progress bar are unstyled
 until the Figma prototype (bgs.6).

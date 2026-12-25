@@ -15,7 +15,8 @@ const offers = [{
 
 // refuse: the status every gift add gets (true = 422, Shopify's "can't sell this"), or a list of
 // statuses for the first adds only. start: the cart at page load.
-function store(inStock, refuse, start) {
+// product: true when the page has a product form with a Buy it now button.
+function store(inStock, refuse, start, product) {
   let items = start || [{ key: 'k1', variant_id: 1, quantity: 1, vendor: 'A', original_line_price: 100, properties: {} }];
   const refusals = Array.isArray(refuse) ? refuse.slice() : null;
   const requests = [];
@@ -30,31 +31,60 @@ function store(inStock, refuse, start) {
     requests.push(url);
     if (url === 'offers') return reply({ offers });
     if (url === '/cart.js') return reply({ token, items: structuredClone(items) });
-    if (url.startsWith('/cart?')) return reply(null, JSON.stringify(Object.fromEntries(items.map((i) => [i.key, i.variant_id === 1 ? [7] : []]))));
+    if (url.startsWith('/cart?')) return reply(null, JSON.stringify(Object.fromEntries(items.map((i) => [i.key, i.variant_id === 1 || i.variant_id === 9 ? [7] : []]))));
     if (url === '/products/g.js') return reply({ variants: [{ id: 101, available: inStock }] });
+    if (url === '/cart/add.js' && body.items[0].id === 9) return Promise.resolve({ ok: false, status: 422 });
+    if (url === '/cart/add.js' && body.items[0].id !== 100) {
+      body.items.forEach((i) => items.push({ key: 'k' + i.id, variant_id: i.id, quantity: i.quantity, properties: i.properties, original_line_price: 100 }));
+      return reply({});
+    }
     if (url === '/cart/add.js' && refusals && refusals.length) return Promise.resolve({ ok: false, status: refusals.shift() });
     if (url === '/cart/add.js' && refuse && !refusals) return Promise.resolve({ ok: false, status: refuse === true ? 422 : refuse });
     if (url === '/cart/add.js') body.items.forEach((i) => items.push({ key: 'k' + i.id, variant_id: i.id, quantity: i.quantity, properties: i.properties, original_line_price: 0 }));
     if (url === '/cart/update.js') items = items.map((i) => ({ ...i, quantity: body.updates[i.key] ?? i.quantity })).filter((i) => i.quantity);
     return reply({});
   };
+  const gone = []; // pages the script sent the shopper to
+  const captured = [];
   const context = {
     console: { warn() {}, error() {} }, fetch, Date, JSON, Promise, Object, Array, Boolean, Math, Error,
     setTimeout: (fn) => setTimeout(fn, 5), // the retry wait, shortened
-    window: { HMGiftEngine: Engine },
+    window: { HMGiftEngine: Engine, location: { assign: (url) => gone.push(url) }, addEventListener() {} },
     localStorage: { getItem: (k) => saved[k] ?? null, setItem: (k, v) => { saved[k] = v; } },
     CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init.detail; } },
     DOMParser: class { parseFromString(text) { return { querySelector: () => ({ textContent: text }) }; } },
     document: {
       currentScript: { getAttribute: () => 'offers' },
-      addEventListener: (type, fn) => listeners.push([type, fn]),
+      addEventListener: (type, fn, capture) => (capture ? captured : listeners).push([type, fn]),
+      querySelector: () => (product ? {} : null),
       dispatchEvent: (e) => listeners.filter(([t]) => t === e.type).forEach(([, fn]) => fn(e)),
       querySelectorAll: () => [],
     },
   };
   const settle = () => new Promise((r) => setTimeout(r, 30));
+  // A click on Buy it now. Says whether the script took it over from Shopify.
+  const buyNow = async (fields, data) => {
+    const result = { taken: false, clicks: 0 };
+    const elements = Object.entries(fields).map(([name, value]) => ({ name, value }));
+    const form = {
+      elements,
+      querySelector: (selector) => (selector === '[data-hm-buy]' ? { textContent: JSON.stringify(data) }
+        : elements.find((f) => selector === `[name="${f.name}"]`) || null),
+    };
+    const button = {
+      closest: (selector) => (selector === 'form' ? form : button),
+      setAttribute() {}, removeAttribute() {},
+      click: () => {
+        result.clicks += 1;
+        captured.forEach(([, fn]) => fn({ target: button, preventDefault() { result.taken = true; }, stopImmediatePropagation() {} }));
+      },
+    };
+    button.click();
+    await settle();
+    return result;
+  };
   return {
-    writes, requests, settle,
+    writes, requests, settle, gone, buyNow,
     items: () => items,
     start: () => { vm.runInNewContext(code, context); return settle(); },
     newCart: () => { token = 'cart-2'; },
@@ -128,4 +158,57 @@ test('an empty cart asks for the cart and nothing else, also when the theme anno
   assert.deepStrictEqual(s.requests, ['/cart.js', '/cart.js']);
   await s.change(() => [buy]);
   assert.deepStrictEqual(s.items().map((i) => i.variant_id), [1, 100]);
+});
+
+const earns = { vendor: 'A', collections: [7], prices: { 1: 100, 9: 100 } };
+const form = { id: '1', quantity: '2', 'properties[Note]': 'hi', 'properties[_empty]': '' };
+
+test('Buy it now with a gift: adds the product and the gift, then checks out', async () => {
+  const s = store(true, false, [], true);
+  await s.start();
+  const click = await s.buyNow(form, earns);
+  assert.strictEqual(click.taken, true);
+  assert.deepStrictEqual(s.items().map((i) => [i.variant_id, i.quantity]), [[1, 2], [100, 1]]);
+  assert.strictEqual(JSON.stringify(s.writes[0][1].items[0]), '{"id":1,"quantity":2,"properties":{"Note":"hi"}}');
+  assert.deepStrictEqual(s.gone, ['/checkout']);
+});
+
+test('Buy it now with other things in the cart goes to the cart, not checkout', async () => {
+  const s = store(true, false, [{ key: 'k5', variant_id: 5, quantity: 1, vendor: 'B', original_line_price: 50, properties: {} }], true);
+  await s.start();
+  await s.buyNow(form, earns);
+  assert.deepStrictEqual(s.gone, ['/cart']);
+});
+
+test('Buy it now is left alone when the product earns nothing', async () => {
+  const s = store(true, false, [], true);
+  await s.start();
+  const click = await s.buyNow(form, { ...earns, collections: [] });
+  assert.strictEqual(click.taken, false);
+  assert.strictEqual(s.writes.length, 0);
+  assert.deepStrictEqual(s.gone, []);
+});
+
+test('Buy it now goes on to checkout when the gift is out of stock', async () => {
+  const s = store(false, false, [], true);
+  await s.start();
+  await s.buyNow(form, earns);
+  assert.deepStrictEqual(s.items().map((i) => i.variant_id), [1]);
+  assert.deepStrictEqual(s.gone, ['/checkout']);
+});
+
+test('Buy it now waits for the second try of a gift add', async () => {
+  const s = store(true, [500], [], true);
+  await s.start();
+  await s.buyNow(form, earns);
+  assert.deepStrictEqual(s.items().map((i) => i.variant_id), [1, 100]);
+  assert.deepStrictEqual(s.gone, ['/checkout']);
+});
+
+test('Buy it now goes back to Shopify when the product cannot be added', async () => {
+  const s = store(true, false, [], true);
+  await s.start();
+  const click = await s.buyNow({ id: '9', quantity: '1' }, earns);
+  assert.strictEqual(click.clicks, 2); // ours, then the same click handed to Shopify
+  assert.deepStrictEqual(s.gone, []);
 });

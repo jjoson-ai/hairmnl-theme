@@ -3,6 +3,8 @@
  * Runs hm-gift-engine.js when the cart changes, then adds or removes gift lines.
  * Loaded only when the theme setting "hm_gifts_enabled" is on. Never run next to
  * BOGOS: two apps managing the same gift lines would fight.
+ * Also takes over "Buy it now" for products that earn an automatic gift, because that button
+ * skips the cart (window.HMGifts.settle() is for other add-then-checkout buttons).
  * MIGRATION-DEBT: bespoke; ports as-is (plain DOM + fetch, needs theme:cart:change).
  */
 (function () {
@@ -22,6 +24,11 @@
   var tries = {}; // gift adds that failed some other way, such as a dropped connection
   var maybeEmpty = true; // the cart was empty when last read, or has not been read yet
   var writes = [];
+  var retrying = false; // a failed gift add is waiting for its second try
+  var waiting = []; // callers waiting for the cart to hold its gifts
+  var loaded = null; // offers, once fetched
+  var bypass = false; // the next Buy it now click is left to Shopify
+  var buying = null; // the Buy it now button we are busy with
 
   function json(url, options) {
     return fetch(url, options).then(function (r) {
@@ -84,7 +91,10 @@
   }
 
   function offers() {
-    offersPromise = offersPromise || json(script.getAttribute('data-offers')).then(function (d) { return d.offers; });
+    offersPromise = offersPromise || json(script.getAttribute('data-offers')).then(function (d) {
+      loaded = d.offers;
+      return d.offers;
+    });
     return offersPromise;
   }
 
@@ -156,6 +166,7 @@
   function sync() {
     if (running) { again = true; return; }
     running = true;
+    retrying = false;
     load().then(function (all) {
       var list = all[0];
       var cart = all[1];
@@ -176,7 +187,16 @@
       console.error('[hm-gifts]', e);
     }).then(function () {
       running = false;
-      if (again) { again = false; sync(); }
+      if (again) { again = false; sync(); return; }
+      if (!retrying) waiting.splice(0).forEach(function (done) { done(); });
+    });
+  }
+
+  // Resolves once the cart holds its gifts.
+  function settle() {
+    return new Promise(function (done) {
+      waiting.push(done);
+      sync();
     });
   }
 
@@ -217,7 +237,10 @@
       });
     });
     return chain.then(function () {
-      if (retry) setTimeout(sync, RETRY_MS);
+      if (retry) {
+        retrying = true;
+        setTimeout(sync, RETRY_MS);
+      }
       return wrote ? json('/cart.js') : null;
     }).then(function (cart) {
       if (!cart) return null;
@@ -311,6 +334,87 @@
     state.declined = state.declined.filter(function (id) { return id !== variantId; });
     saveState(state);
     sync();
+  }
+
+  // What Buy it now would order: the product form's variant, quantity and line properties.
+  function productLine(form) {
+    var data = form.querySelector('[data-hm-buy]');
+    var id = form.querySelector('[name="id"]');
+    if (!data || !id) return null;
+    var product = JSON.parse(data.textContent);
+    var variantId = Number(id.value);
+    var qtyField = form.querySelector('[name="quantity"]');
+    var quantity = (qtyField && parseInt(qtyField.value, 10)) || 1;
+    var properties = {};
+    Array.prototype.forEach.call(form.elements, function (field) {
+      var name = /^properties\[(.+)\]$/.exec(field.name || '');
+      if (!name || !field.value) return;
+      if ((field.type === 'checkbox' || field.type === 'radio') && !field.checked) return;
+      properties[name[1]] = field.value;
+    });
+    return {
+      add: { id: variantId, quantity: quantity, properties: properties },
+      cartLine: {
+        variant_id: variantId, quantity: quantity, vendor: product.vendor, collections: product.collections,
+        original_line_price: (product.prices[variantId] || 0) * quantity,
+      },
+    };
+  }
+
+  // Buy it now goes straight to checkout with the product alone. When that product earns a
+  // gift by itself, add it to the cart, let the gifts join it, then go on. A gift the shopper
+  // only gets to choose is not worth stopping for: that button stays as it is.
+  function buyNow(event) {
+    var target = event.target;
+    if (!loaded || !target.closest) return;
+    var button = target.closest('.shopify-payment-button__button');
+    var form = button && button.closest('form');
+    if (!form) return;
+    if (bypass) { bypass = false; return; }
+    var line;
+    try {
+      line = productLine(form);
+      if (!line || !Engine.evaluate({ offers: loaded, items: [line.cartLine], now: Date.now() }).desired.length) return;
+    } catch (e) {
+      console.warn('[hm-gifts] Buy it now left as it is', e);
+      return;
+    }
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (buying) return;
+    buying = button;
+    button.setAttribute('aria-busy', 'true');
+    json('/cart.js').then(function (before) {
+      return post('/cart/add.js', { items: [line.add] }).then(function () {
+        // Never hold the shopper back for long: go on after 6 seconds, gifts or not.
+        return Promise.race([settle(), new Promise(function (done) { setTimeout(done, 6000); })]);
+      }).then(function () {
+        // With other things already in the cart, show it: checkout would order those too.
+        window.location.assign(before.items.length ? '/cart' : '/checkout');
+      });
+    }).catch(function (e) {
+      // Nothing was added: hand the click back to Shopify, which says why at checkout.
+      console.warn('[hm-gifts] Buy it now handed back to Shopify', e);
+      release();
+      bypass = true;
+      button.click();
+    });
+  }
+
+  function release() {
+    if (buying) buying.removeAttribute('aria-busy');
+    buying = null;
+  }
+
+  window.HMGifts = { settle: settle };
+  document.addEventListener('click', buyNow, true);
+  // Coming back from checkout can restore the page as it was left.
+  window.addEventListener('pageshow', release);
+  if (document.querySelector('[data-hm-buy]')) {
+    offers().catch(function (e) {
+      offersPromise = null;
+      console.warn('[hm-gifts] offers not loaded', e);
+    });
   }
 
   // Our own cart writes fire this too; the second pass finds nothing to change.
