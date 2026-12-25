@@ -33,6 +33,8 @@ Tickets: bd `seo-platform-bgs` (in seo-platform).
 - A gift Shopify refuses (422, sold out) is not tried again on that page. Any other failed add
   gets one more try after two seconds.
 - While the cart is empty, each pass asks only for `/cart.js`.
+- No BOGOS script or style was found that hides the ₱0 copies (Dec 25). The search page and the
+  general collection page skip them here. Search suggestions and the brand pages are not checked.
 - The ₱0 copies can be bought by link without the cart script, as with BOGOS today. The order
   report in seo-platform (`gift_orders.py`) lists those as extra gifts.
 
