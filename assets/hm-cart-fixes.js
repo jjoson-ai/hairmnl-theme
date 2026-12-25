@@ -98,7 +98,11 @@
     if (cart && cart.item_count === 0) setTimeout(showEmptyPage, 0);
     if (cart && cart.items) {
       lastCart = cart;
-      if (viewWaiting) reportView();
+      if (adding) {
+        if (adding.ok) adding.now = cart;
+        else adding.before = cart; // the theme asks for the cart itself when it opens for the first time
+      }
+      if (viewWaiting && !(adding && !adding.now)) reportView();
     }
     // The theme announces the cart on page load too: nothing to redraw when it is the same cart.
     var sig = signature(cart);
@@ -153,29 +157,31 @@
   }, true);
 
   // Open the slide-out on the tap, not after the add and the cart have come back.
+  // ok: the add worked. before: the cart without the new item. now: the cart with it, once known.
   var adding = null;
+
+  function waiting(drawer, on) {
+    drawer.classList.toggle('hm-adding', on);
+    drawer.querySelector('[data-hm-adding]').hidden = !on;
+  }
 
   function endAdding() {
     if (!adding) return;
     adding.observer.disconnect();
     clearTimeout(adding.timer);
-    adding.drawer.classList.remove('hm-adding');
-    var line = adding.drawer.querySelector('[data-hm-adding]');
-    if (line) line.hidden = true;
+    waiting(adding.drawer, false);
     adding = null;
   }
 
   function startAdding(button, drawer) {
     endAdding();
-    var line = drawer.querySelector('[data-hm-adding]');
-    if (!line) return;
-    drawer.classList.add('hm-adding');
-    line.hidden = false;
+    if (!drawer.querySelector('[data-hm-adding]')) return;
     var observer = new MutationObserver(function () {
       // The theme removes "loading" when the add ends and adds "has-success" if it worked.
       if (button.classList.contains('loading')) return;
+      observer.disconnect();
       if (button.classList.contains('has-success')) {
-        observer.disconnect(); // the line goes when the slide-out has the new cart
+        adding.ok = true; // the wait ends when the new rows are drawn
         return;
       }
       endAdding();
@@ -184,7 +190,8 @@
       drawer.dispatchEvent(new CustomEvent('theme:drawer:close', { bubbles: false }));
     });
     observer.observe(button, { attributes: true, attributeFilter: ['class'] });
-    adding = { drawer: drawer, observer: observer, timer: setTimeout(endAdding, 12000) };
+    adding = { button: button, drawer: drawer, observer: observer, ok: false, before: lastCart, now: null, timer: setTimeout(endAdding, 12000) };
+    waiting(drawer, true);
     drawer.dispatchEvent(new CustomEvent('theme:drawer:open', { bubbles: false, detail: { hmPending: true } }));
   }
 
@@ -199,11 +206,28 @@
     }, 0);
   }, true);
 
-  // The slide-out redraws its rows after the cart changes; the new rows are the end of the wait.
   var lines = document.querySelector('[data-drawer="drawer-cart"] [data-line-items]');
+
+  function rowsShow(cart) {
+    if (!cart || !cart.items || lines.querySelectorAll('[data-cart-item]').length !== cart.items.length) return false;
+    return Array.prototype.every.call(lines.querySelectorAll('[data-update-cart]'), function (input) {
+      return cart.items.some(function (i) {
+        return i.key === input.getAttribute('data-update-cart') && String(i.quantity) === input.getAttribute('value');
+      });
+    });
+  }
+
   if (lines && window.MutationObserver) {
     new MutationObserver(function () {
-      if (adding && !lines.querySelector('.cart__items--blankstate')) setTimeout(endAdding, 0);
+      // Opening also makes the theme fetch the rows of the old cart. They are not the end of the
+      // wait, and when they arrive after the new ones they have to be drawn again.
+      if (!adding || !adding.now) return;
+      if (rowsShow(adding.before)) {
+        adding.before = null; // once is enough
+        document.dispatchEvent(new CustomEvent('theme:cart:reload', { bubbles: true }));
+        return;
+      }
+      waiting(adding.drawer, false);
     }).observe(lines, { childList: true });
   }
 
