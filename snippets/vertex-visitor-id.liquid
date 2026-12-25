@@ -1,0 +1,38 @@
+{%- comment -%}
+  window.vxVisitorId(): Shopify's visitor id, the one the Custom Pixel puts on
+  product views, add-to-carts and orders (event.clientId). Null when the browser
+  does not have it (yet).
+
+  It used to be read from the _shopify_y cookie, which Shopify stopped setting:
+  https://shopify.dev/changelog/shopifyy-and-shopifys-cookies-will-no-longer-be-set
+  From October 2026 every rail click carried a made-up id instead and none could
+  be tied to an order. Checked on the live store Dec 25 2026: the three places
+  below hold the same id. Server timing has it before the first script runs; the
+  cookie is written by Klaviyo's pixel, so it is the last resort.
+
+  A visitor who refused analytics gets null: the Custom Pixel sends nothing
+  about them either. The check is Shopify's Customer Privacy API
+  (https://shopify.dev/docs/api/customer-privacy), which is only on the page
+  when a consent banner loaded it.
+{%- endcomment -%}
+<script>
+window.vxVisitorId = window.vxVisitorId || function () {
+  var isId = function (v) { return typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v); };
+  try {
+    var privacy = window.Shopify && window.Shopify.customerPrivacy;
+    if (privacy && privacy.analyticsProcessingAllowed && !privacy.analyticsProcessingAllowed()) return null;
+  } catch (_) {}
+  try {
+    var timing = performance.getEntriesByType("navigation")[0].serverTiming || [];
+    for (var i = 0; i < timing.length; i++) {
+      if (timing[i].name === "_y" && isId(timing[i].description)) return timing[i].description;
+    }
+  } catch (_) {}
+  try {
+    var token = window.ShopifyAnalytics.lib.user().traits().uniqToken;
+    if (isId(token)) return token;
+  } catch (_) {}
+  var cookie = (document.cookie || "").match(/(?:^|;\s*)shopify_client_id=([^;]+)/);
+  return cookie && isId(cookie[1]) ? cookie[1] : null;
+};
+</script>

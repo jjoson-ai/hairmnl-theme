@@ -27,6 +27,10 @@
   the Custom Pixel.
 {%- endcomment -%}
 
+{%- comment -%} 50/50 test: every page needs the visitor's side, also one whose cart drawer arrives later. {%- endcomment -%}
+{%- render 'vertex-visitor-id' -%}
+{%- capture vx_test_on -%}{%- render 'vertex-picks-test-on' -%}{%- endcapture -%}
+{%- if vx_test_on == 'on' -%}{%- render 'vertex-picks-side' -%}{%- endif -%}
 <script>
 (function () {
   if (window.__vertexRecsInstrumented) return;
@@ -47,8 +51,8 @@
   var ENDPOINT = SEO_BASE.replace(/\/+$/, "") + "/businesses/" + SLUG + "/vertex/events";
 
   function getVisitorId() {
-    var m = (document.cookie || "").match(/(?:^|;\s*)_shopify_y=([^;]+)/);
-    if (m) return decodeURIComponent(m[1]);
+    var id = window.vxVisitorId();
+    if (id) return id;
     var s = window.localStorage && localStorage.getItem("__vertex_vid");
     if (s) return s;
     var n = "anon-" + Math.random().toString(36).slice(2) + "-" + Date.now();
@@ -86,7 +90,8 @@
   // endpoint (curl is not subject to CORS) — never the actual browser->server
   // hop. Verify transport changes with a real browser request, not a curl.
   function send(events) {
-    if (!events.length) return;
+    // __vxSideForced: someone is looking at one side with ?vx_picks=, not shopping.
+    if (!events.length || window.__vxSideForced) return;
     try {
       var body = JSON.stringify({ events: events });
       if (navigator.sendBeacon) {
@@ -112,6 +117,31 @@
     return window.__vxBucket;
   }
 
+  // 50/50 test: report once per visitor which side they are on, under the
+  // pixel's id. scripts/picks-test-analysis.sql counts these visitors.
+  function reportSide(triesLeft) {
+    var side = window.__vxSide;
+    if (!side || window.__vxSideForced) return;
+    var id = window.vxVisitorId();
+    if (!id) {
+      // Not there yet on a visitor's first page. The next page tries again.
+      if (triesLeft > 0) setTimeout(function () { reportSide(triesLeft - 1); }, 1000);
+      return;
+    }
+    var KEY = "__vx_picks_reported";
+    try {
+      if (localStorage.getItem(KEY) === side + ":" + id) return;
+      localStorage.setItem(KEY, side + ":" + id);
+    } catch (_) { return; }
+    send([{
+      event_type: "vertex-picks-side",
+      visitor_id: id,
+      occurred_at: nowIso(),
+      placement: side,
+      metadata: {},
+    }]);
+  }
+
   function fireImpressions() {
     // Holdout sees no rails, so it must log no impressions — there is no
     // IntersectionObserver here, and without this guard a display:none rail
@@ -122,8 +152,13 @@
     var visitorId = getVisitorId();
     var events = [];
     var ts = nowIso();
+    var sawSplit = false;
     for (var i = 0; i < widgets.length; i++) {
       var el = widgets[i];
+      // 50/50 test: the other side's rail is in the page but hidden.
+      var side = el.getAttribute("data-vx-side");
+      if (side && side !== window.__vxSide) continue;
+      if (side) sawSplit = true;
       var widgetId = el.getAttribute("data-vertex-widget-id");
       var placement = el.getAttribute("data-vertex-placement") || null;
       var anchor = el.getAttribute("data-vertex-anchor-product-id") || null;
@@ -160,6 +195,7 @@
       }
     }
     send(events);
+    if (sawSplit) reportSide(10);
   }
 
   function attachClickHandler() {
@@ -216,11 +252,40 @@
         anchor_product_id: anchor,
         metadata: clickHandle ? { handle: clickHandle } : {},
       }]);
+      if (widget.getAttribute("data-vx-side")) reportSide(0);
+    }, true);
+  }
+
+  // Adding straight from a card (the round cart button) is not a click on a
+  // link, so it was never counted. Its own event type keeps the click trend as
+  // it was. The button is hairmnl-common.js's [data-vrec-add].
+  function attachAddHandler() {
+    document.addEventListener("click", function (e) {
+      var button = e.target && e.target.closest && e.target.closest("[data-vrec-add]");
+      if (!button) return;
+      // An open variant list is moved out of its card; _qbHome is where it belongs.
+      var popover = button.closest("[data-qb-popover]");
+      var origin = (popover && popover._qbHome) || button;
+      var widget = origin.closest("[data-vertex-widget-id]");
+      var card = origin.closest(".vrec-card[data-vertex-product-id]");
+      if (!widget || !card) return;
+      send([{
+        event_type: "vertex-rec-add",
+        visitor_id: getVisitorId(),
+        occurred_at: nowIso(),
+        product_id: card.getAttribute("data-vertex-product-id"),
+        widget_id: widget.getAttribute("data-vertex-widget-id"),
+        placement: widget.getAttribute("data-vertex-placement") || null,
+        anchor_product_id: widget.getAttribute("data-vertex-anchor-product-id") || null,
+        metadata: {},
+      }]);
+      if (widget.getAttribute("data-vx-side")) reportSide(0);
     }, true);
   }
 
   function init() {
     attachClickHandler();
+    attachAddHandler();
     if (window.requestIdleCallback) {
       window.requestIdleCallback(fireImpressions, { timeout: 2000 });
     } else {

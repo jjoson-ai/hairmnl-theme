@@ -1,0 +1,47 @@
+{%- comment -%}
+  50/50 test of the recommendation picks (bd seo-platform-23yon).
+
+  Pages are cached, so Liquid cannot tell visitors apart. While the test is on,
+  each rail is in the page twice (Google's picks and our own) and this snippet
+  shows one of them. It must run before the rails are painted, so every rail
+  renders it first; vertex-recs-instrumentation.liquid renders it on every page,
+  so a cart drawer loaded later is covered too. It does its work once per page.
+
+  The side is kept in localStorage. The first time it comes from the last
+  character of Shopify's visitor id (odd = own), so a browser that clears its
+  storage (Safari does after 7 days) gets the same side again; without an id it
+  is drawn at random. vertex-recs-instrumentation.liquid reports the side
+  together with the id.
+
+  To look at one side: add ?vx_picks=own or ?vx_picks=google to any address. That page
+  sends no events and the choice is not kept.
+{%- endcomment -%}
+{%- render 'vertex-visitor-id' -%}
+<style>
+  html:not(.vx-side-own) .vrec-slot[data-vx-side="own"],
+  html.vx-side-own .vrec-slot[data-vx-side="google"] { display: none !important; }
+</style>
+<script>
+(function () {
+  if (window.__vxSide) return;
+  var KEY = "__vx_picks_side";
+  var side = null;
+  var forced = (window.location.search.match(/[?&]vx_picks=(own|google)(?:&|$)/) || [])[1];
+  try {
+    side = localStorage.getItem(KEY);
+    if (!forced && side !== "own" && side !== "google") {
+      var id = window.vxVisitorId();
+      var own = id ? parseInt(id.slice(-1), 16) % 2 === 1 : Math.random() < 0.5;
+      localStorage.setItem(KEY, own ? "own" : "google");
+      side = localStorage.getItem(KEY);
+    }
+  } catch (_) {
+    side = null;
+  }
+  // Nothing can be kept in this browser, so it can't take part: show Google's
+  // picks, as before the test, and send nothing about the rails.
+  window.__vxSideForced = !!forced || !side;
+  window.__vxSide = forced || side || "google";
+  if (window.__vxSide === "own") document.documentElement.classList.add("vx-side-own");
+})();
+</script>
