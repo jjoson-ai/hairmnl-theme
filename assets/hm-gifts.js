@@ -15,6 +15,7 @@
   var RETRY_MS = 2000;
   var offersPromise = null;
   var stock = {};
+  var pictures = {}; // gift's real variant id -> image address
   var running = false;
   var again = false;
   var failed = {}; // gifts Shopify refused on this page
@@ -96,7 +97,10 @@
     return Promise.all(Object.keys(handles).map(function (handle) {
       return json('/products/' + handle + '.js').then(function (p) {
         stock[handle] = {};
-        p.variants.forEach(function (v) { stock[handle][v.id] = v.available; });
+        p.variants.forEach(function (v) {
+          stock[handle][v.id] = v.available;
+          pictures[v.id] = (v.featured_image && v.featured_image.src) || p.featured_image;
+        });
       }).catch(function (e) {
         console.warn('[hm-gifts] stock unknown for ' + handle, e);
       });
@@ -230,6 +234,14 @@
     return node;
   }
 
+  function picture(src) {
+    var img = el('img', 'hm-gifts__picture');
+    img.alt = ''; // the gift's name is next to it
+    img.width = img.height = 56;
+    img.src = src + (src.indexOf('?') === -1 ? '?' : '&') + 'width=112';
+    return img;
+  }
+
   // Plain first version. The look waits for the Figma prototype (bgs.6).
   function render(list, result, cart) {
     var byId = {};
@@ -258,8 +270,10 @@
         group.appendChild(el('legend', '', 'Choose ' + picker.slots + ' free gift' + (picker.slots > 1 ? 's' : '')));
         picker.options.forEach(function (gift) {
           var on = picker.chosen.indexOf(gift.variantId) !== -1;
-          var button = el('button', 'hm-gifts__option', (on ? '✓ ' : '') + gift.title);
+          var button = el('button', 'hm-gifts__option');
           button.type = 'button';
+          if (pictures[gift.stockVariantId]) button.appendChild(picture(pictures[gift.stockVariantId]));
+          button.appendChild(el('span', '', (on ? '✓ ' : '') + gift.title));
           button.setAttribute('aria-pressed', on ? 'true' : 'false');
           button.addEventListener('click', function () { choose(cart, picker, gift.variantId); });
           group.appendChild(button);
