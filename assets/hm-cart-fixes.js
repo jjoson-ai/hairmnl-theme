@@ -99,8 +99,16 @@
     if (cart && cart.items) {
       lastCart = cart;
       if (adding) {
-        if (adding.ok) adding.now = cart;
-        else adding.before = cart; // the theme asks for the cart itself when it opens for the first time
+        // The theme asks for the cart itself when it opens for the first time. That answer is the
+        // old cart, and it can come after the add: then wait on, and draw again for the right one.
+        if (!adding.ok || signature(cart) === adding.sig) {
+          adding.before = cart;
+          adding.late = adding.ok;
+        } else {
+          if (adding.late) setTimeout(redraw, 0); // after the theme's own listener has the new cart
+          adding.late = false;
+          adding.now = cart;
+        }
       }
       if (viewWaiting && !(adding && !adding.now)) reportView();
     }
@@ -157,12 +165,16 @@
   }, true);
 
   // Open the slide-out on the tap, not after the add and the cart have come back.
-  // ok: the add worked. before: the cart without the new item. now: the cart with it, once known.
+  // ok: the add worked. sig, before: the cart without the new item. now: the cart with it, once known.
   var adding = null;
 
   function waiting(drawer, on) {
     drawer.classList.toggle('hm-adding', on);
     drawer.querySelector('[data-hm-adding]').hidden = !on;
+  }
+
+  function redraw() {
+    document.dispatchEvent(new CustomEvent('theme:cart:reload', { bubbles: true }));
   }
 
   function endAdding() {
@@ -190,7 +202,10 @@
       drawer.dispatchEvent(new CustomEvent('theme:drawer:close', { bubbles: false }));
     });
     observer.observe(button, { attributes: true, attributeFilter: ['class'] });
-    adding = { button: button, drawer: drawer, observer: observer, ok: false, before: lastCart, now: null, timer: setTimeout(endAdding, 12000) };
+    adding = {
+      drawer: drawer, observer: observer, timer: setTimeout(endAdding, 12000),
+      ok: false, late: false, sig: seen, before: lastCart, now: null,
+    };
     waiting(drawer, true);
     drawer.dispatchEvent(new CustomEvent('theme:drawer:open', { bubbles: false, detail: { hmPending: true } }));
   }
@@ -224,7 +239,7 @@
       if (!adding || !adding.now) return;
       if (rowsShow(adding.before)) {
         adding.before = null; // once is enough
-        document.dispatchEvent(new CustomEvent('theme:cart:reload', { bubbles: true }));
+        redraw();
         return;
       }
       waiting(adding.drawer, false);
