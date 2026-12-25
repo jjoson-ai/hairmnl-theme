@@ -11,7 +11,7 @@
  * A bundle's gift is the full-price product, made free by BOGOS's own discount. Ours has to be a
  * PHP 0 copy. The offers already have some; copies.json adds others:
  *   { "<real variant id>": { "variantId": <copy>, "stockHandle": "<real product's handle>" } }
- * Bundles whose gift has no copy are left out and named on stderr.
+ * Bundles whose gift has no copy, or that repeat an offer, are left out and named on stderr.
  *
  * Anything this script does not understand stops the import. An offer that is
  * converted wrongly would hand out gifts, so there is no best-effort mode.
@@ -153,7 +153,7 @@ function bundleMatch(bundle, tierQuantity) {
     min: Math.max(sum(slots.map((s) => s.min_quantity)), tierQuantity),
     match: type === 'variants_ids'
       ? { by: 'variant', values: variants.map((v) => v.id) }
-      : { by: 'collection', values: entries.map((c) => c.collection_id) },
+      : { by: 'collection', values: entries.map((c) => Number(c.collection_id)) },
   };
 }
 
@@ -196,6 +196,22 @@ function convertBundle(bundle, copies) {
   };
 }
 
+// The offer that already gives a bundle's gifts for the same products, if there is one. BOGOS
+// gives a bundle in its own box on the page; here both rules would fire and the gift would double.
+function sameOffer(bundle, offers) {
+  const [need] = bundle.when;
+  if (need.match.by !== 'variant' || need.match.each) return undefined;
+  const ids = (o) => o.gifts.map((g) => g.variantId).sort().join();
+  return offers.find((o) => {
+    const [has] = o.when;
+    return o.when.length === 1 && o.choose === null && ids(o) === ids(bundle)
+      && has.unit === 'quantity' && has.min <= need.min && has.max === null
+      && has.match.by === 'variant' && !has.match.each
+      && need.match.values.every((v) => has.match.values.includes(v))
+      && (!o.endsAt || (bundle.endsAt && o.endsAt >= bundle.endsAt));
+  });
+}
+
 // The PHP 0 copies the offers already use, by real variant.
 function copiesIn(offers) {
   const copies = {};
@@ -205,7 +221,7 @@ function copiesIn(offers) {
   return copies;
 }
 
-module.exports = { convert, convertBundle, copiesIn };
+module.exports = { convert, convertBundle, copiesIn, sameOffer };
 
 if (require.main === module) {
   const file = process.argv[2];
@@ -219,8 +235,10 @@ if (require.main === module) {
     const copies = { ...copiesIn(offers), ...(process.argv[4] ? read(process.argv[4]) : {}) };
     read(process.argv[3]).forEach((bundle) => {
       const offer = convertBundle(bundle, copies);
-      if (offer) offers.push(offer);
-      else console.error('LEFT OUT, a gift has no free copy: ' + bundle.id + ' ' + bundle.title);
+      const same = offer && sameOffer(offer, offers);
+      const why = !offer ? 'a gift has no free copy' : same && 'offer ' + same.id + ' already gives it';
+      if (why) console.error('LEFT OUT, ' + why + ': ' + bundle.id + ' ' + bundle.title);
+      else offers.push(offer);
     });
   }
   process.stdout.write(JSON.stringify({ offers }, null, 1) + '\n');
