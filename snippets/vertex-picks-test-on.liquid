@@ -1,0 +1,18 @@
+{%- comment -%}
+  Outputs "on" while the 50/50 test of the picks applies to this page
+  (bd seo-platform-23yon). Use: {% capture x %}{% render 'vertex-picks-test-on' %}{% endcapture %}
+
+  The nightly job writes shop.metafields.vertex.picks_test:
+    {"on": true}                              every visitor is in the test
+    {"on": false, "preview_theme_id": 123}    only that (unpublished) theme shows
+                                              it, to check it before it starts
+    {"on": false}, or nothing                 no test
+{%- endcomment -%}
+{%- liquid
+  assign vx_test = shop.metafields.vertex.picks_test.value
+  if vx_test.on == true
+    echo 'on'
+  elsif vx_test.preview_theme_id and vx_test.preview_theme_id == theme.id
+    echo 'on'
+  endif
+-%}
