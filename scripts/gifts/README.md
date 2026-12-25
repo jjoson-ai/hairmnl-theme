@@ -26,7 +26,7 @@ Tickets: bd `seo-platform-bgs` (in seo-platform).
 - A gift the shopper takes out stays out for that cart; an "Add back" button returns it.
 - A gift Shopify refuses (422, sold out) is not tried again on that page. Any other failed add
   gets one more try after two seconds.
-- A page that loads with an empty cart asks only for `/cart.js`.
+- While the cart is empty, each pass asks only for `/cart.js`.
 - The ₱0 copies can be bought by link without the cart script, as with BOGOS today. The order
   report in seo-platform (`gift_orders.py`) lists those as extra gifts.
 

@@ -19,7 +19,7 @@
   var again = false;
   var failed = {}; // gifts Shopify refused on this page
   var tries = {}; // gift adds that failed some other way, such as a dropped connection
-  var started = false;
+  var maybeEmpty = true; // the cart was empty when last read, or has not been read yet
   var writes = [];
 
   function json(url, options) {
@@ -135,12 +135,15 @@
     return result;
   }
 
-  // Most pages load with an empty cart: then the cart alone is asked for, and nothing else.
-  // After that the three requests go out together, so a gift is not kept waiting.
+  // Most pages load with an empty cart, and the theme announces that cart again right after:
+  // while the cart is empty, the cart alone is asked for. Once it holds something the three
+  // requests go out together, so a gift is not kept waiting.
   function load() {
-    var cart = json('/cart.js');
-    if (started) return Promise.all([offers(), cart, collections()]);
-    started = true;
+    var cart = json('/cart.js').then(function (c) {
+      maybeEmpty = !c.items.length;
+      return c;
+    });
+    if (!maybeEmpty) return Promise.all([offers(), cart, collections()]);
     return cart.then(function (c) {
       return c.items.length ? Promise.all([offers(), c, collections()]) : [[], c, {}];
     });
