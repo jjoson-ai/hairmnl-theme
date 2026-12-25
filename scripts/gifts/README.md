@@ -33,8 +33,12 @@ Tickets: bd `seo-platform-bgs` (in seo-platform).
 - A gift Shopify refuses (422, sold out) is not tried again on that page. Any other failed add
   gets one more try after two seconds.
 - While the cart is empty, each pass asks only for `/cart.js`.
-- No BOGOS script or style was found that hides the ₱0 copies (Dec 25). The search page and the
-  general collection page skip them here. Search suggestions and the brand pages are not checked.
+- No BOGOS script or style hides the ₱0 copies. On live (Dec 25) search and suggestions don't show
+  them, but /collections/all sorted by lowest price does (35 of the first 36). Skipping them in the
+  section leaves an almost empty page, because Shopify splits the pages first. The fix is a
+  collection with the handle `all` and the rule "price above 0", made in the admin.
+- BOGOS gave no Davines bundle gift to products added normally, so its bundles seem to need the
+  bundle box. Ours count any cart.
 - The ₱0 copies can be bought by link without the cart script, as with BOGOS today. The order
   report in seo-platform (`gift_orders.py`) lists those as extra gifts.
 
