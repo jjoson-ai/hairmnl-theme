@@ -4,7 +4,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const { evaluate, diff } = require('../../assets/hm-gift-engine.js');
-const { convert, convertBundle, copiesIn } = require('./import-bogos.js');
+const { convert, convertBundle, copiesIn, sameOffer } = require('./import-bogos.js');
 
 const NOW = Date.parse('2026-12-25T00:00:00Z');
 const gift = (variantId, extra) => ({ variantId, stockVariantId: variantId + 1, quantity: 1, title: 'g', ...extra });
@@ -204,4 +204,20 @@ test('bundle: left out without a free copy, refused when not understood', () => 
   assert.deepStrictEqual(copiesIn([convert(raw)]), { 51: { variantId: 61, stockHandle: 'free-x' } });
   assert.throws(() => convertBundle(rawBundle([[11, 12], [12, 13], [13]]), COPIES), /overlapping/);
   assert.throws(() => convertBundle(rawBundle([[11], [12]], { recurring_status: true }), COPIES), /recurring/);
+});
+
+test('bundle: collection ids are numbers, as in the cart', () => {
+  const b = rawBundle([[1], [1]]);
+  b.products[0] = { type: 'product_collections', value: [{ collection_id: '500', mix_item_ids: [1, 2] }] };
+  assert.deepStrictEqual(convertBundle(b, COPIES).when[0].match, { by: 'collection', values: [500] });
+});
+
+test('bundle: one that repeats an offer is recognised', () => {
+  const b = convertBundle(rawBundle([[11, 12], [11, 12]]), COPIES);
+  const wider = { ...b, id: 'o', when: [{ ...b.when[0], match: { by: 'variant', values: [11, 12, 13] } }] };
+  assert.strictEqual(sameOffer(b, [wider]), wider);
+  const narrower = { ...b, when: [{ ...b.when[0], match: { by: 'variant', values: [11] } }] };
+  assert.strictEqual(sameOffer(b, [narrower]), undefined);
+  assert.strictEqual(sameOffer(b, [{ ...wider, gifts: [{ variantId: 99 }] }]), undefined);
+  assert.strictEqual(sameOffer(b, [{ ...wider, endsAt: '2026-01-01T00:00:00Z' }]), undefined);
 });

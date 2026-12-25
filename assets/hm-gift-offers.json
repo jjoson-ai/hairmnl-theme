@@ -2350,58 +2350,6 @@
    "choose": 1
   },
   {
-   "id": "bundle-7591",
-   "title": "TYMO - Free Pink Paddle Brush when you buy any 2 TYMO products",
-   "message": "Get a free gift when you buy any 2 TYMO products",
-   "priority": 0,
-   "stopLower": false,
-   "startsAt": "2025-06-05T09:40:54.000000Z",
-   "endsAt": "2026-12-31T15:59:00.000000Z",
-   "when": [
-    {
-     "unit": "quantity",
-     "min": 2,
-     "max": null,
-     "multiply": false,
-     "match": {
-      "by": "variant",
-      "values": [
-       43136741539939,
-       40529273389155,
-       44397646381155,
-       44397646413923,
-       40529286824035,
-       41792781287523,
-       40528672456803,
-       43058303434851,
-       41102382792803,
-       40528665444451,
-       43214805368931,
-       40528696344675,
-       40528708960355,
-       43798553493603,
-       43802813104227,
-       43802558267491,
-       43804466413667,
-       44399688941667,
-       44398615494755,
-       44312398856291
-      ]
-     }
-    }
-   ],
-   "gifts": [
-    {
-     "variantId": 43658172170339,
-     "stockVariantId": 43194410205283,
-     "stockHandle": "free-tymo-paddle-brush-pink-valued-at-p2-138",
-     "quantity": 1,
-     "title": "FREE TYMO Paddle Brush Pink valued at P2,138"
-    }
-   ],
-   "choose": null
-  },
-  {
    "id": "bundle-31678",
    "title": "Dav - Sep'26 AO - Any 3 Davines Nourishing - Free OI Lip Kit - Until supplies last",
    "message": "Get a gift for any 3 Davines Nourishing",
@@ -2463,7 +2411,7 @@
      "match": {
       "by": "collection",
       "values": [
-       "268877660259"
+       268877660259
       ]
      }
     }
@@ -2496,7 +2444,7 @@
      "match": {
       "by": "collection",
       "values": [
-       "165575295075"
+       165575295075
       ]
      }
     }
@@ -2529,7 +2477,7 @@
      "match": {
       "by": "collection",
       "values": [
-       "165575360611"
+       165575360611
       ]
      }
     }
