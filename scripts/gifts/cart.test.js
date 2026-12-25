@@ -121,10 +121,11 @@ test('a gift add that keeps failing is given up after two tries', async () => {
   assert.deepStrictEqual(s.items().map((i) => i.variant_id), [1]);
 });
 
-test('an empty cart at page load asks for the cart and nothing else', async () => {
+test('an empty cart asks for the cart and nothing else, also when the theme announces it again', async () => {
   const s = store(true, false, []);
   await s.start();
-  assert.deepStrictEqual(s.requests, ['/cart.js']);
+  await s.change((items) => items);
+  assert.deepStrictEqual(s.requests, ['/cart.js', '/cart.js']);
   await s.change(() => [buy]);
   assert.deepStrictEqual(s.items().map((i) => i.variant_id), [1, 100]);
 });
