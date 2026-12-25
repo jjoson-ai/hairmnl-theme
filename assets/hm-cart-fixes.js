@@ -9,6 +9,14 @@
 
   var timer = null;
   var latest = {}; // newest request per scope, so a slow older answer never wins
+  // The cart the page's line and row were last drawn for (see data-hm-sig in the Liquid).
+  var first = document.querySelector('[data-hm-sig]');
+  var seen = first ? first.getAttribute('data-hm-sig') : null;
+
+  function signature(cart) {
+    if (!cart || !cart.items || cart.total_price == null) return null;
+    return cart.total_price + '|' + cart.items.map(function (i) { return i.key + 'x' + i.quantity + ','; }).join('');
+  }
 
   function all(selector) {
     return Array.prototype.slice.call(document.querySelectorAll(selector));
@@ -49,7 +57,10 @@
           }
         });
       })
-      .catch(function (e) { console.warn('[hm-cart]', e); });
+      .catch(function (e) {
+        seen = null; // not drawn: try again at the next cart event
+        console.warn('[hm-cart]', e);
+      });
   }
 
   // The same formatter the cart page uses for its own total.
@@ -69,7 +80,12 @@
   }
 
   document.addEventListener('theme:cart:change', function (e) {
-    total(e.detail && e.detail.cart);
+    var cart = e.detail && e.detail.cart;
+    total(cart);
+    // The theme announces the cart on page load too: nothing to redraw when it is the same cart.
+    var sig = signature(cart);
+    if (sig && sig === seen) return;
+    seen = sig;
     clearTimeout(timer);
     timer = setTimeout(function () {
       refresh('api-cart-extras', 'drawer');
