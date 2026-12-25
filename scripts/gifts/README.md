@@ -21,12 +21,20 @@ Tickets: bd `seo-platform-bgs` (in seo-platform).
 
 - BOGOS sells untracked ₱0 copies of gift products and takes the original's stock on every order
   (admin adjustment history, Dec 25). Our own stock job must take over at the switch (bgs.4).
-- The 14 mix-and-match bundles are not in the offers file. All give a free item, so they can
-  probably be rules here (bgs.7).
+- The 14 mix-and-match bundles all give a free item, so they are offers here (`bundle-<id>`). Five
+  are in the file. The other nine (6 Aveda, OSiS, 2 Davines OI) wait for ₱0 copies of seven gifts:
+  BOGOS makes the full-price product free with its own discount, and ours needs a copy. The
+  importer names the ones it leaves out.
+- A bundle here counts whatever is in the cart, gives its gift once, and adds up with other offers.
+  How BOGOS treats 4 units, or products added outside its bundle box, is not checked yet.
+- "OI Duo + Oil or Milk" needs the Duo here, as its name says. BOGOS's own setting also accepts
+  Oil + Milk.
 - A gift the shopper takes out stays out for that cart; an "Add back" button returns it.
 - A gift Shopify refuses (422, sold out) is not tried again on that page. Any other failed add
   gets one more try after two seconds.
 - While the cart is empty, each pass asks only for `/cart.js`.
+- No BOGOS script or style was found that hides the ₱0 copies (Dec 25). The search page and the
+  general collection page skip them here. Search suggestions and the brand pages are not checked.
 - The ₱0 copies can be bought by link without the cart script, as with BOGOS today. The order
   report in seo-platform (`gift_orders.py`) lists those as extra gifts.
 

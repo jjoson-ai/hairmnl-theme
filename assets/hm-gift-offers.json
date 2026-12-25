@@ -2348,6 +2348,202 @@
     }
    ],
    "choose": 1
+  },
+  {
+   "id": "bundle-7591",
+   "title": "TYMO - Free Pink Paddle Brush when you buy any 2 TYMO products",
+   "message": "Get a free gift when you buy any 2 TYMO products",
+   "priority": 0,
+   "stopLower": false,
+   "startsAt": "2025-06-05T09:40:54.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 2,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       43136741539939,
+       40529273389155,
+       44397646381155,
+       44397646413923,
+       40529286824035,
+       41792781287523,
+       40528672456803,
+       43058303434851,
+       41102382792803,
+       40528665444451,
+       43214805368931,
+       40528696344675,
+       40528708960355,
+       43798553493603,
+       43802813104227,
+       43802558267491,
+       43804466413667,
+       44399688941667,
+       44398615494755,
+       44312398856291
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 43658172170339,
+     "stockVariantId": 43194410205283,
+     "stockHandle": "free-tymo-paddle-brush-pink-valued-at-p2-138",
+     "quantity": 1,
+     "title": "FREE TYMO Paddle Brush Pink valued at P2,138"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "bundle-31678",
+   "title": "Dav - Sep'26 AO - Any 3 Davines Nourishing - Free OI Lip Kit - Until supplies last",
+   "message": "Get a gift for any 3 Davines Nourishing",
+   "priority": 0,
+   "stopLower": false,
+   "startsAt": "2026-09-15T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 3,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       39981625147491,
+       32333315768419,
+       43154684936291,
+       39584535052387,
+       30090059334,
+       44504808751203,
+       44504259133539,
+       43755729059939,
+       44220450898019,
+       28036057301091,
+       44220436250723,
+       43181257621603,
+       44220469674083
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 67609037045859,
+     "stockVariantId": 40206350647395,
+     "stockHandle": "free-davines-oi-lip-kit",
+     "quantity": 1,
+     "title": "FREE Davines OI Lip Kit"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "bundle-31680",
+   "title": "Dav - Sep'26 AO - Any 3 Davines Love Curl - Free OI Lip Kit - Until supplies last",
+   "message": "Get a gift for any 3 Davines LOVE Curl",
+   "priority": 0,
+   "stopLower": false,
+   "startsAt": "2026-09-15T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 3,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "collection",
+      "values": [
+       "268877660259"
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 67609037045859,
+     "stockVariantId": 40206350647395,
+     "stockHandle": "free-davines-oi-lip-kit",
+     "quantity": 1,
+     "title": "FREE Davines OI Lip Kit"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "bundle-31682",
+   "title": "Dav - Sep'26 AO - Any 3 Davines Momo - Free OI Lip Kit - Until supplies last",
+   "message": "Get a gift for any 3 Davines MOMO",
+   "priority": 0,
+   "stopLower": false,
+   "startsAt": "2026-09-15T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 3,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "collection",
+      "values": [
+       "165575295075"
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 67609037045859,
+     "stockVariantId": 40206350647395,
+     "stockHandle": "free-davines-oi-lip-kit",
+     "quantity": 1,
+     "title": "FREE Davines OI Lip Kit"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "bundle-31684",
+   "title": "Dav - Sep'26 AO - Any 3 Davines Dede - Free OI Lip Kit - Until supplies last",
+   "message": "Get a gift for any 3 Davines DEDE",
+   "priority": 0,
+   "stopLower": false,
+   "startsAt": "2026-09-15T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 3,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "collection",
+      "values": [
+       "165575360611"
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 67609037045859,
+     "stockVariantId": 40206350647395,
+     "stockHandle": "free-davines-oi-lip-kit",
+     "quantity": 1,
+     "title": "FREE Davines OI Lip Kit"
+    }
+   ],
+   "choose": null
   }
  ]
 }
