@@ -2,7 +2,8 @@
 --
 -- Run against the seo-platform prod Postgres (read only, no table scans):
 --   railway run --service Postgres bash -c 'psql "$DATABASE_PUBLIC_URL" \
---     -v start_date=2027-01-06 -v end_date=2027-02-03 -f scripts/picks-test-analysis.sql'
+--     -v start_date=2026-12-27 -v end_date=2027-01-24 -f scripts/picks-test-analysis.sql'
+-- (the dates of the test switched on on Dec 25 2026: counted days Dec 27 to Jan 23)
 --
 -- WHAT IS DECIDED, AND WHEN. Fixed before the test, so nobody has to argue later:
 --   Main measure  share of visitors who used one of the tested rails: clicked a
@@ -33,12 +34,24 @@
 -- their page during the test and carry the same id as the Custom Pixel, so their
 -- add-to-carts and orders can be found. People with ad blockers are missing on
 -- both sides alike. What they did before being reported is not counted.
+-- A browser reports its side once. So a visitor first reported in the two days
+-- before start_date is not in the test at all, on either side alike. Taking them
+-- in was weighed on Dec 25 2026 and left: most never come back, so they would add
+-- about 8% more visitors with little to count, and gain nothing.
 --
 -- About half of these visitors never show up in the Custom Pixel (first look, Dec 25:
 -- 46 of 89). It leaves out bots, and blockers stop it; the theme counts them. They
 -- can't show an add-to-cart or an order, so blocks 3 and 4 count only visitors the
 -- pixel saw too. Clicks and adds in the rails come from the theme, so block 2 keeps
 -- everyone. Written on Dec 25 2026, before the first counted day.
+--
+-- SETS. Since Dec 25 2026 our own picks never hold a set, duo or ritual (the team's
+-- cross-selling rule). Google's lists still do: a set is among the cards on about
+-- 6 of 10 product pages. So the two sides differ in two ways, the engine and the
+-- sets. That was left so on purpose: Google's side is the row as shoppers had it.
+-- It does not change how block 2 is read. If Google's side wins, block 6 says how
+-- much of its rail use went to sets, which tells "sets draw clicks" apart from
+-- "Google picks better". For information only. Written before the first counted day.
 
 \if :{?start_date}
 \else
@@ -187,3 +200,32 @@ WITH shown AS (
 SELECT rail, side, coalesce(cards_shown, 0) AS cards_shown, coalesce(clicks, 0) AS clicks, coalesce(adds, 0) AS adds,
        round(100.0 * (coalesce(clicks, 0) + coalesce(adds, 0)) / nullif(cards_shown, 0), 3) AS used_per_100_cards
 FROM shown FULL JOIN used USING (rail, side) ORDER BY rail, side;
+
+\echo
+\echo '6. What was clicked or added, by side (for information; top 40 products per side)'
+\echo '   Product ids only. To see how much went to sets, classify them with'
+\echo '   common/product_steps.py step_of() in hairmnl-vertex.'
+WITH used AS (
+  SELECT d.side, e.product_id,
+         count(*) FILTER (WHERE e.event_type = 'vertex-rec-click') AS clicks,
+         count(*) FILTER (WHERE e.event_type = 'vertex-rec-add') AS adds,
+         count(DISTINCT e.visitor_id) AS visitors
+  FROM did d
+  JOIN vertex_events e
+    ON e.business_id = (SELECT id FROM businesses WHERE slug = :'slug')
+   AND e.visitor_id = d.visitor_id
+   AND e.event_type IN ('vertex-rec-click', 'vertex-rec-add')
+   AND e.placement LIKE '%:' || d.side
+   AND e.occurred_at >= :'start_date'::timestamp AT TIME ZONE 'Asia/Manila'
+   AND e.occurred_at < :'end_date'::timestamp AT TIME ZONE 'Asia/Manila'
+  WHERE e.product_id IS NOT NULL
+  GROUP BY d.side, e.product_id
+), ranked AS (
+  SELECT *, row_number() OVER (PARTITION BY side ORDER BY clicks + adds DESC, product_id) AS place,
+         sum(clicks + adds) OVER (PARTITION BY side) AS side_total
+  FROM used
+)
+SELECT side, place, product_id, clicks, adds, visitors,
+       round(100.0 * (clicks + adds) / nullif(side_total, 0), 1) AS pct_of_side
+FROM ranked WHERE place <= 40 ORDER BY side, place;
+
