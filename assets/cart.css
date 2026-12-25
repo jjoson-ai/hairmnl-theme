@@ -238,6 +238,8 @@
 .drawer.hm-adding [data-cart-bottom] { opacity: .5; pointer-events: none; }
 .hm-delivery { font-size: 12px; line-height: 1.4; margin: 6px 0; }
 .hm-delivery p { margin: 0 0 4px; }
+/* The slide-out has no side padding here, so the note sat against the screen edge. */
+[data-hm-drawer="note"] .hm-delivery { padding: 0 16px; }
 
 /* hm cart fix 10: no "Recently viewed" copies of what is in the cart */
 .hm-in-cart { display: none !important; }
