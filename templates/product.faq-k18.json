@@ -290,6 +290,7 @@
       }
     },
     "vertex_pdp_similar": {
+      "disabled": true,
       "type": "vertex-recommendations",
       "settings": {
         "placement": "pdp_below_description",

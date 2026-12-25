@@ -128,11 +128,11 @@
      the element from rendering entirely, so the animation never runs.
      PWA install via Chrome address bar still works (manifest.json intact).
 
-     Selectors use id + attribute fallbacks for robustness if Shop Sheriff
-     ever renames the class or adds a numeric suffix to the ID. */
-  #pwa-modal,
-  [id^="pwa-modal"],
-  [class*="pwa-modal"] {
+     The selector is #pwa-modal ALONE (2026-12-25). The id/class prefix
+     fallbacks it had also matched the app's own #pwa-modal-close and
+     .pwa-modal-content, which pinned the × to the bottom right corner and
+     the text to the bottom of the pop-up on phones. Do not widen it again. */
+  #pwa-modal {
     /* kt0-OK: position:fixed removes the modal from document flow entirely,
        so contain:layout cannot break any absolutely-positioned descendants
        inside it. animation:none kills Shop Sheriff's pwaSlideIn keyframes
@@ -2613,6 +2613,13 @@ body.is-reward-gated .cart__footer__additional {
 #reward-gate-modal.is-open,
 #reward-reminder-modal.is-open {
   z-index: 20100;
+}
+
+/* The gift-wrap app (ldt-gift-wrap) lifts a cart row above the app-install
+   pop-up (#pwa-modal) too, so the product title and gift box showed through it.
+   The pop-up is removed from the page when closed, so no open-state class. */
+html:has(#pwa-modal) [data-ldt-gw-lifted] {
+  z-index: auto !important;
 }
 
 /* The gift-wrap app (ldt-gift-wrap) lifts a cart row 5 above whatever covers its
