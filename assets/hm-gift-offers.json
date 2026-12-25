@@ -1,0 +1,2353 @@
+{
+ "offers": [
+  {
+   "id": "94415",
+   "title": "Argila - Min spend 4.5K - FREE Tote Bag - Until supplies last",
+   "message": "FREE Tote Bag when you purchase P4,500 worth of Argila Amazonia products. Until supplies last.",
+   "priority": 1,
+   "stopLower": false,
+   "startsAt": "2025-06-11T03:39:10.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "amount",
+     "min": 450000,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "vendor",
+      "values": [
+       "Argila Amazonia"
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 44538673856611,
+     "stockVariantId": 43178525589603,
+     "stockHandle": "free-argila-amazonia-tote-bag",
+     "quantity": 1,
+     "title": "FREE Argila Amazonia Tote Bag"
+    }
+   ],
+   "choose": 1
+  },
+  {
+   "id": "94888",
+   "title": "[INTERNAL] HairMNL Note Card Envelope for every Note Card",
+   "message": "[INTERNAL] HairMNL Note Card Envelope for every Note Card",
+   "priority": 1,
+   "stopLower": false,
+   "startsAt": "2025-06-13T15:45:46.000000Z",
+   "endsAt": null,
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 1,
+     "max": null,
+     "multiply": true,
+     "match": {
+      "by": "variant",
+      "values": [
+       43451383513187,
+       43804798025827,
+       43804798058595
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 43451934572643,
+     "stockVariantId": 43451389050979,
+     "stockHandle": "hairmnl-note-card-envelope",
+     "quantity": 1,
+     "title": "HairMNL Note Card Envelope"
+    }
+   ],
+   "choose": 1
+  },
+  {
+   "id": "118307",
+   "title": "Dav Bundle Feb'26: Purifying Shampoo 250ml + Well-Being Shampoo 250ml + Well-Being Conditioner 150ml - FREE Davines TCC Mask: The Wake-up Circle 50ml",
+   "message": "FREE Davines The Wake-up Circle Mask 50ml when you purchase Davines Purifying Shampoo & Well-Being Conditioner Set. Until supplies last.",
+   "priority": 1,
+   "stopLower": false,
+   "startsAt": "2026-09-07T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 3,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       32832258736227,
+       39637220753507,
+       39651001565283
+      ],
+      "each": [
+       {
+        "variantIds": [
+         32832258736227
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         39637220753507
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         39651001565283
+        ],
+        "quantity": 1
+       }
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 44133730418787,
+     "stockVariantId": 39646659870819,
+     "stockHandle": "davines-free-tcc-mask-the-wake-up-circle-50ml",
+     "quantity": 1,
+     "title": "FREE Davines TCC Mask: The Wake-Up Circle 50ml"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "118312",
+   "title": "Dav Bundle June'26: Purifying Shampoo 100ml + Well Being Shampoo 100ml + Well Being Conditioner 60ml - FREE Davines MOMO Moisturizing Conditioner 12ml",
+   "message": "FREE Davines MOMO Moisturizing Conditioner 12ml when you purchase Davines Purifying Shampoo & Well-Being Conditioner Trial Set. Until supplies last.",
+   "priority": 1,
+   "stopLower": false,
+   "startsAt": "2026-09-07T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 3,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       39395394977891,
+       39873230110819,
+       39873229815907
+      ],
+      "each": [
+       {
+        "variantIds": [
+         39395394977891
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         39873230110819
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         39873229815907
+        ],
+        "quantity": 1
+       }
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 44565124612195,
+     "stockVariantId": 39596163694691,
+     "stockHandle": "free-davines-momo-moisturizing-conditioner-12ml",
+     "quantity": 1,
+     "title": "FREE Davines MOMO Moisturizing Conditioner 12ml"
+    }
+   ],
+   "choose": 2
+  },
+  {
+   "id": "118318",
+   "title": "Dav Bundle Feb'26: Energizing Shampoo 250ml + Well-Being Shampoo 250ml + Well-Being Conditioner 150ml - FREE Davines TCC Mask: The Wake-up Circle 50ml",
+   "message": "FREE Davines The Wake-up Circle Mask 50ml with the Davines Energizing & Well-Being Conditioner 250ml Set. Until supplies last.",
+   "priority": 1,
+   "stopLower": false,
+   "startsAt": "2026-09-07T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 3,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       39825751343203,
+       39637220753507,
+       39651001565283
+      ],
+      "each": [
+       {
+        "variantIds": [
+         39825751343203
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         39637220753507
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         39651001565283
+        ],
+        "quantity": 1
+       }
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 44133730418787,
+     "stockVariantId": 39646659870819,
+     "stockHandle": "davines-free-tcc-mask-the-wake-up-circle-50ml",
+     "quantity": 1,
+     "title": "FREE Davines TCC Mask: The Wake-Up Circle 50ml"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "118322",
+   "title": "Dav Bundle June'26: Energizing Shampoo 100ml + Well Being Shampoo 100ml + Well Being Conditioner 60ml - 2x FREE Davines MOMO Moisturizing Conditioner 12ml",
+   "message": "FREE Davines MOMO Moisturizing Conditioner 12ml when you purchase Davines Energizing & Well-Being Daily Anti-Dandruff Trial Set",
+   "priority": 1,
+   "stopLower": false,
+   "startsAt": "2026-09-07T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 3,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       39824786915427,
+       39873230110819,
+       39873229815907
+      ],
+      "each": [
+       {
+        "variantIds": [
+         39824786915427
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         39873230110819
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         39873229815907
+        ],
+        "quantity": 1
+       }
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 44565124612195,
+     "stockVariantId": 39596163694691,
+     "stockHandle": "free-davines-momo-moisturizing-conditioner-12ml",
+     "quantity": 1,
+     "title": "FREE Davines MOMO Moisturizing Conditioner 12ml"
+    }
+   ],
+   "choose": 2
+  },
+  {
+   "id": "153214",
+   "title": "LP - Jan'26 AO - Homme Strong Hold Matte Clay 50ml - FREE ARM Mask 75ml - Until supplies last",
+   "message": "FREE L'Oréal Pro Absolut Repair Molecular Masque 75ml for every checkout of Homme Strong Hold Matte Clay 50ml. Until supplies last.",
+   "priority": 1,
+   "stopLower": false,
+   "startsAt": "2026-01-08T16:00:00.000000Z",
+   "endsAt": "2027-02-28T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 1,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       43838310547555
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 43942516326499,
+     "stockVariantId": 43409048436835,
+     "stockHandle": "free-loreal-professionnel-serie-expert-absolut-repair-molecular-rinse-off-masque-75ml",
+     "quantity": 1,
+     "title": "FREE L'Oréal Professionnel Serie Expert Absolut Repair Molecular Rinse-Off Masque 75ml"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "156348",
+   "title": "LC - Move-Out - Free Le Couleur x HairMNL Tote Bag for every checkout - Until supplies last",
+   "message": "Free Le Couleur x HairMNL Tote Bag for every checkout of Le Couleur tools. Until supplies last.",
+   "priority": 1,
+   "stopLower": false,
+   "startsAt": "2026-01-23T16:00:00.000000Z",
+   "endsAt": "2027-02-28T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 1,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       39299520462947,
+       39635289669731,
+       39635289702499,
+       39301027692643,
+       39302609502307,
+       39309817577571,
+       39475548094563,
+       40686898479203,
+       40687212789859,
+       40687212822627,
+       40687212855395
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 43964977348707,
+     "stockVariantId": 43963793834083,
+     "stockHandle": "free-le-couleur-x-hairmnl-tote-bag",
+     "quantity": 1,
+     "title": "FREE Le Couleur x HairMNL Tote Bag"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "156350",
+   "title": "LC - Move-Out - JRL Clipper - Free Le Couleur JRL Professional Body Bag - Until supplies last",
+   "message": "Free Le Couleur JRL Professional Body Bag for JRL Clipper. Until supplies last.",
+   "priority": 1,
+   "stopLower": false,
+   "startsAt": "2026-01-23T16:00:00.000000Z",
+   "endsAt": "2027-02-28T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 1,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       39300928798819
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 43964981837923,
+     "stockVariantId": 43964956934243,
+     "stockHandle": "free-le-couleur-jrl-professional-body-bag",
+     "quantity": 1,
+     "title": "FREE Le Couleur JRL Professional Body Bag"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "176789",
+   "title": "Dav Bundle April'26: (Set) Purifying Shampoo 1L + Purifying Gel 150ml - FREE Davines MOMO Shampoo Bar 100g",
+   "message": "FREE Davines MOMO Shampoo Bar 100g when you purchase Davines Purifying No Flakes Liter Set",
+   "priority": 1,
+   "stopLower": false,
+   "startsAt": "2026-09-07T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 1,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       40949406498915,
+       41084226699363
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 43761488363619,
+     "stockVariantId": 42585370493027,
+     "stockHandle": "free-davines-momo-shampoo-bar-100g",
+     "quantity": 1,
+     "title": "FREE Davines MOMO Shampoo Bar 100g"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "176938",
+   "title": "Dav Bundle April'26: (Solos) Purifying Shampoo 1L + Purifying Gel 150ml - FREE Davines MOMO Shampoo Bar 100g",
+   "message": "FREE Davines MOMO Shampoo Bar 100g when you purchase Davines Purifying No Flakes Liter Set",
+   "priority": 1,
+   "stopLower": false,
+   "startsAt": "2026-09-07T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 2,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       29339769926,
+       39825920950371
+      ],
+      "each": [
+       {
+        "variantIds": [
+         29339769926
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         39825920950371
+        ],
+        "quantity": 1
+       }
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 43761488363619,
+     "stockVariantId": 42585370493027,
+     "stockHandle": "free-davines-momo-shampoo-bar-100g",
+     "quantity": 1,
+     "title": "FREE Davines MOMO Shampoo Bar 100g"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "177017",
+   "title": "Dav Bundle April'26: (Solos) Energizing Shampoo 1L + Energizing Gel 150ml - FREE Davines MOMO Shampoo Bar 100g",
+   "message": "FREE Davines MOMO Shampoo Bar 100g when you purchase Davines Energizing Goodbye Hairfall Anti-Hair Loss Liter Set",
+   "priority": 1,
+   "stopLower": false,
+   "startsAt": "2026-09-07T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 2,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       29412694534,
+       39825795219555
+      ],
+      "each": [
+       {
+        "variantIds": [
+         29412694534
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         39825795219555
+        ],
+        "quantity": 1
+       }
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 43761488363619,
+     "stockVariantId": 42585370493027,
+     "stockHandle": "free-davines-momo-shampoo-bar-100g",
+     "quantity": 1,
+     "title": "FREE Davines MOMO Shampoo Bar 100g"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "183593",
+   "title": "Aveda - Rosemary Mint Purifying Shampoo 1L - Free Phomollient Foam 50ml - Until supplies last",
+   "message": "FREE AVEDA Phomollient Styling Foam 50ml when you purchase AVEDA Rosemary Mint Purifying Shampoo 1000ml. Until supplies last.",
+   "priority": 1,
+   "stopLower": false,
+   "startsAt": "2026-05-19T16:00:00.000000Z",
+   "endsAt": "2027-01-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 1,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       44177250680931
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 44544240713827,
+     "stockVariantId": 39300840161379,
+     "stockHandle": "aveda-free-phomollient-styling-foam-50ml",
+     "quantity": 1,
+     "title": "FREE AVEDA Phomollient Styling Foam 50ml"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "211319",
+   "title": "Dav - Sep'26 - Davines Trio Sets (Nourishing, LOVE Smooth, LOVE Curl, MINU, MOMO, DEDE) - FREE Davines OI Lip Kit - Until supplies last",
+   "message": "FREE Davines OI Lip Kit for every select Davines Trio Set. Until supplies last",
+   "priority": 1,
+   "stopLower": false,
+   "startsAt": "2026-09-09T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 1,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       39992635031651,
+       43755729059939
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 67609037045859,
+     "stockVariantId": 40206350647395,
+     "stockHandle": "free-davines-oi-lip-kit",
+     "quantity": 1,
+     "title": "FREE Davines OI Lip Kit"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "232127",
+   "title": "Dav Bundle June'26: (Travel Duo+Solo) Energizing Shampoo 100ml + Well Being Shampoo 100ml + Well Being Conditioner 60ml - 2x FREE Davines MOMO Moisturizing Conditioner 12ml",
+   "message": "FREE Davines MOMO Moisturizing Conditioner 12ml when you purchase Davines Energizing & Well-Being Daily Anti-Dandruff Trial Set",
+   "priority": 1,
+   "stopLower": false,
+   "startsAt": "2026-09-07T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 2,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       39873229815907,
+       44400972726371
+      ],
+      "each": [
+       {
+        "variantIds": [
+         39873229815907
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         44400972726371
+        ],
+        "quantity": 1
+       }
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 44565124612195,
+     "stockVariantId": 39596163694691,
+     "stockHandle": "free-davines-momo-moisturizing-conditioner-12ml",
+     "quantity": 1,
+     "title": "FREE Davines MOMO Moisturizing Conditioner 12ml"
+    }
+   ],
+   "choose": 2
+  },
+  {
+   "id": "232128",
+   "title": "Dav Bundle Feb'26: (Duo+ Solo)Energizing Shampoo 250ml + Well-Being Shampoo 250ml + Well-Being Conditioner 150ml - FREE Davines TCC Mask: The Wake-up Circle 50ml",
+   "message": "FREE Davines The Wake-up Circle Mask 50ml with the Davines Energizing & Well-Being Conditioner 250ml Set. Until supplies last.",
+   "priority": 1,
+   "stopLower": false,
+   "startsAt": "2026-09-07T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 2,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       39651001565283,
+       43164987162723
+      ],
+      "each": [
+       {
+        "variantIds": [
+         39651001565283
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         43164987162723
+        ],
+        "quantity": 1
+       }
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 44133730418787,
+     "stockVariantId": 39646659870819,
+     "stockHandle": "davines-free-tcc-mask-the-wake-up-circle-50ml",
+     "quantity": 1,
+     "title": "FREE Davines TCC Mask: The Wake-Up Circle 50ml"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "232129",
+   "title": "Dav Bundle June'26: (Travel Duo+Solo)Purifying Shampoo 100ml + Well Being Shampoo 100ml + Well Being Conditioner 60ml - FREE Davines MOMO Moisturizing Conditioner 12ml",
+   "message": "FREE Davines MOMO Moisturizing Conditioner 12ml when you purchase Davines Purifying Shampoo & Well-Being Conditioner Trial Set. Until supplies last.",
+   "priority": 1,
+   "stopLower": false,
+   "startsAt": "2026-09-07T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 2,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       39873229815907,
+       67724812648547
+      ],
+      "each": [
+       {
+        "variantIds": [
+         39873229815907
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         67724812648547
+        ],
+        "quantity": 1
+       }
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 44565124612195,
+     "stockVariantId": 39596163694691,
+     "stockHandle": "free-davines-momo-moisturizing-conditioner-12ml",
+     "quantity": 1,
+     "title": "FREE Davines MOMO Moisturizing Conditioner 12ml"
+    }
+   ],
+   "choose": 2
+  },
+  {
+   "id": "232130",
+   "title": "Dav Bundle Feb'26: (Duo+Solo) Purifying Shampoo 250ml + Well-Being Shampoo 250ml + Well-Being Conditioner 150ml - FREE Davines TCC Mask: The Wake-up Circle 50ml",
+   "message": "FREE Davines The Wake-up Circle Mask 50ml when you purchase Davines Purifying Shampoo & Well-Being Conditioner Set. Until supplies last.",
+   "priority": 1,
+   "stopLower": false,
+   "startsAt": "2026-09-07T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 2,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       39651001565283,
+       39876484300899
+      ],
+      "each": [
+       {
+        "variantIds": [
+         39651001565283
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         39876484300899
+        ],
+        "quantity": 1
+       }
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 44133730418787,
+     "stockVariantId": 39646659870819,
+     "stockHandle": "davines-free-tcc-mask-the-wake-up-circle-50ml",
+     "quantity": 1,
+     "title": "FREE Davines TCC Mask: The Wake-Up Circle 50ml"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "232131",
+   "title": "Dav Bundle June'26: (Travel Duo+Solo) Energizing Shampoo 100ml + Well Being Shampoo 100ml + Well Being Conditioner 60ml - 2x FREE Davines MOMO Moisturizing Conditioner 12ml",
+   "message": "FREE Davines MOMO Moisturizing Conditioner 12ml when you purchase Davines Energizing & Well-Being Daily Anti-Dandruff Trial Set",
+   "priority": 1,
+   "stopLower": false,
+   "startsAt": "2026-09-07T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 2,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       39873229815907,
+       39871672942691
+      ],
+      "each": [
+       {
+        "variantIds": [
+         39873229815907
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         39871672942691
+        ],
+        "quantity": 1
+       }
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 44565124612195,
+     "stockVariantId": 39596163694691,
+     "stockHandle": "free-davines-momo-moisturizing-conditioner-12ml",
+     "quantity": 1,
+     "title": "FREE Davines MOMO Moisturizing Conditioner 12ml"
+    }
+   ],
+   "choose": 2
+  },
+  {
+   "id": "235830",
+   "title": "Dav Bundle Nov'26: (Solo) Purifying Shampoo 250ml + Gel 150ml - Free TCC Wakeup Circle 50ml",
+   "message": "FREE Davines The Wake-up Circle 50ml when you purchase Davines Purifying Duo",
+   "priority": 1,
+   "stopLower": false,
+   "startsAt": "2026-11-19T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 2,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       29339769926,
+       32832258736227
+      ],
+      "each": [
+       {
+        "variantIds": [
+         29339769926
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         32832258736227
+        ],
+        "quantity": 1
+       }
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 44133730418787,
+     "stockVariantId": 39646659870819,
+     "stockHandle": "davines-free-tcc-mask-the-wake-up-circle-50ml",
+     "quantity": 1,
+     "title": "FREE Davines TCC Mask: The Wake-Up Circle 50ml"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "235836",
+   "title": "Dav Bundle Nov'26: (Solo) Energizing Shampoo 250ml + Gel 150ml - Free TCC Wakeup Circle 50ml",
+   "message": "FREE Davines The Wake-up Circle 50ml when you purchase Davines Energizing Duo",
+   "priority": 1,
+   "stopLower": false,
+   "startsAt": "2026-11-19T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 2,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       29412694534,
+       39825751343203
+      ],
+      "each": [
+       {
+        "variantIds": [
+         29412694534
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         39825751343203
+        ],
+        "quantity": 1
+       }
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 44133730418787,
+     "stockVariantId": 39646659870819,
+     "stockHandle": "davines-free-tcc-mask-the-wake-up-circle-50ml",
+     "quantity": 1,
+     "title": "FREE Davines TCC Mask: The Wake-Up Circle 50ml"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "235837",
+   "title": "Dav Gift Nov'26: Davines Purifying Shampoo Liter Gift Set - Gift Bag + Card + Liter Pump",
+   "message": "Davines Purifying Shampoo Liter Gift Set",
+   "priority": 1,
+   "stopLower": false,
+   "startsAt": "2026-11-20T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 1,
+     "max": null,
+     "multiply": true,
+     "match": {
+      "by": "variant",
+      "values": [
+       67934756601955
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 67996964651107,
+     "stockVariantId": 67977045508195,
+     "stockHandle": "tracker-davines-gift-bag",
+     "quantity": 1,
+     "title": "FREE Davines Gift Bag"
+    },
+    {
+     "variantId": 67996964716643,
+     "stockVariantId": 67977050947683,
+     "stockHandle": "tracker-free-davines-liter-pump",
+     "quantity": 1,
+     "title": "FREE Davines Liter Pump"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "235838",
+   "title": "Dav Gift Nov'26: Davines Energizing Shampoo Liter Gift Set - Gift Bag + Card + Liter Pump",
+   "message": "Davines Energizing Shampoo Liter Gift Set",
+   "priority": 1,
+   "stopLower": false,
+   "startsAt": "2026-11-20T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 1,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       67934747099235
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 67996964651107,
+     "stockVariantId": 67977045508195,
+     "stockHandle": "tracker-davines-gift-bag",
+     "quantity": 1,
+     "title": "FREE Davines Gift Bag"
+    },
+    {
+     "variantId": 67996964716643,
+     "stockVariantId": 67977050947683,
+     "stockHandle": "tracker-free-davines-liter-pump",
+     "quantity": 1,
+     "title": "FREE Davines Liter Pump"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "235839",
+   "title": "Dav Gift Nov'26: Gift Bag + Card",
+   "message": "Davines Gift Set",
+   "priority": 1,
+   "stopLower": false,
+   "startsAt": "2026-11-20T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 1,
+     "max": null,
+     "multiply": true,
+     "match": {
+      "by": "variant",
+      "values": [
+       67933516922979,
+       67934029840483,
+       67934049304675
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 67996964651107,
+     "stockVariantId": 67977045508195,
+     "stockHandle": "tracker-davines-gift-bag",
+     "quantity": 1,
+     "title": "FREE Davines Gift Bag"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "90420",
+   "title": "Reuzel - July'25 AO - Buy 2 - Select 1 FREE gift - Until supplies last",
+   "message": "Reuzel - July'25 AO - Buy 2 - Select 1 FREE gift - Until supplies last",
+   "priority": 4,
+   "stopLower": false,
+   "startsAt": "2025-05-15T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 2,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "vendor",
+      "values": [
+       "Reuzel"
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 43543379673187,
+     "stockVariantId": 43017727737955,
+     "stockHandle": "free-reuzel-striped-short-can-cooler",
+     "quantity": 1,
+     "title": "FREE Reuzel Striped Short Can Cooler"
+    },
+    {
+     "variantId": 43543379738723,
+     "stockVariantId": 43017767485539,
+     "stockHandle": "free-reuzel-beer-pong-game",
+     "quantity": 1,
+     "title": "FREE Reuzel Beer Pong Game"
+    }
+   ],
+   "choose": 1
+  },
+  {
+   "id": "115511",
+   "title": "Schwarz - Nov'26 AO - Min 5k - FREE Tumbler - Until supplies last",
+   "message": "FREE Tumbler when you purchase P5,000 worth of Schwarzkopf Pro products. Until supplies last.",
+   "priority": 4,
+   "stopLower": false,
+   "startsAt": "2025-11-04T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "amount",
+     "min": 500000,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "vendor",
+      "values": [
+       "Schwarzkopf Professional"
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 67876480155747,
+     "stockVariantId": 43778010316899,
+     "stockHandle": "free-schwarzkopf-pro-tumbler-30oz-dark-pink",
+     "quantity": 1,
+     "title": "FREE Schwarzkopf Pro Tumbler 30oz - Pink"
+    },
+    {
+     "variantId": 67876480319587,
+     "stockVariantId": 43778017460323,
+     "stockHandle": "free-schwarzkopf-pro-tumbler-40oz-peach",
+     "quantity": 1,
+     "title": "FREE Schwarzkopf Pro Tumbler 30oz - Peach"
+    },
+    {
+     "variantId": 67876501520483,
+     "stockVariantId": 43778025848931,
+     "stockHandle": "free-schwarzkopf-pro-tumbler-40oz-lavender",
+     "quantity": 1,
+     "title": "FREE Schwarzkopf Pro Tumbler 30oz - Lavender"
+    },
+    {
+     "variantId": 67876501684323,
+     "stockVariantId": 43778011201635,
+     "stockHandle": "free-schwarzkopf-pro-tumbler-40oz-white",
+     "quantity": 1,
+     "title": "FREE Schwarzkopf Pro Tumbler 30oz - White"
+    },
+    {
+     "variantId": 67876501815395,
+     "stockVariantId": 43778008219747,
+     "stockHandle": "free-schwarzkopf-pro-tumbler-40oz-brown",
+     "quantity": 1,
+     "title": "FREE Schwarzkopf Pro Tumbler 40oz - Brown"
+    },
+    {
+     "variantId": 67876501946467,
+     "stockVariantId": 43777983283299,
+     "stockHandle": "free-schwarzkopf-pro-tumbler-40oz-green",
+     "quantity": 1,
+     "title": "FREE Schwarzkopf Pro Tumbler 40oz - Green"
+    }
+   ],
+   "choose": 1
+  },
+  {
+   "id": "87758",
+   "title": "TYMO - Select 2 - FREE TYMO Paddle Brush Pink - Until supplies last",
+   "message": "FREE TYMO Paddle Brush when you purchase (2) TYMO styling tools. Until supplies last.",
+   "priority": 5,
+   "stopLower": false,
+   "startsAt": "2025-04-30T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 2,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       40528665444451,
+       40528672456803,
+       40528696344675,
+       40528708960355,
+       43214805368931,
+       40529273389155,
+       40529286824035,
+       40704885784675,
+       40704939917411,
+       44397646381155,
+       44397646413923,
+       41102382792803,
+       41792781287523,
+       43058303434851,
+       43136741539939,
+       43798553493603,
+       43802558267491,
+       43802813104227,
+       43804466413667,
+       44312398856291,
+       44398615494755,
+       44399688941667
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 43658172170339,
+     "stockVariantId": 43194410205283,
+     "stockHandle": "free-tymo-paddle-brush-pink-valued-at-p2-138",
+     "quantity": 1,
+     "title": "FREE TYMO Paddle Brush Pink valued at P2,138"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "144049",
+   "title": "Aveda - Dec'25 AO - min 3.9k - Select 1 FREE Aveda TS - Until supplies last",
+   "message": "Select (1) FREE Travel-Sized Aveda when you purchase P3,900 worth of AVEDA products. Until supplies last.",
+   "priority": 5,
+   "stopLower": false,
+   "startsAt": "2025-11-28T16:00:00.000000Z",
+   "endsAt": "2027-01-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "amount",
+     "min": 390000,
+     "max": 699900,
+     "multiply": false,
+     "match": {
+      "by": "vendor",
+      "values": [
+       "Aveda"
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 44166788710499,
+     "stockVariantId": 39324108849251,
+     "stockHandle": "aveda-free-invati-advanced-thickening-conditioner-10ml",
+     "quantity": 1,
+     "title": "FREE AVEDA Invati Advanced Thickening Conditioner 10ml"
+    },
+    {
+     "variantId": 44366317944931,
+     "stockVariantId": 43457822163043,
+     "stockHandle": "free-aveda-botanical-repair-strengthening-leave-in-treatment-tube-10ml",
+     "quantity": 1,
+     "title": "FREE AVEDA Botanical Repair Strengthening Leave-In Treatment Tube 10ml"
+    }
+   ],
+   "choose": 1
+  },
+  {
+   "id": "210422",
+   "title": "K18 - Sep'26 AO - Min P6,000 - FREE K18 Hair Mask 5ml - Until supplies last",
+   "message": "FREE K18 Hair Mask 5ml when you purchase P6,000 worth of K18. Non-stackable and until supplies last.",
+   "priority": 5,
+   "stopLower": true,
+   "startsAt": "2026-09-04T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "amount",
+     "min": 600000,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       41457903075427,
+       41457906712675,
+       42727783727203,
+       44018761990243,
+       42727783694435,
+       44547998548067,
+       44547998384227,
+       41457925750883,
+       44047796863075,
+       44047797059683,
+       44548021059683,
+       44548021092451,
+       43679885262947,
+       44047799124067,
+       44118732767331,
+       44118736797795,
+       44118737059939,
+       44118749249635,
+       44548001497187,
+       44548053205091
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 44558766178403,
+     "stockVariantId": 41804944244835,
+     "stockHandle": "free-k18-leave-in-molecular-repair-hair-mask-5ml",
+     "quantity": 1,
+     "title": "FREE K18 Leave-In Molecular Repair Hair Mask 5ml"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "241804",
+   "title": "Dav - Dec'26 AO - Min 8K - Select a gift (We Stand or Oi Lip Kit) - Until supplies last",
+   "message": "Select a gift when you purchase 8,000 worth of select Davines products. Until supplies last.",
+   "priority": 5,
+   "stopLower": false,
+   "startsAt": "2026-12-01T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "amount",
+     "min": 800000,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       29339769926,
+       32832258736227,
+       39825920950371,
+       29412694534,
+       39824786915427,
+       39825751343203,
+       39825795219555,
+       41136451944547,
+       41136451911779,
+       41136400203875,
+       43451526021219,
+       29488537606,
+       29529261830,
+       41136473014371,
+       41136472981603,
+       42860956844131,
+       29530099910,
+       41136477667427,
+       41136477634659,
+       42860935217251,
+       42860935250019,
+       29972161222,
+       29972651270,
+       44220501098595,
+       43880563834979,
+       43880563867747,
+       39595639603299,
+       44220436217955,
+       44220436250723,
+       30090059334,
+       44220499558499,
+       44220499591267,
+       39873230110819,
+       39637220753507,
+       39866607861859,
+       39873229815907,
+       39651001565283,
+       39651001598051,
+       30100139270,
+       30101372998,
+       42860913524835,
+       30107705222,
+       30108320518,
+       30117296006,
+       30118107782,
+       30120531142,
+       39277243891811,
+       39277243859043,
+       39598828617827,
+       39322766442595,
+       31199583302,
+       31199745094,
+       31200131398,
+       31206056134,
+       31206398662,
+       31206596934,
+       31207338118,
+       31207508294,
+       42860952977507,
+       42860953010275,
+       31411323398,
+       32798204690531,
+       32798234116195,
+       39739780628579,
+       31620855942,
+       31621269190,
+       44220450865251,
+       44220450898019,
+       31621606598,
+       31621802246,
+       44220975906915,
+       44220975939683,
+       32072439750,
+       32072783558,
+       43226201286,
+       39825863671907,
+       39825863704675,
+       7383764926494,
+       7384178884638,
+       7384299241502,
+       39825799938147,
+       39825799970915,
+       39973769674851,
+       40066573992035,
+       39637192966243,
+       39637192999011,
+       12749761151075,
+       39992625660003,
+       12749775044707,
+       43081882239075,
+       12763201536099,
+       12763202027619,
+       12763208482915,
+       12763211628643,
+       12763212972131,
+       39910614663267,
+       12822399287395,
+       12822403219555,
+       12822408659043,
+       12822408921187,
+       12822425108579,
+       12822455746659,
+       12822458663011,
+       12822458761315,
+       12822462070883,
+       12822464626787,
+       12822467543139,
+       12822490480739,
+       12822631612515,
+       12822639247459,
+       12994965995619,
+       13174108258403,
+       28036022567011,
+       28036057301091,
+       39603819118691,
+       39867706769507,
+       41136369434723,
+       41136369401955,
+       39741786685539,
+       39742048895075,
+       44218938327139,
+       39669734441059,
+       39669734473827,
+       32108602359907,
+       44218938622051,
+       40100670832739,
+       40100670865507,
+       32108644958307,
+       32108688146531,
+       32111351791715,
+       32111266431075,
+       39248660562019,
+       32111479062627,
+       32111451930723,
+       32111517532259,
+       32111509930083,
+       40242550767715,
+       32111535980643,
+       32111525888099,
+       40242564661347,
+       32111546368099,
+       32111538929763,
+       32111570714723,
+       32111561244771,
+       40245804630115,
+       32111816540259,
+       32111573205091,
+       32333315768419,
+       32369282777187,
+       39490785902691,
+       39490790162531,
+       39490841772131,
+       32748075483235,
+       39825804099683,
+       39825804132451,
+       40001928364131,
+       39898873495651,
+       32795190132835,
+       32795224899683,
+       32900865720419,
+       44278720069731,
+       39684272783459,
+       39684272816227,
+       39981625147491,
+       33119001116771,
+       33259328143459,
+       33259328471139,
+       33259332468835,
+       33259336237155,
+       33259337810019,
+       33259339481187,
+       33259343937635,
+       33386771644515,
+       33386809589859,
+       39703380263011,
+       39248630743139,
+       39249869897827,
+       39282618695779,
+       39282774081635,
+       39282810552419,
+       39282826477667,
+       39320972623971,
+       39321164578915,
+       39321171492963,
+       39321181126755,
+       39342824947811,
+       39981655261283,
+       39468883738723,
+       39475343523939,
+       39475394084963,
+       39541694693475,
+       39541694726243,
+       39541762195555,
+       39541762228323,
+       39541859680355,
+       44220469641315,
+       44220469674083,
+       39584535052387,
+       39876484300899,
+       43081879978083,
+       43755729059939,
+       39811425632355,
+       39811673030755,
+       41136343122019,
+       39854303838307,
+       39871672942691,
+       39873733787747,
+       39879519043683,
+       39879521370211,
+       39913947136099,
+       39913953329251,
+       39913954508899,
+       39913956540515,
+       39924900462691,
+       39924908490851,
+       40045166887011,
+       40067401711715,
+       40107076780131,
+       40107141726307,
+       40107253432419,
+       40125986144355,
+       40158049796195,
+       40158050910307,
+       40158053433443,
+       40158081941603,
+       40158084038755,
+       40158085316707,
+       40158092066915,
+       42729583018083,
+       43282972541027,
+       40182172876899,
+       40191206359139,
+       40342320611427,
+       43290737410147,
+       43290726465635,
+       43290720043107,
+       40687220326499,
+       41136515121251,
+       41136528818275,
+       41136708255843,
+       41356008554595,
+       41357842710627,
+       43290692157539,
+       43026142462051,
+       44220962635875,
+       44220962668643,
+       43118093860963,
+       43118093893731,
+       43119508127843,
+       43154551799907,
+       43154684936291,
+       44400972726371,
+       43164987162723,
+       43181250150499,
+       43213742178403,
+       43213746962531,
+       43222781657187,
+       43278915108963,
+       43283008782435,
+       43284890419299,
+       43356746973283,
+       43451528347747,
+       43880582250595,
+       43935181701219,
+       44165951127651,
+       44166182994019,
+       44231957315683,
+       44232222769251,
+       44232222867555,
+       44232222965859,
+       44232223031395,
+       44232232468579,
+       44232232665187,
+       44232238301283,
+       44232238432355,
+       44278720921699,
+       44278726525027,
+       44504259133539,
+       44504349016163,
+       44504808718435,
+       44504808751203,
+       44505150849123,
+       44544269090915,
+       67715386212451,
+       67748811145315
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 68047383101539,
+     "stockVariantId": 68046804549731,
+     "stockHandle": "free-davines-we-stand-hair-body-wash-250ml",
+     "quantity": 1,
+     "title": "FREE Davines WE STAND Hair & Body Wash 250ml"
+    },
+    {
+     "variantId": 67609037045859,
+     "stockVariantId": 40206350647395,
+     "stockHandle": "free-davines-oi-lip-kit",
+     "quantity": 1,
+     "title": "FREE Davines OI Lip Kit"
+    }
+   ],
+   "choose": 1
+  },
+  {
+   "id": "144051",
+   "title": "Aveda - Dec'25 AO - min 7k - Select 1 FREE Aveda TS - Until supplies last",
+   "message": "Select (1) FREE Travel-Sized Aveda when you purchase P7,000 worth of AVEDA products. Until supplies last.",
+   "priority": 6,
+   "stopLower": false,
+   "startsAt": "2025-11-28T16:00:00.000000Z",
+   "endsAt": "2027-01-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "amount",
+     "min": 700000,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "vendor",
+      "values": [
+       "Aveda"
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 44366319943779,
+     "stockVariantId": 39471667445859,
+     "stockHandle": "free-aveda-texture-tonic-30ml",
+     "quantity": 1,
+     "title": "FREE AVEDA Texture Tonic 30ml"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "115380",
+   "title": "LP - Move Out Sep'25 - Mythic & Inforcer - Free VitSpectrum Mask 15ml + Rinse-Off Mask 15ml - Until supplies last",
+   "message": "Free VitSpectrum Mask 15ml + Rinse-Off Mask 15ml - Until supplies last",
+   "priority": 10,
+   "stopLower": false,
+   "startsAt": "2025-08-31T16:00:00.000000Z",
+   "endsAt": "2027-02-28T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 1,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       7192425988126,
+       39665673240675,
+       39870730338403,
+       43680763379811
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 43754082271331,
+     "stockVariantId": 43548077654115,
+     "stockHandle": "free-loreal-pro-serie-expert-vitamino-color-spectrum-mask-15ml",
+     "quantity": 1,
+     "title": "FREE L'Oréal Pro Serie Expert Vitamino Color Spectrum Mask 15ml"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "164846",
+   "title": "AC - Move Out - American Crew Fortifying Scalp Treatment 100ml - FREE American Crew Daily Moisturizing Conditioner 7.4ml - Until supplies last",
+   "message": "FREE American Crew Daily Moisturizing Conditioner 7.4ml for every American Crew Fortifying Scalp Treatment 100ml. Unti supplies last.",
+   "priority": 10,
+   "stopLower": false,
+   "startsAt": "2026-02-28T16:00:00.000000Z",
+   "endsAt": "2027-01-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 1,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       43289168380003
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 44032721682531,
+     "stockVariantId": 40013221396579,
+     "stockHandle": "american-crew-free-daily-deep-moisturizing-conditioner-7-4ml",
+     "quantity": 1,
+     "title": "FREE American Crew Daily Moisturizing Conditioner 7.4ml"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "171899",
+   "title": "LP - Oct'26 AO - every LP checkout - 2 x FREE L'Oréal Pro Serie Expert Vitamino Color Spectrum Mask 15ml - Until supplies last",
+   "message": "FREE L'Oréal Pro Serie Expert Vitamino Color Spectrum Mask 15ml for every checkout L'Oréal Pro products. Until supplies last.",
+   "priority": 10,
+   "stopLower": false,
+   "startsAt": "2026-10-09T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 1,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "collection",
+      "values": [
+       23247323166
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 43754082271331,
+     "stockVariantId": 43548077654115,
+     "stockHandle": "free-loreal-pro-serie-expert-vitamino-color-spectrum-mask-15ml",
+     "quantity": 1,
+     "title": "FREE L'Oréal Pro Serie Expert Vitamino Color Spectrum Mask 15ml"
+    }
+   ],
+   "choose": 2
+  },
+  {
+   "id": "210424",
+   "title": "FREE K18 Molecular Repair Hair Oil 4ml for every K18 Leave in Mask 50ml. Until supplies last.",
+   "message": "FREE K18 Molecular Repair Hair Oil 4ml for every K18 Leave in Mask 50ml. Until supplies last.",
+   "priority": 10,
+   "stopLower": false,
+   "startsAt": "2026-09-04T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 1,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       41457903108195
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 44558796095587,
+     "stockVariantId": 41804953583715,
+     "stockHandle": "free-k18-molecular-repair-hair-oil-4ml",
+     "quantity": 1,
+     "title": "FREE K18 Molecular Repair Hair Oil 4ml"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "210428",
+   "title": "FREE K18 Molecular Repair Hair Oil 4ml for every K18 FutureIQ Biomimetic Hair Longevity Serum 90ml. Until supplies last.",
+   "message": "FREE K18 Molecular Repair Hair Oil 4ml for every K18 FutureIQ Biomimetic Hair Longevity Serum 90ml. Until supplies last.",
+   "priority": 10,
+   "stopLower": false,
+   "startsAt": "2026-09-04T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 1,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       44498682085475
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 44558796095587,
+     "stockVariantId": 41804953583715,
+     "stockHandle": "free-k18-molecular-repair-hair-oil-4ml",
+     "quantity": 1,
+     "title": "FREE K18 Molecular Repair Hair Oil 4ml"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "210433",
+   "title": "FREE K18 Molecular Repair Hair Mask 5ml for every K18 TripleBright Shampoo 125ml. Until supplies last.",
+   "message": "FREE K18 Molecular Repair Hair Mask 5ml for every K18 TripleBright Purple Shampoo. Until supplies last.",
+   "priority": 10,
+   "stopLower": false,
+   "startsAt": "2026-09-04T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 1,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       44498639519843
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 44558766178403,
+     "stockVariantId": 41804944244835,
+     "stockHandle": "free-k18-leave-in-molecular-repair-hair-mask-5ml",
+     "quantity": 1,
+     "title": "FREE K18 Leave-In Molecular Repair Hair Mask 5ml"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "211104",
+   "title": "KR - Sep'26 AO - Any Genesis - FREE Kérastase Gloss Absolu Glaze Drops 3.5ml - Until supplies last",
+   "message": "FREE Kérastase Gloss Absolu Glaze Drops 3.5ml for every checkout of Genesis product. Until supplies last.",
+   "priority": 10,
+   "stopLower": false,
+   "startsAt": "2026-09-08T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 1,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "collection",
+      "values": [
+       159634620515
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 44623554740323,
+     "stockVariantId": 43390278500451,
+     "stockHandle": "free-kerastase-gloss-absolu-glaze-drops-3-5ml",
+     "quantity": 1,
+     "title": "FREE Kérastase Gloss Absolu Glaze Drops Shine & Anti-Frizz Oil 3.5ml"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "216931",
+   "title": "Dav Bundle: Energizing Shampoo 1000ml + Energizing Superactive Serum + FREE Hair Serum Diffuser",
+   "message": "FREE Hair Serum Diffuser when you purchase Davines Energizing Shampoo 1000ml + Energizing Superactive Serum",
+   "priority": 10,
+   "stopLower": false,
+   "startsAt": "2026-09-30T16:00:00.000000Z",
+   "endsAt": "2027-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 2,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       39825795219555,
+       12822639247459
+      ],
+      "each": [
+       {
+        "variantIds": [
+         39825795219555
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         12822639247459
+        ],
+        "quantity": 1
+       }
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 67616093929571,
+     "stockVariantId": 39478863954019,
+     "stockHandle": "davines-free-hair-serum-diffuser",
+     "quantity": 1,
+     "title": "FREE Davines Hair Serum Diffuser valued at P3,500"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "217978",
+   "title": "Dav Bundle: Davines Heart of Glass Blonde Care Set + FREE Travel-Size Silkening Shampoo 90ml & Rich Conditioner 90ml",
+   "message": "FREE Travel-Size Silkening Shampoo 90ml & Rich Conditioner 90ml when you purchase Davines Heart of Glass Blonde Care Set",
+   "priority": 10,
+   "stopLower": false,
+   "startsAt": "2026-09-30T16:00:00.000000Z",
+   "endsAt": "2027-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 3,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       39282618695779,
+       39282774081635,
+       39282810552419
+      ],
+      "each": [
+       {
+        "variantIds": [
+         39282618695779
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         39282774081635
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         39282810552419
+        ],
+        "quantity": 1
+       }
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 67645988962403,
+     "stockVariantId": 39291841839203,
+     "stockHandle": "davines-free-heart-of-glass-travel-size-silkening-shampoo-90ml-rich-conditioner-90ml",
+     "quantity": 1,
+     "title": "FREE Davines Heart of Glass Travel-Size Silkening Shampoo 90ml & Rich Conditioner 90ml"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "217979",
+   "title": "Dav Bundle: Davines Heart of Glass Ultimate Blonde Care Set + FREE Travel-Size Silkening Shampoo 90ml & Rich Conditioner 90ml",
+   "message": "FREE Travel-Size Silkening Shampoo 90ml & Rich Conditioner 90ml when you purchase Davines Heart of Glass Ultimate Blonde Care Set",
+   "priority": 10,
+   "stopLower": false,
+   "startsAt": "2026-09-30T16:00:00.000000Z",
+   "endsAt": "2027-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 4,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       39282618695779,
+       39282774081635,
+       39282810552419,
+       39282826477667
+      ],
+      "each": [
+       {
+        "variantIds": [
+         39282618695779
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         39282774081635
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         39282810552419
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         39282826477667
+        ],
+        "quantity": 1
+       }
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 67645988962403,
+     "stockVariantId": 39291841839203,
+     "stockHandle": "davines-free-heart-of-glass-travel-size-silkening-shampoo-90ml-rich-conditioner-90ml",
+     "quantity": 1,
+     "title": "FREE Davines Heart of Glass Travel-Size Silkening Shampoo 90ml & Rich Conditioner 90ml"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "190693",
+   "title": "Dav Bundle June'26: (Set) Nounou Shampoo 250ml + Nounou Conditioner 250ml + Nounou Hair Mask 250ml + FREE Nounou Shampoo 75ml worth P780 + FREE Nounou Hair Mask 75ml worth P880",
+   "message": "FREE Nounou Shampoo & Hair Mask 75ml when you purchase Davines Nounou Trio Set",
+   "priority": 11,
+   "stopLower": true,
+   "startsAt": "2026-06-16T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 3,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       41136472981603,
+       29530099910,
+       41136477634659
+      ],
+      "each": [
+       {
+        "variantIds": [
+         41136472981603
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         29530099910
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         41136477634659
+        ],
+        "quantity": 1
+       }
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 44265871704163,
+     "stockVariantId": 39465686663267,
+     "stockHandle": "davines-free-nounou-shampoo-75ml",
+     "quantity": 1,
+     "title": "FREE Davines NOUNOU Shampoo 75ml"
+    },
+    {
+     "variantId": 44265871769699,
+     "stockVariantId": 31786383343715,
+     "stockHandle": "davines-travel-sized-nounou-mask",
+     "quantity": 1,
+     "title": "FREE Davines NOUNOU Hair Mask 75ml"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "219420",
+   "title": "Copy of Dav Bundle June'26: (Duo+Solo) Nounou Shampoo 250ml + Nounou Conditioner 250ml + Nounou Hair Mask 250ml + FREE Nounou Shampoo 75ml worth P780 + FREE Nounou Hair Mask 75ml worth P880",
+   "message": "FREE Nounou Shampoo & Hair Mask 75ml when you purchase Davines Nounou Trio Set",
+   "priority": 12,
+   "stopLower": true,
+   "startsAt": "2026-06-16T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 2,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       41136477634659,
+       39973769674851
+      ],
+      "each": [
+       {
+        "variantIds": [
+         41136477634659
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         39973769674851
+        ],
+        "quantity": 1
+       }
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 44265871704163,
+     "stockVariantId": 39465686663267,
+     "stockHandle": "davines-free-nounou-shampoo-75ml",
+     "quantity": 1,
+     "title": "FREE Davines NOUNOU Shampoo 75ml"
+    },
+    {
+     "variantId": 44265871769699,
+     "stockVariantId": 31786383343715,
+     "stockHandle": "davines-travel-sized-nounou-mask",
+     "quantity": 1,
+     "title": "FREE Davines NOUNOU Hair Mask 75ml"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "219419",
+   "title": "Dav Bundle June'26: (Duo+Solo) Nounou Shampoo 250ml + Nounou Conditioner 250ml + Nounou Hair Mask 250ml + FREE Nounou Shampoo 75ml worth P780 + FREE Nounou Hair Mask 75ml worth P880",
+   "message": "FREE Nounou Shampoo & Hair Mask 75ml when you purchase Davines Nounou Trio Set",
+   "priority": 13,
+   "stopLower": true,
+   "startsAt": "2026-06-16T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 2,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       29530099910,
+       40125986144355
+      ],
+      "each": [
+       {
+        "variantIds": [
+         29530099910
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         40125986144355
+        ],
+        "quantity": 1
+       }
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 44265871704163,
+     "stockVariantId": 39465686663267,
+     "stockHandle": "davines-free-nounou-shampoo-75ml",
+     "quantity": 1,
+     "title": "FREE Davines NOUNOU Shampoo 75ml"
+    },
+    {
+     "variantId": 44265871769699,
+     "stockVariantId": 31786383343715,
+     "stockHandle": "davines-travel-sized-nounou-mask",
+     "quantity": 1,
+     "title": "FREE Davines NOUNOU Hair Mask 75ml"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "171888",
+   "title": "KR - Oct'26 AO - every KR checkout - FREE Kérastase Genesis Serum 3.5ml + Gloss Absolu Glaze Drops 3.5ml - Until supplies last",
+   "message": "FREE Kérastase Genesis Serum & Gloss Absolu Glaze Drops 3.5ml for every checkout of Kérastase products. Until supplies last.",
+   "priority": 14,
+   "stopLower": true,
+   "startsAt": "2026-10-09T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 1,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "vendor",
+      "values": [
+       "KÉRASTASE"
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 50520531664995,
+     "stockVariantId": 43504479731811,
+     "stockHandle": "free-kerastase-genesis-anti-hair-fall-fortifying-serum-sample-3-5ml",
+     "quantity": 1,
+     "title": "FREE Kérastase Genesis Anti Hair-Fall Fortifying Serum 3.5ml"
+    },
+    {
+     "variantId": 44623554740323,
+     "stockVariantId": 43390278500451,
+     "stockHandle": "free-kerastase-gloss-absolu-glaze-drops-3-5ml",
+     "quantity": 1,
+     "title": "FREE Kérastase Gloss Absolu Glaze Drops Shine & Anti-Frizz Oil 3.5ml"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "211625",
+   "title": "KR - Sep'26 - Every HairMNL checkout - Select 1 gift - Until supplies last",
+   "message": "Select a gift for every checkout at HairMNL. Until supplies last",
+   "priority": 15,
+   "stopLower": false,
+   "startsAt": "2026-09-08T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 1,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "vendor",
+      "values": [
+       "CND",
+       "K18",
+       "OPI",
+       "X&D",
+       "TIGI",
+       "TYMO",
+       "Tuft",
+       "Aveda",
+       "Cynos",
+       "Dyson",
+       "Elgon",
+       "Denman",
+       "NIOXIN",
+       "Reuzel",
+       "Zokodu",
+       "Balmain",
+       "Biolage",
+       "Davines",
+       "HairMNL",
+       "L'Oreal",
+       "Olaplex",
+       "BaByliss",
+       "Cover Up",
+       "Kerafill",
+       "Kerasilk",
+       "Gamma Piu",
+       "Le Couleur",
+       "BaByliss Pro",
+       "Sally Hansen",
+       "American Crew",
+       "Marble Supply",
+       "Sim Sensitive",
+       "Argila Amazonia",
+       "Brazilian Blowout",
+       "Make-up Designory",
+       "Revlon Professional",
+       "Wella Professionals",
+       "Customer Backbar - Dav",
+       "Organique Professional",
+       "Schwarzkopf Professional",
+       "Customer Backbar - Revlon",
+       "Customer Backbar - DAC London",
+       "HairMNL Tools and Accessories"
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 50520531664995,
+     "stockVariantId": 43504479731811,
+     "stockHandle": "free-kerastase-genesis-anti-hair-fall-fortifying-serum-sample-3-5ml",
+     "quantity": 1,
+     "title": "FREE Kérastase Genesis Anti Hair-Fall Fortifying Serum 3.5ml"
+    },
+    {
+     "variantId": 44623554740323,
+     "stockVariantId": 43390278500451,
+     "stockHandle": "free-kerastase-gloss-absolu-glaze-drops-3-5ml",
+     "quantity": 1,
+     "title": "FREE Kérastase Gloss Absolu Glaze Drops Shine & Anti-Frizz Oil 3.5ml"
+    }
+   ],
+   "choose": 1
+  }
+ ]
+}

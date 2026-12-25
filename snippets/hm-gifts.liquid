@@ -1,0 +1,16 @@
+{%- if settings.hm_gifts_enabled -%}
+  <style>
+    /* Plain layout so long gift names wrap on phones; the look waits for Figma (bgs.6). */
+    .hm-gifts:not(:empty) { margin: 12px 0; }
+    #drawer-cart .hm-gifts { padding: 0 20px; }
+    .hm-gifts__picker { border: 0; margin: 0 0 12px; padding: 0; min-width: 0; }
+    .hm-gifts__picker legend { font-weight: 600; padding: 0; }
+    .hm-gifts__option { display: block; width: 100%; min-height: 44px; margin-top: 8px; padding: 10px 12px; text-align: left; white-space: normal; font: inherit; color: inherit; background: transparent; border: 1px solid rgba(0, 0, 0, 0.25); border-radius: 4px; cursor: pointer; }
+    .hm-gifts__option[aria-pressed='true'] { border: 2px solid currentColor; font-weight: 600; }
+    .hm-gifts__progress progress { width: 100%; }
+    /* Our own free gift rows don't offer gift-wrap. */
+    [data-hm-gift-row] .ldt-gw-line-item-gift-option-container { display: none !important; }
+  </style>
+  <script src="{{ 'hm-gift-engine.js' | asset_url }}" defer></script>
+  <script src="{{ 'hm-gifts.js' | asset_url }}" data-offers="{{ 'hm-gift-offers.json' | asset_url }}" defer></script>
+{%- endif -%}
