@@ -101,9 +101,16 @@
       if (adding) {
         // The theme asks for the cart itself when it opens for the first time. That answer is the
         // old cart, and it can come after the add: then wait on, and draw again for the right one.
-        if (!adding.ok || signature(cart) === adding.sig) {
+        var old = signature(cart) === adding.sig;
+        if (!adding.ok || (old && !adding.now)) {
           adding.before = cart;
           adding.late = adding.ok;
+          adding.first = false;
+        } else if (old && adding.first) {
+          // It came last of all: the theme now holds the old cart, so give it the current one.
+          adding.first = false;
+          adding.late = true;
+          announceCart();
         } else {
           if (adding.late) setTimeout(redraw, 0); // after the theme's own listener has the new cart
           adding.late = false;
@@ -166,11 +173,25 @@
 
   // Open the slide-out on the tap, not after the add and the cart have come back.
   // ok: the add worked. sig, before: the cart without the new item. now: the cart with it, once known.
+  // first: the theme may still be asking for the cart. late: draw again once the right cart is known.
   var adding = null;
 
   function waiting(drawer, on) {
     drawer.classList.toggle('hm-adding', on);
     drawer.querySelector('[data-hm-adding]').hidden = !on;
+  }
+
+  function announceCart() {
+    var root = (window.theme && window.theme.routes && window.theme.routes.cart) || '/cart';
+    fetch(root + '.js')
+      .then(function (r) {
+        if (!r.ok) throw new Error('cart ' + r.status);
+        return r.json();
+      })
+      .then(function (cart) {
+        document.dispatchEvent(new CustomEvent('theme:cart:change', { bubbles: true, detail: { cart: cart } }));
+      })
+      .catch(function (e) { console.warn('[hm-cart]', e); });
   }
 
   function redraw() {
@@ -204,7 +225,7 @@
     observer.observe(button, { attributes: true, attributeFilter: ['class'] });
     adding = {
       drawer: drawer, observer: observer, timer: setTimeout(endAdding, 12000),
-      ok: false, late: false, sig: seen, before: lastCart, now: null,
+      ok: false, late: false, first: !lastCart, sig: seen, before: lastCart, now: null,
     };
     waiting(drawer, true);
     drawer.dispatchEvent(new CustomEvent('theme:drawer:open', { bubbles: false, detail: { hmPending: true } }));
