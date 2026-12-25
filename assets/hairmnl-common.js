@@ -306,8 +306,9 @@
       // One tick later every listener on this event has run and loadHTML()
       // renders the fresh cart.
       setTimeout(function () {
-        // Already open (hm-cart-fixes.js opens it on the tap): just redraw it.
-        if (drawer.classList.contains('drawer--visible')) {
+        // hm-cart-fixes.js opened it on the tap: just redraw it, and leave it closed if the
+        // shopper has closed it since.
+        if (drawer.classList.contains('drawer--visible') || drawer.classList.contains('hm-adding')) {
           document.dispatchEvent(new CustomEvent('theme:cart:reload', { bubbles: true }));
           return;
         }
