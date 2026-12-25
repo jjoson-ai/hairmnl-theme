@@ -20,16 +20,17 @@ const rail = (side, widget = "pdp-fbt", placement = "pdp_below_atc") => `
     <div class="vrec-card" data-vertex-product-id="${side}1"><a href="#/products/x">${side}</a>
       <div class="home"><button class="one" data-vrec-add>+</button><div data-qb-popover><button class="many" data-vrec-add>+</button></div></div>
     </div></section>`;
-const page = `<!doctype html><html><body>${snippet("vertex-picks-side")}
-  <script>window.sideBeforeRails = window.__vxSide</script>${rail("google")}${rail("own")}<div id="drawer"></div>
+const pageWith = (rails) => `<!doctype html><html><body>${snippet("vertex-picks-side")}
+  <script>window.sideBeforeRails = window.__vxSide</script>${rails}<div id="drawer"></div>
   ${snippet("vertex-picks-side")}${snippet("vertex-recs-instrumentation")}</body></html>`;
+const page = pageWith(rail("google") + rail("own"));
 
 const ID = "6f0c1c1e-0000-4000-8000-00000000000a";
 
 (async () => {
   const browser = await chromium.launch();
   // id: Shopify's visitor id, in the response headers, or in the cookie `after` ms into the page.
-  const visit = async ({ side, id = ID, after = 0, url = "https://shop.test/", ctx } = {}) => {
+  const visit = async ({ side, id = ID, after = 0, url = "https://shop.test/", ctx, body = page } = {}) => {
     ctx = ctx || (await browser.newContext());
     const p = await ctx.newPage();
     const events = [];
@@ -45,7 +46,7 @@ const ID = "6f0c1c1e-0000-4000-8000-00000000000a";
         return r.fulfill({ status: 204 });
       }
       const headers = id && !after ? { "server-timing": `cfRequestDuration;dur=1, _y;desc="${id}"` } : {};
-      return r.fulfill({ contentType: "text/html", body: page, headers });
+      return r.fulfill({ contentType: "text/html", body, headers });
     });
     await p.goto(url);
     await p.waitForTimeout(300 + (after ? after + 1000 : 0));
@@ -101,6 +102,10 @@ const ID = "6f0c1c1e-0000-4000-8000-00000000000a";
     ]);
     assert.deepStrictEqual(v.errors, []);
   }
+
+  // Every pick of this visitor's side was filtered out: still in the test.
+  const empty = await visit({ side: "own", body: pageWith(rail("google")) });
+  assert.deepStrictEqual([empty.seen, brief(empty.events)], [[], [["vertex-picks-side", undefined, "own", ID]]]);
 
   // First page: the id shows up late. The side is reported once it does.
   const slow = await visit({ side: "own", after: 1500 });

@@ -161,10 +161,13 @@
     var sawSplit = false;
     for (var i = 0; i < widgets.length; i++) {
       var el = widgets[i];
-      // 50/50 test: the other side's rail is in the page but hidden.
+      // 50/50 test: the other side's rail is in the page but hidden. It still
+      // means this visitor is in the test, also when all picks of their own side
+      // were sold out and it has no rail here. Leaving them out would flatter
+      // the side with more empty rails.
       var side = el.getAttribute("data-vx-side");
-      if (side && side !== window.__vxSide) continue;
       if (side) sawSplit = true;
+      if (side && side !== window.__vxSide) continue;
       var widgetId = el.getAttribute("data-vertex-widget-id");
       var placement = el.getAttribute("data-vertex-placement") || null;
       var shown = widgetId + "|" + placement + "|" + el.getAttribute("data-vertex-products");
