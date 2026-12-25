@@ -80,9 +80,22 @@
     if (bar) bar.hidden = !cart.item_count;
   }
 
+  // The theme redraws the rows after a removal but never switches the cart page to its
+  // empty state, so Subtotal 0 and Check Out stayed until a reload.
+  function showEmptyPage() {
+    var page = document.querySelector('.cart__template');
+    if (!page) return;
+    var empty = page.querySelector('[data-cart-empty]');
+    var full = page.querySelector('[data-cart-form]');
+    if (empty) empty.classList.remove('cart--hidden');
+    if (full) full.classList.add('cart--hidden');
+  }
+
   document.addEventListener('theme:cart:change', function (e) {
     var cart = e.detail && e.detail.cart;
     total(cart);
+    // Later than the theme, which unhides the full cart after it sends this event.
+    if (cart && cart.item_count === 0) setTimeout(showEmptyPage, 0);
     if (cart && cart.items) {
       lastCart = cart;
       if (viewWaiting) reportView();
