@@ -2615,6 +2615,23 @@ body.is-reward-gated .cart__footer__additional {
   z-index: 20100;
 }
 
+/* The app's own × is about 10px wide, too small to tap. Give it a 44px target. */
+#pwa-modal #pwa-modal-close {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 44px !important;
+  height: 44px !important;
+  font-size: 34px !important;
+  line-height: 1 !important;
+  cursor: pointer;
+}
+#pwa-modal #pwa-modal-close svg,
+#pwa-modal #pwa-modal-close img {
+  width: 24px !important;
+  height: 24px !important;
+}
+
 /* The gift-wrap app (ldt-gift-wrap) lifts a cart row above the app-install
    pop-up (#pwa-modal) too, so the product title and gift box showed through it.
    The pop-up is removed from the page when closed, so no open-state class. */
