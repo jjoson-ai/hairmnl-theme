@@ -1,0 +1,169 @@
+/*
+ * Cart page and slide-out fixes (bd seo-platform-crtfx).
+ * After a cart change, re-renders the free-shipping line and the recommendations on the
+ * server, says when a recommended item was added, keeps a Check Out bar on phones, and
+ * reports a cart view to Google Analytics when the slide-out opens.
+ * MIGRATION-DEBT: bespoke; ports as-is (plain DOM + fetch, needs theme:cart:change).
+ */
+(function () {
+  'use strict';
+
+  var timer = null;
+  var latest = {}; // newest request per scope, so a slow older answer never wins
+  // The cart the page's line and row were last drawn for (see data-hm-sig in the Liquid).
+  var first = document.querySelector('[data-hm-sig]');
+  var seen = first ? first.getAttribute('data-hm-sig') : null;
+
+  function signature(cart) {
+    if (!cart || !cart.items || cart.total_price == null) return null;
+    return cart.total_price + '|' + cart.items.map(function (i) { return i.key + 'x' + i.quantity + ','; }).join('');
+  }
+
+  function all(selector) {
+    return Array.prototype.slice.call(document.querySelectorAll(selector));
+  }
+
+  // Inline scripts in fetched HTML do not run by themselves.
+  function fill(box, html) {
+    box.innerHTML = html;
+    Array.prototype.forEach.call(box.querySelectorAll('script'), function (old) {
+      var fresh = document.createElement('script');
+      Array.prototype.forEach.call(old.attributes, function (a) { fresh.setAttribute(a.name, a.value); });
+      fresh.textContent = old.textContent;
+      old.parentNode.replaceChild(fresh, old);
+    });
+  }
+
+  function refresh(section, scope) {
+    if (!all('[data-hm-' + scope + ']').length) return;
+    var run = latest[scope] = (latest[scope] || 0) + 1;
+    var cartUrl = (window.theme && window.theme.routes && window.theme.routes.cart) || '/cart';
+    fetch(cartUrl + '?section_id=' + section)
+      .then(function (r) {
+        if (!r.ok) throw new Error(section + ' ' + r.status);
+        return r.text();
+      })
+      .then(function (html) {
+        if (run !== latest[scope]) return; // a newer request is already on its way
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        all('[data-hm-' + scope + ']').forEach(function (box) {
+          var name = box.getAttribute('data-hm-' + scope);
+          var part = doc.querySelector('[data-hm-part="' + name + '"]');
+          if (!part || box.hmHtml === part.innerHTML) return;
+          box.hmHtml = part.innerHTML;
+          fill(box, part.innerHTML);
+          // snippets/vertex-recs-instrumentation.liquid counts a row put in after page load.
+          if (name === 'rail') {
+            document.dispatchEvent(new CustomEvent('hm:rail:rendered', { bubbles: true, detail: { root: box } }));
+          }
+        });
+      })
+      .catch(function (e) {
+        seen = null; // not drawn: try again at the next cart event
+        console.warn('[hm-cart]', e);
+      });
+  }
+
+  // The same formatter the cart page uses for its own total.
+  function money(cents) {
+    var currency = window.themeVendor && window.themeVendor.themeCurrency;
+    var format = window.theme && window.theme.moneyFormat;
+    if (currency && format) return currency.formatMoney(cents, format);
+    return '₱' + (cents / 100).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function total(cart) {
+    if (!cart || cart.total_price == null) return;
+    var node = document.querySelector('[data-hm-bar-total]');
+    if (node) node.innerHTML = money(cart.total_price);
+    var bar = document.querySelector('[data-hm-bar]');
+    if (bar) bar.hidden = !cart.item_count;
+  }
+
+  // The theme redraws the rows after a removal but never switches the cart page to its
+  // empty state, so Subtotal 0 and Check Out stayed until a reload.
+  function showEmptyPage() {
+    var page = document.querySelector('.cart__template');
+    if (!page) return;
+    var empty = page.querySelector('[data-cart-empty]');
+    var full = page.querySelector('[data-cart-form]');
+    if (empty) empty.classList.remove('cart--hidden');
+    if (full) full.classList.add('cart--hidden');
+  }
+
+  document.addEventListener('theme:cart:change', function (e) {
+    var cart = e.detail && e.detail.cart;
+    total(cart);
+    // Later than the theme, which unhides the full cart after it sends this event.
+    if (cart && cart.item_count === 0) setTimeout(showEmptyPage, 0);
+    if (cart && cart.items) {
+      lastCart = cart;
+      if (viewWaiting) reportView();
+    }
+    // The theme announces the cart on page load too: nothing to redraw when it is the same cart.
+    var sig = signature(cart);
+    if (sig && sig === seen) return;
+    seen = sig;
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      refresh('api-cart-extras', 'drawer');
+      refresh('api-cart-page-extras', 'page');
+    }, 200);
+  });
+
+  // Fired by the recommendation card's add button (hairmnl-common.js section 10).
+  document.addEventListener('hm:rail:added', function () {
+    var rows = document.querySelector('.cart__template [data-line-items]');
+    if (!rows) return;
+    var note = document.querySelector('[data-hm-added]');
+    if (!note) {
+      note = document.createElement('p');
+      note.className = 'hm-added';
+      note.setAttribute('data-hm-added', '');
+      note.setAttribute('role', 'status');
+      rows.parentNode.insertBefore(note, rows);
+    }
+    note.textContent = 'Added to your cart.';
+    note.hidden = false;
+    note.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    clearTimeout(note.hmTimer);
+    note.hmTimer = setTimeout(function () { note.hidden = true; }, 5000);
+  });
+
+  // Shopify reports view_cart for the cart page only, so the slide-out was never counted.
+  // The event does not bubble, hence the capture listener.
+  var lastCart = null;
+  var viewWaiting = false; // opened before the cart was known
+
+  function reportView() {
+    viewWaiting = false;
+    if (!lastCart.item_count || typeof window.gtag !== 'function') return;
+    window.gtag('event', 'view_cart', {
+      currency: lastCart.currency, value: lastCart.total_price / 100, cart_surface: 'drawer',
+    });
+  }
+
+  document.addEventListener('theme:drawer:open', function (e) {
+    var drawer = e.target;
+    if (!drawer.matches || !drawer.matches('[data-drawer="drawer-cart"]')) return;
+    if (drawer.classList.contains('drawer--visible')) return; // an add inside the open slide-out
+    if (lastCart) reportView();
+    else viewWaiting = true;
+  }, true);
+
+  var GATE = '.cart__template [data-checkout-gate]';
+  var bar = document.querySelector('[data-hm-bar]');
+  var checkout = document.querySelector(GATE);
+  if (bar && checkout) {
+    // Clicking the real button keeps everything attached to it, such as the rewards check.
+    bar.querySelector('button').addEventListener('click', function () {
+      var real = document.querySelector(GATE);
+      if (real) real.click();
+    });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        bar.classList.toggle('is-off', entries[entries.length - 1].isIntersecting);
+      }).observe(checkout);
+    }
+  }
+})();

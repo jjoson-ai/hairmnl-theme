@@ -1,4 +1,5 @@
-<script class="cartFlagX"></script>{% comment %}
+<script class="cartFlagX"></script>
+<script src="{{ 'hm-cart-fixes.js' | asset_url }}" defer></script>{% comment %}
   * The AJAX cart drawer called by layouts/cart.drawer.liquid
   * cart {object} - the cart
   {% render 'cart-drawer', cart: cart %}
@@ -36,106 +37,11 @@
       </button>
     </div>
     <div class="drawer__body" data-drawer-scrolls>
-      {% assign free_shipping_text = block.settings.message | default: settings.message %}
-{% assign is_enable = false %}
-{% assign show_wheel = true %}
+      {%- comment -%} crtfx: server-rendered; hm-cart-fixes.js re-renders both after cart changes. {%- endcomment -%}
+      {%- comment -%} data-hm-sig: the cart these two were drawn for, so the script skips a cart that has not changed. {%- endcomment -%}
+      {% capture hm_sig %}{{ cart.total_price }}|{% for item in cart.items %}{{ item.key }}x{{ item.quantity }},{% endfor %}{% endcapture %}
+      <div data-hm-drawer="ship" data-hm-sig="{{ hm_sig | strip | escape }}">{% render 'hm-free-shipping' %}</div>
 
-{% if block.settings.show_wheel == false %}
-  {% assign show_wheel = false %}
-{% endif %}
-
-{% if block.settings.message != blank %}
-  {% assign is_enable = true %}
-{% endif %}
-
-{% if settings.show_free_shipping_message and settings.free_shipping_limit != blank and free_shipping_text != blank %}
-  {% assign is_enable = true %}
-{% endif %}
-
-{% if is_enable %}
-  {% assign limit = settings.free_shipping_limit | plus: 0 %}
-  {% assign limit_currency = limit | times: 100 %}
-  {% assign subtotal_without_currency = cart.total_price | plus: 0 | divided_by: 100 %}
-
-  {%- comment -%}
-    Clamp left_to_spend at 0. Without this, when cart already qualifies for free
-    shipping (cart.total_price > limit_currency), the math goes negative and the
-    .cart__message-default span renders "Spend ₱-1,150 more for free shipping".
-    The Liquid conditional render below ensures default is only shown when cart
-    hasn't qualified, but the clamp is a backstop in case the conditional drifts.
-  {%- endcomment -%}
-  {%- assign left_cents = limit_currency | minus: cart.total_price -%}
-  {%- if left_cents < 0 -%}{%- assign left_cents = 0 -%}{%- endif -%}
-  {% capture left_to_spend %}
-    <span data-left-to-spend>{{ left_cents | money_without_trailing_zeros }}</span>
-  {% endcapture %}
-
-  {% assign free_shipping_message = free_shipping_text | replace: '||amount||', left_to_spend %}
-  {% assign qualified_shipping_message = 'cart.general.qualified_shipping_message' | t %}
-  {% assign class_message = '' %}
-
-  {% if subtotal_without_currency >= limit %}
-    {% if qualified_shipping_message != blank %}
-      {% assign class_message = 'is-success' %}
-    {% else %}
-      {% assign class_message = 'is-hidden' %}
-    {% endif %}
-  {% elsif subtotal_without_currency == 0 %}
-    {% comment %} {% assign class_message = 'is-hidden' %} {% endcomment %}
-  {% endif %}
-
-  <p class="cart__message {{ class_message }}" data-cart-message="{% if qualified_shipping_message != blank %}true{% else %}false{% endif %}" data-limit="{{ limit }}">
-    {% if show_wheel %}  
-      {% assign percent = limit | minus: subtotal_without_currency | times: 100 | divided_by: limit %}
-      {% assign percent = 100 | minus: percent %}
-
-      {% if percent > 100 %}
-        {% assign percent = 100 %}
-      {% endif %}
-
-      <small class="cart__graph">
-        {% for i in (1..6) %}
-          <small class="cart__graph-dot cart__graph-dot--{{ i }}"></small>
-        {% endfor %}
-        {%- assign stroke_dashoffset = '87.96459430051421' -%}
-        {%- if settings.cart_style == 'compatible' -%}
-          {%- assign math_pi = 3.14159265359 -%}
-          {%- assign stroke_circumference = 28 | times: math_pi -%}
-          {%- assign stroke_calculate = percent | times: stroke_circumference -%}
-          {%- assign stroke_calculate = stroke_calculate | divided_by: 100 | divided_by: 2 -%}
-          {%- assign stroke_dashoffset = stroke_circumference | minus: stroke_calculate -%}
-        {%- endif -%}
-        
-        <svg height="18" width="18">
-          <circle r="7" cx="9" cy="9" />
-          <circle class="cart__graph-progress" stroke-dasharray="87.96459430051421 87.96459430051421" style="stroke-dashoffset: {{ stroke_dashoffset }}" data-cart-progress data-percent="{{ percent }}" r="7" cx="9" cy="9" />
-        </svg>
-      </small>
-    {% endif %}
-
-    {%- comment -%}
-      Render only ONE of success/default, NOT both. Prior CSS-only approach
-      relied on .cart__message.is-success .cart__message-success ~ .cart__message-default { display: none }
-      to hide default when cart qualifies. That depended on JS keeping is-success
-      in sync with live cart state — unreliable: if the AJAX rerender path or
-      listener race drops the class, both messages render simultaneously
-      ("Congratulations! ... Spend ₱-1,150 more...") which is what shoppers saw
-      tonight. Liquid-side branch eliminates the dual-message bug at server
-      render. Trade-off: dynamic mid-session cart changes that cross the
-      free-shipping threshold won't swap the message until next page load.
-      Acceptable: most shoppers don't add items inside the drawer mid-session,
-      and any add/remove via PDP triggers a fresh page render.
-    {%- endcomment -%}
-    {%- if class_message == 'is-success' and qualified_shipping_message != blank -%}
-      <span class="cart__message-success">{{ qualified_shipping_message }}</span>
-    {%- else -%}
-      <span class="cart__message-default">
-        {{ free_shipping_message }}
-      </span>
-    {%- endif -%}
-  </p>
-{% endif %}
-      
       <div class="errors" data-form-errors style="display: none;"></div>
 
       {% comment %}Shown if cart is empty{% endcomment %}
@@ -167,13 +73,11 @@
         No inline ATC: drawer AJAX re-render has known race conditions (see
         lines 116–129 above). Cards link → PDP instead (open question 7).
       {%- endcomment -%}
-      {%- if cart.item_count > 0 -%}
-        {% render 'vertex-recommendations',
-            placement: 'cart_drawer_below_items',
-            cart: cart,
-            title: 'Complete Your Cart'
-        %}
-      {%- endif -%}
+      <div data-hm-drawer="rail">
+        {%- if cart.item_count > 0 -%}
+          {% render 'vertex-recommendations', placement: 'cart_drawer_below_items', cart: cart, title: 'Complete Your Cart' %}
+        {%- endif -%}
+      </div>
 
     </div>
     <div class="drawer__bottom cart--hidden" data-cart-bottom data-accordion-group>
