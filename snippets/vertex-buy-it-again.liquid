@@ -1,66 +1,93 @@
 {%- comment -%}
-  Vertex Buy-it-again — "Time to restock" slot for logged-in returning customers.
+  "Time to restock" row for logged-in customers, on the home page.
 
-  Reads `customer.metafields.vertex.repurchase_handles` (JSON array of product
-  handles, top-N by Vertex predict score, written by the hairmnl-vertex
-  precompute Cloud Function — NOT YET SCHEDULED as of 2026-07; this slot is
-  dormant until the job runs).
+  Shows what the customer bought before and may be running out of. It reads
+  their own past orders in the page (customer.orders, their 20 newest), so the
+  row is always up to date and no job has to run.
 
-  J31 rewrite (bd 2i8b.95, phase4 closeout audit): the original bespoke
-  .vertex-buy-it-again__* cards bypassed vertex-rec-card (so none of the
-  J25–J29 rail styling applied) and filtered only on p.available — missing the
-  freebie/salon/exclude-list/in-cart guards the flagship rail carries, on the
-  surface MOST likely to contain freebies (purchase history). Now renders the
-  shared guard (snippets/vertex-rec-skip.liquid) + the unified card
-  (vertex-rec-card) inside standard .vrec-slot rail markup, so all rail
-  styling, badges and Quick Buy behavior apply automatically.
+  Until Dec 2026 this read customer.metafields.vertex.repurchase_handles, a
+  list written by a Google model through a job that never got a schedule. Its
+  last run was Jul 19 2026, so customers saw lists that were months old, and
+  most customers had no list at all. Those metafields are no longer read.
 
-  Renders nothing when: anonymous customer, metafield missing/empty, or every
-  candidate is skipped by the guard.
+  A product is shown when:
+    - the customer's LATEST order of it is at least `min_days` old (30 unless
+      given), so nothing bought last week is offered again
+    - it is something people use up: not a tool, an accessory or a gift card
+    - it passes the shared guard (snippets/vertex-rec-skip.liquid): in stock,
+      not a free gift, not salon-only, not on the hidden list, not in the cart
+  Newest purchases first, 8 cards at most.
 
-  Usage in a parent template/section:
-    {% if customer %}
-      {% render 'vertex-buy-it-again',
-          title: 'Time to restock',
-          subtitle: 'Based on your purchase history' %}
-    {% endif %}
+  The row carries the same data attributes as the other rails (widget id
+  "buy-it-again", placement "buy_it_again"), so snippets/vertex-recs-instrumentation
+  counts its shown cards, clicks and adds. It is not part of the 50/50 picks test.
+
+  Renders nothing for an anonymous visitor, or when fewer than `min_cards`
+  (3 unless given) products are left. The section then shows the usual home row.
+
+  Usage:
+    {%- capture restock -%}{%- render 'vertex-buy-it-again' -%}{%- endcapture -%}
 {%- endcomment -%}
 
 {%- if customer -%}
-  {%- assign bia_handles = customer.metafields.vertex.repurchase_handles.value -%}
-  {%- if bia_handles and bia_handles.size > 0 -%}
+  {%- assign bia_min_days = min_days | default: 30 -%}
+  {%- assign bia_min_cards = min_cards | default: 3 -%}
+  {%- assign bia_now = 'now' | date: '%s' | plus: 0 -%}
+  {%- assign bia_seen = '|' -%}
+  {%- assign bia_count = 0 -%}
+  {%- assign bia_ids = '' -%}
+  {%- assign bia_handles = '' -%}
 
-    {%- capture bia_rail -%}
-      {%- for bia_handle in bia_handles limit: 8 -%}
-        {%- assign bia_p = all_products[bia_handle] -%}
-        {%- if bia_p and bia_p.handle != blank -%}
-          {%- capture bia_skip -%}{%- render 'vertex-rec-skip', product: bia_p, cart: cart -%}{%- endcapture -%}
-          {%- unless bia_skip contains 'skip' -%}
-            {%- render 'vertex-rec-card', product: bia_p, placement: 'buy_it_again' -%}
-          {%- endunless -%}
-        {%- endif -%}
+  {%- capture bia_rail -%}
+    {%- for bia_order in customer.orders -%}
+      {%- if bia_count >= 8 -%}{%- break -%}{%- endif -%}
+      {%- if bia_order.cancelled -%}{%- continue -%}{%- endif -%}
+      {%- assign bia_then = bia_order.created_at | date: '%s' | plus: 0 -%}
+      {%- assign bia_days = bia_now | minus: bia_then | divided_by: 86400 -%}
+      {%- for bia_line in bia_order.line_items -%}
+        {%- if bia_count >= 8 -%}{%- break -%}{%- endif -%}
+        {%- assign bia_p = bia_line.product -%}
+        {%- unless bia_p and bia_p.handle != blank -%}{%- continue -%}{%- endunless -%}
+        {%- assign bia_key = '|' | append: bia_p.handle | append: '|' -%}
+        {%- if bia_seen contains bia_key -%}{%- continue -%}{%- endif -%}
+        {%- comment -%} Seen from here on, also when it is too recent: an older order of it must not bring it back. {%- endcomment -%}
+        {%- assign bia_seen = bia_seen | append: bia_p.handle | append: '|' -%}
+        {%- if bia_days < bia_min_days or bia_line.gift_card -%}{%- continue -%}{%- endif -%}
+        {%- case bia_p.type -%}
+          {%- when 'Hair Tools', 'Hair Accessories', 'Bath Accessories', 'Air Purifier', 'Gift Card', 'Note Card', 'Pump', 'Promo Tracking' -%}
+            {%- continue -%}
+        {%- endcase -%}
+        {%- if bia_p.tags contains 'hm tools' or bia_p.tags contains 'hair tools' -%}{%- continue -%}{%- endif -%}
+        {%- capture bia_skip -%}{%- render 'vertex-rec-skip', product: bia_p, cart: cart -%}{%- endcapture -%}
+        {%- if bia_skip contains 'skip' -%}{%- continue -%}{%- endif -%}
+        {%- assign bia_count = bia_count | plus: 1 -%}
+        {%- assign bia_ids = bia_ids | append: bia_p.id | append: ',' -%}
+        {%- assign bia_handles = bia_handles | append: bia_p.handle | append: ',' -%}
+        {%- render 'vertex-rec-card', product: bia_p, placement: 'buy_it_again' -%}
       {%- endfor -%}
-    {%- endcapture -%}
+    {%- endfor -%}
+  {%- endcapture -%}
 
-    {%- assign bia_trimmed = bia_rail | strip -%}
-    {%- if bia_trimmed != '' -%}
-      <section
-        class="vrec-slot vrec-slot--buy_it_again"
-        data-vertex-placement="buy_it_again"
-        aria-labelledby="vrec-title-buy_it_again"
-      >
-        <header class="vrec-slot__header">
-          <h2 id="vrec-title-buy_it_again"
-              class="h2--body section-header__title vrec-slot__title">{{ title | default: 'Time to restock' }}</h2>
-          <p class="vrec-slot__subtitle">{{ subtitle | default: 'Based on your purchase history' }}</p>
-        </header>
-        <div class="vrec-slot__nav-wrap">
-          <div class="vrec-slot__rail" role="list">
-            {{ bia_rail }}
-          </div>
+  {%- if bia_count >= bia_min_cards -%}
+    <section
+      class="vrec-slot vrec-slot--buy_it_again"
+      data-vertex-placement="buy_it_again"
+      data-vertex-source="orders"
+      data-vertex-widget-id="buy-it-again"
+      data-vertex-products="{{ bia_ids | split: ',' | join: ',' }}"
+      data-vertex-handles="{{ bia_handles | split: ',' | join: ',' }}"
+      aria-labelledby="vrec-title-buy_it_again"
+    >
+      <header class="vrec-slot__header">
+        <h2 id="vrec-title-buy_it_again"
+            class="h2--body section-header__title vrec-slot__title">{{ title | default: 'Time to restock' }}</h2>
+        <p class="vrec-slot__subtitle">{{ subtitle | default: 'Based on your past orders' }}</p>
+      </header>
+      <div class="vrec-slot__nav-wrap">
+        <div class="vrec-slot__rail" role="list">
+          {{ bia_rail }}
         </div>
-      </section>
-    {%- endif -%}
-
+      </div>
+    </section>
   {%- endif -%}
 {%- endif -%}

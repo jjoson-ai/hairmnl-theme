@@ -43,16 +43,20 @@
 
 {%- if render_ok -%}
   {%- comment -%}
-    Home placement: prefer per-customer Buy-it-again ("Time to restock") for
-    logged-in customers with a repurchase metafield. Falls back to the generic
-    recommended-for-you rail (anonymous visitors + customers without
-    repurchase data). The snippet's internal gates handle empty-state safely.
+    Home page: a logged-in customer with enough past orders gets "Time to
+    restock" (their own earlier purchases, read from their orders in the page).
+    Everyone else gets the usual home row. The snippet renders nothing when it
+    has too few products to show, so the fallback below always has a row.
   {%- endcomment -%}
-  {%- if placement == 'home_below_hero' and customer and customer.metafields.vertex.repurchase_handles.value and customer.metafields.vertex.repurchase_handles.value.size > 0 -%}
-    {%- render 'vertex-buy-it-again',
-         title: 'Time to restock',
-         subtitle: 'Based on your purchase history'
-    -%}
+  {%- assign restock_row = '' -%}
+  {%- if placement == 'home_below_hero' and customer -%}
+    {%- capture restock_row -%}
+      {%- render 'vertex-buy-it-again', title: 'Time to restock', subtitle: 'Based on your past orders' -%}
+    {%- endcapture -%}
+    {%- assign restock_row = restock_row | strip -%}
+  {%- endif -%}
+  {%- if restock_row != '' -%}
+    {{ restock_row }}
   {%- else -%}
     {%- render 'vertex-recommendations',
          placement: placement,
