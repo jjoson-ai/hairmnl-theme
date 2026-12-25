@@ -240,13 +240,27 @@
     lastCart.items.forEach(function (i) { inCart[i.handle] = true; });
     var cards = Array.prototype.slice.call(recent.querySelectorAll('[data-grid-item]'));
     var left = 0;
+    var changed = false;
+    var photo = null;
     cards.forEach(function (card) {
       var link = card.querySelector('a[href*="/products/"]');
       var match = link && link.getAttribute('href').match(/\/products\/([^/?#]+)/);
       var hide = !!match && inCart[match[1]] === true;
-      card.classList.toggle('hm-in-cart', hide);
-      if (!hide) left += 1;
+      // Hide the slider's own slide, or an empty slot stays in the row.
+      var slide = card.closest('.product-grid-slide') || card;
+      if (slide.classList.contains('hm-in-cart') !== hide) changed = true;
+      slide.classList.toggle('hm-in-cart', hide);
+      if (hide) return;
+      left += 1;
+      photo = photo || card.querySelector('[data-grid-slide], .product-grid-item__media');
     });
+    var slider = recent.querySelector('[data-slider]');
+    // The theme places the arrows by the first card's photo, which may now be hidden.
+    if (slider && photo && photo.offsetHeight) slider.style.setProperty('--buttons-top', photo.offsetHeight / 2 + 'px');
+    // Close the gap once the slider runs. Its resize() does nothing on phones (assets/vendor.js).
+    var Flickity = window.themeVendor && window.themeVendor.Flickity;
+    var running = changed && slider && Flickity && Flickity.data(slider);
+    if (running) running.reposition();
     var section = recent.closest('.section-recent') || recent;
     section.classList.toggle('hm-in-cart', cards.length > 0 && left === 0);
   }

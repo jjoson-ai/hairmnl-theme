@@ -238,8 +238,6 @@
 .drawer.hm-adding [data-cart-bottom] { opacity: .5; pointer-events: none; }
 .hm-delivery { font-size: 12px; line-height: 1.4; margin: 6px 0; }
 .hm-delivery p { margin: 0 0 4px; }
-.hm-delivery__pay { display: flex; flex-wrap: wrap; gap: 4px; list-style: none; margin: 0; padding: 0; }
-.hm-delivery__pay .payment-icon { width: 30px; height: 19px; }
 
 /* hm cart fix 10: no "Recently viewed" copies of what is in the cart */
 .hm-in-cart { display: none !important; }
