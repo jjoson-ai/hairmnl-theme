@@ -85,11 +85,11 @@ LEFT JOIN vertex_events e
  AND e.visitor_id = v.visitor_id
  -- The side can be reported a moment after the click that prompted it, and up to
  -- 10 seconds after the page view.
- AND e.occurred_at >= v.since - CASE WHEN e.event_type IN ('home-page-view', 'detail-page-view', 'shopping-cart-page-view')
+ AND e.occurred_at >= v.since - CASE WHEN e.event_type IN ('home-page-view', 'detail-page-view', 'shopping-cart-page-view', 'search')
                                      THEN interval '1 minute' ELSE interval '5 seconds' END
  AND e.occurred_at < :'end_date'::timestamp AT TIME ZONE 'Asia/Manila'
  AND e.event_type IN ('vertex-rec-click', 'vertex-rec-add', 'add-to-cart', 'purchase-complete',
-                      'home-page-view', 'detail-page-view', 'shopping-cart-page-view')
+                      'home-page-view', 'detail-page-view', 'shopping-cart-page-view', 'search')
 WHERE v.sides = 1
 GROUP BY v.visitor_id, v.side;
 
