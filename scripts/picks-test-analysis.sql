@@ -33,6 +33,12 @@
 -- their page during the test and carry the same id as the Custom Pixel, so their
 -- add-to-carts and orders can be found. People with ad blockers are missing on
 -- both sides alike. What they did before being reported is not counted.
+--
+-- About half of these visitors never show up in the Custom Pixel (first look, Dec 25:
+-- 46 of 89). It leaves out bots, and blockers stop it; the theme counts them. They
+-- can't show an add-to-cart or an order, so blocks 3 and 4 count only visitors the
+-- pixel saw too. Clicks and adds in the rails come from the theme, so block 2 keeps
+-- everyone. Written on Dec 25 2026, before the first counted day.
 
 \if :{?start_date}
 \else
@@ -68,6 +74,7 @@ SELECT v.visitor_id, v.side,
        -- Only the tested rails: ones whose placement carries this visitor's side.
        coalesce(bool_or(e.event_type = 'vertex-rec-click' AND e.placement LIKE '%:' || v.side), false) AS clicked,
        coalesce(bool_or(e.event_type = 'vertex-rec-add' AND e.placement LIKE '%:' || v.side), false) AS rail_add,
+       coalesce(bool_or(e.event_type NOT LIKE 'vertex-%'), false) AS seen,
        coalesce(bool_or(e.event_type = 'add-to-cart'), false) AS cart_add,
        coalesce(bool_or(e.event_type = 'purchase-complete'), false) AS bought,
        coalesce(sum(e.revenue) FILTER (WHERE e.event_type = 'purchase-complete'), 0) AS revenue,
@@ -76,10 +83,13 @@ FROM visitors v
 LEFT JOIN vertex_events e
   ON e.business_id = (SELECT id FROM businesses WHERE slug = :'slug')
  AND e.visitor_id = v.visitor_id
- -- The side can be reported a moment after the click that prompted it.
- AND e.occurred_at >= v.since - interval '5 seconds'
+ -- The side can be reported a moment after the click that prompted it, and up to
+ -- 10 seconds after the page view.
+ AND e.occurred_at >= v.since - CASE WHEN e.event_type IN ('home-page-view', 'detail-page-view', 'shopping-cart-page-view', 'search')
+                                     THEN interval '1 minute' ELSE interval '5 seconds' END
  AND e.occurred_at < :'end_date'::timestamp AT TIME ZONE 'Asia/Manila'
- AND e.event_type IN ('vertex-rec-click', 'vertex-rec-add', 'add-to-cart', 'purchase-complete')
+ AND e.event_type IN ('vertex-rec-click', 'vertex-rec-add', 'add-to-cart', 'purchase-complete',
+                      'home-page-view', 'detail-page-view', 'shopping-cart-page-view', 'search')
 WHERE v.sides = 1
 GROUP BY v.visitor_id, v.side;
 
@@ -87,7 +97,9 @@ GROUP BY v.visitor_id, v.side;
 \echo '1. Is the test sound? Believe the rest only if every line says ok.'
 WITH n AS (
   SELECT count(*) FILTER (WHERE side = 'google') AS g, count(*) FILTER (WHERE side = 'own') AS o,
-         count(*) FILTER (WHERE crossed) AS crossed
+         count(*) FILTER (WHERE crossed) AS crossed,
+         count(*) FILTER (WHERE side = 'google' AND seen)::numeric AS g_seen,
+         count(*) FILTER (WHERE side = 'own' AND seen)::numeric AS o_seen
   FROM did
 ), s AS (SELECT count(*) AS everyone, count(*) FILTER (WHERE sides > 1) AS two_sided FROM visitors)
 SELECT 'visitors per side (google / own)' AS check, g || ' / ' || o AS value,
@@ -99,7 +111,15 @@ SELECT 'seen on both sides, left out', round(100.0 * two_sided / nullif(everyone
        CASE WHEN two_sided > 0.05 * everyone THEN 'BROKEN: visitors change sides' ELSE 'ok' END FROM s
 UNION ALL
 SELECT 'used a rail of the other side', crossed::text,
-       CASE WHEN crossed > 0.01 * (g + o) THEN 'BROKEN: wrong rail shown' ELSE 'ok' END FROM n;
+       CASE WHEN crossed > 0.01 * (g + o) THEN 'BROKEN: wrong rail shown' ELSE 'ok' END FROM n
+UNION ALL
+SELECT 'also seen by the pixel (google / own)',
+       round(100 * g_seen / nullif(g, 0)) || '% / ' || round(100 * o_seen / nullif(o, 0)) || '%',
+       CASE WHEN g_seen + o_seen = 0 THEN 'NO DATA: blocks 3 and 4 are empty'
+            WHEN abs(g_seen / g - o_seen / o) > 3.3 * sqrt((g_seen + o_seen) / (g + o)
+                 * (1 - (g_seen + o_seen) / (g + o)) * (1.0 / g + 1.0 / o))
+            THEN 'BROKEN: blocks 3 and 4 compare different groups' ELSE 'ok' END
+FROM n WHERE g > 0 AND o > 0;
 
 CREATE TEMP VIEW sides AS
 SELECT side, count(*)::numeric AS n, m.measure, m.sort,
@@ -108,6 +128,7 @@ FROM did, LATERAL (VALUES
   (1, 'used a rail (main measure)', clicked OR rail_add), (2, '  clicked a pick', clicked),
   (3, '  added from a card', rail_add), (4, 'added anything to cart', cart_add), (5, 'ordered', bought)
 ) AS m(sort, measure, hit)
+WHERE m.sort <= 3 OR seen
 GROUP BY side, m.sort, m.measure;
 
 CREATE TEMP VIEW compared AS
@@ -128,7 +149,7 @@ SELECT measure, g_x || ' of ' || g_n AS google, o_x || ' of ' || o_n AS own,
 FROM compared WHERE sort <= 3 ORDER BY sort;
 
 \echo
-\echo '3. Safety: did either side sell less?'
+\echo '3. Safety: did either side sell less? (visitors the pixel saw)'
 SELECT measure, g_x || ' of ' || g_n AS google, o_x || ' of ' || o_n AS own,
        round(100 * pg, 2) AS google_pct, round(100 * po, 2) AS own_pct,
        round(100 * (po - pg) / nullif(pg, 0), 1) AS own_vs_google_pct,
@@ -138,11 +159,11 @@ SELECT measure, g_x || ' of ' || g_n AS google, o_x || ' of ' || o_n AS own,
 FROM compared WHERE sort > 3 ORDER BY sort;
 
 \echo
-\echo '4. Money per visitor (for information: a few large orders move it)'
+\echo '4. Money per visitor the pixel saw (for information: a few large orders move it)'
 SELECT side, count(*) AS visitors, round(sum(revenue)::numeric) AS revenue_php,
        round(avg(revenue)::numeric, 1) AS per_visitor,
        round((1.96 * stddev_samp(revenue) / sqrt(count(*)))::numeric, 1) AS plus_minus
-FROM did GROUP BY side ORDER BY side;
+FROM did WHERE seen GROUP BY side ORDER BY side;
 
 \echo
 \echo '5. By rail (for information; cards shown are counted by UTC day)'
