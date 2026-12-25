@@ -1,0 +1,29 @@
+{%- comment -%}
+  What delivery costs and how to pay, next to Check Out (cart page and slide-out).
+  MIGRATION-DEBT: bespoke; ports as-is (plain Liquid on the cart and shop payment types).
+  The fees mirror the shipping-rate Worker (seo-platform infra/shipping-rates-worker/src/config.json).
+  Change both together. Carts with a bulky item or a salon package have other fees, so they get no line.
+{%- endcomment -%}
+{%- liquid
+  assign hm_other_fees = false
+  for item in cart.items
+    assign sku = item.sku | default: '' | strip | downcase
+    assign sku4 = sku | slice: 0, 4
+    assign sku7 = sku | slice: 0, 7
+    if sku4 == 'blk-' or sku4 == 'hms-' or sku7 == 'tigips-'
+      assign hm_other_fees = true
+    endif
+  endfor
+-%}
+<div class="hm-delivery">
+  {%- unless hm_other_fees -%}
+    <p>Delivery, when not free: ₱60 in Metro Manila, ₱100 in Rizal, ₱195 to ₱205 elsewhere. Cash on delivery is for Metro Manila only.</p>
+  {%- endunless -%}
+  {%- unless shop.enabled_payment_types == empty -%}
+    <ul class="hm-delivery__pay" aria-label="Payment methods">
+      {%- for type in shop.enabled_payment_types -%}
+        <li>{{ type | payment_type_svg_tag: class: 'payment-icon' }}</li>
+      {%- endfor -%}
+    </ul>
+  {%- endunless -%}
+</div>
