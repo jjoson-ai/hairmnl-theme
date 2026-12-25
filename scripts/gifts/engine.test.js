@@ -4,7 +4,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const { evaluate, diff } = require('../../assets/hm-gift-engine.js');
-const { convert } = require('./import-bogos.js');
+const { convert, convertBundle, copiesIn } = require('./import-bogos.js');
 
 const NOW = Date.parse('2026-12-25T00:00:00Z');
 const gift = (variantId, extra) => ({ variantId, stockVariantId: variantId + 1, quantity: 1, title: 'g', ...extra });
@@ -148,4 +148,60 @@ test('importer refuses what it does not understand', () => {
   const bad = structuredClone(raw);
   bad.offer_conditions[0].product_narrow[0].type = 'product_tags';
   assert.throws(() => convert(bad), /match type product_tags/);
+});
+
+// A mix-and-match bundle: slot k takes the variants listed in slots[k].
+function rawBundle(slots, extra = {}) {
+  const ids = [...new Set(slots.flat())];
+  return {
+    id: 1, type: 'mix_match', title: 'B', sub_title: 'msg', start_time: null, end_time: null,
+    sub_conditions: null, recurring: null, recurring_status: false,
+    discount: [{ quantity: 1, discount: { type: 'free_products', value: [
+      { title: 'FREE Y', handle: 'free-y', variants: [{ id: 71, quantity: 1 }] },
+    ] } }],
+    products: [
+      { type: 'variants_ids', value: ids.map((id) => ({ variants: [{
+        id, mix_item_ids: slots.flatMap((s, k) => (s.includes(id) ? [k + 1] : [])),
+      }] })) },
+      { type: 'config', value: { mix_items: slots.map((s, k) => ({ id: k + 1, min_quantity: 1 })) } },
+    ],
+    ...extra,
+  };
+}
+const COPIES = { 71: { variantId: 72, stockHandle: 'free-y' } };
+const giftsFor = (offer, cart) => evaluate({
+  offers: [offer], now: Date.now(),
+  items: cart.map(([id, quantity]) => ({ variant_id: id, quantity, original_line_price: 0 })),
+}).desired.map((d) => [d.variantId, d.quantity]);
+
+test('bundle: any 2 from one list, once per cart', () => {
+  const o = convertBundle(rawBundle([[11, 12, 13], [11, 12, 13]]), COPIES);
+  assert.deepStrictEqual(giftsFor(o, [[11, 1]]), []);
+  assert.deepStrictEqual(giftsFor(o, [[11, 1], [13, 1]]), [[72, 1]]);
+  assert.deepStrictEqual(giftsFor(o, [[11, 4]]), [[72, 1]]);
+});
+
+test('bundle: one from each list', () => {
+  const o = convertBundle(rawBundle([[11], [12]]), COPIES);
+  assert.deepStrictEqual(giftsFor(o, [[11, 2]]), []);
+  assert.deepStrictEqual(giftsFor(o, [[11, 1], [12, 1]]), [[72, 1]]);
+  const duo = convertBundle(rawBundle([[1, 2], [1, 2]], { id: 34914 }), COPIES);
+  assert.deepStrictEqual(giftsFor(duo, [[29529261830, 1], [39277243859043, 1]]), []);
+  assert.deepStrictEqual(giftsFor(duo, [[44544269090915, 1], [39277243859043, 1]]), [[72, 1]]);
+});
+
+test('bundle: a stop-lower offer does not shut it out', () => {
+  const o = convertBundle(rawBundle([[11], [11]]), COPIES);
+  const stop = { ...o, id: 's', priority: 1, stopLower: true, gifts: [{ variantId: 99, quantity: 1 }] };
+  const got = evaluate({
+    offers: [stop, o], now: Date.now(), items: [{ variant_id: 11, quantity: 2, original_line_price: 0 }],
+  });
+  assert.deepStrictEqual(got.desired.map((d) => d.variantId).sort(), [72, 99]);
+});
+
+test('bundle: left out without a free copy, refused when not understood', () => {
+  assert.strictEqual(convertBundle(rawBundle([[11], [12]]), {}), null);
+  assert.deepStrictEqual(copiesIn([convert(raw)]), { 51: { variantId: 61, stockHandle: 'free-x' } });
+  assert.throws(() => convertBundle(rawBundle([[11, 12], [12, 13], [13]]), COPIES), /overlapping/);
+  assert.throws(() => convertBundle(rawBundle([[11], [12]], { recurring_status: true }), COPIES), /recurring/);
 });

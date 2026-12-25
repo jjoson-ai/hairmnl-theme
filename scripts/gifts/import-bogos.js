@@ -4,7 +4,14 @@
  *
  * Get the input from any hairmnl.com page, in the browser console:
  *   copy(JSON.stringify(Object.values(window.FGSECOMAPP.offers)))
- * then: node scripts/gifts/import-bogos.js bogos-offers.json > assets/hm-gift-offers.json
+ *   copy(JSON.stringify(window.FGSECOMAPP.bundles))
+ * then: node scripts/gifts/import-bogos.js bogos-offers.json bogos-bundles.json [copies.json] \
+ *         > assets/hm-gift-offers.json
+ *
+ * A bundle's gift is the full-price product, made free by BOGOS's own discount. Ours has to be a
+ * PHP 0 copy. The offers already have some; copies.json adds others:
+ *   { "<real variant id>": { "variantId": <copy>, "stockHandle": "<real product's handle>" } }
+ * Bundles whose gift has no copy are left out and named on stderr.
  *
  * Anything this script does not understand stops the import. An offer that is
  * converted wrongly would hand out gifts, so there is no best-effort mode.
@@ -92,7 +99,113 @@ function convert(offer) {
   };
 }
 
-module.exports = { convert };
+// BOGOS has these as "any 2 of the three", but the offer's name says otherwise. The name wins,
+// as it is what shoppers read. Each entry is a list of groups, one unit needed from each.
+const BUNDLE_GROUPS = {
+  // Davines OI Duo + Oil or Milk
+  34914: [[44544269090915], [29529261830, 39277243859043]],
+};
+
+function sum(numbers) {
+  return numbers.reduce((a, b) => a + b, 0);
+}
+
+// The buying rule of a mix-and-match bundle: any N from one list, or one from each of several.
+function bundleMatch(bundle, tierQuantity) {
+  const config = bundle.products.find((p) => p.type === 'config');
+  const parts = bundle.products.filter((p) => p.type !== 'config');
+  const slots = config.value.mix_items;
+  if (slots.some((s) => s.max_quantity)) fail(bundle, 'maximum quantity');
+  const types = new Set(parts.map((p) => p.type));
+  if (types.size !== 1) fail(bundle, 'match types ' + [...types]);
+  const type = parts[0].type;
+  const entries = parts.flatMap((p) => p.value);
+
+  let groups = BUNDLE_GROUPS[bundle.id];
+  if (type === 'product_collections') {
+    entries.forEach((c) => {
+      if (c.mix_item_ids.length !== slots.length) fail(bundle, 'collection in only some slots');
+    });
+  } else if (type !== 'variants_ids') {
+    fail(bundle, 'match type ' + type);
+  }
+  const variants = type === 'variants_ids' ? entries.flatMap((p) => p.variants) : [];
+  if (!groups && type === 'variants_ids') {
+    const everywhere = variants.every((v) => v.mix_item_ids.length === slots.length);
+    if (!everywhere) {
+      if (variants.some((v) => v.mix_item_ids.length !== 1)) fail(bundle, 'overlapping slots');
+      groups = slots.map((s) => variants.filter((v) => v.mix_item_ids[0] === s.id).map((v) => v.id));
+      if (groups.some((g) => !g.length)) fail(bundle, 'empty slot');
+    }
+  }
+  if (groups) {
+    if (tierQuantity > groups.length) fail(bundle, 'needs more than one of each');
+    return {
+      min: groups.length,
+      match: {
+        by: 'variant',
+        values: groups.flat(),
+        each: groups.map((variantIds) => ({ variantIds, quantity: 1 })),
+      },
+    };
+  }
+  return {
+    min: Math.max(sum(slots.map((s) => s.min_quantity)), tierQuantity),
+    match: type === 'variants_ids'
+      ? { by: 'variant', values: variants.map((v) => v.id) }
+      : { by: 'collection', values: entries.map((c) => c.collection_id) },
+  };
+}
+
+// Returns null when a gift has no PHP 0 copy. `copies` is keyed by the real variant's id.
+function convertBundle(bundle, copies) {
+  if (bundle.type !== 'mix_match') fail(bundle, 'type ' + bundle.type);
+  if (bundle.sub_conditions) fail(bundle, 'sub-conditions');
+  if (bundle.recurring || bundle.recurring_status) fail(bundle, 'recurring');
+  const quantities = new Set(bundle.discount.map((d) => d.quantity));
+  if (quantities.size !== 1) fail(bundle, 'several tiers');
+
+  const free = bundle.discount.flatMap((d) => {
+    if (d.discount.type !== 'free_products') fail(bundle, 'discount ' + d.discount.type);
+    return d.discount.value.map((p) => {
+      if (p.variants.length !== 1) fail(bundle, 'gift with a choice of variants');
+      return { product: p, variant: p.variants[0] };
+    });
+  });
+  if (free.some((f) => !copies[f.variant.id])) return null;
+
+  const { min, match } = bundleMatch(bundle, bundle.discount[0].quantity);
+  return {
+    id: 'bundle-' + bundle.id,
+    title: bundle.title,
+    message: bundle.sub_title || null,
+    // BOGOS runs bundles apart from the offers, so a stop-lower offer never shuts one out.
+    priority: 0,
+    stopLower: false,
+    startsAt: bundle.start_time || null,
+    endsAt: bundle.end_time || null,
+    when: [{ unit: 'quantity', min, max: null, multiply: false, match }],
+    gifts: free.map((f) => ({
+      variantId: copies[f.variant.id].variantId,
+      stockVariantId: f.variant.id,
+      stockHandle: copies[f.variant.id].stockHandle,
+      quantity: f.variant.quantity,
+      title: f.product.title,
+    })),
+    choose: null,
+  };
+}
+
+// The PHP 0 copies the offers already use, by real variant.
+function copiesIn(offers) {
+  const copies = {};
+  offers.forEach((o) => o.gifts.forEach((g) => {
+    copies[g.stockVariantId] = { variantId: g.variantId, stockHandle: g.stockHandle };
+  }));
+  return copies;
+}
+
+module.exports = { convert, convertBundle, copiesIn };
 
 if (require.main === module) {
   const file = process.argv[2];
@@ -100,6 +213,15 @@ if (require.main === module) {
     console.error('Usage: node scripts/gifts/import-bogos.js <bogos-offers.json>');
     process.exit(2);
   }
-  const raw = JSON.parse(require('fs').readFileSync(file, 'utf8'));
-  process.stdout.write(JSON.stringify({ offers: Object.values(raw).map(convert) }, null, 1) + '\n');
+  const read = (f) => JSON.parse(require('fs').readFileSync(f, 'utf8'));
+  const offers = Object.values(read(file)).map(convert);
+  if (process.argv[3]) {
+    const copies = { ...copiesIn(offers), ...(process.argv[4] ? read(process.argv[4]) : {}) };
+    read(process.argv[3]).forEach((bundle) => {
+      const offer = convertBundle(bundle, copies);
+      if (offer) offers.push(offer);
+      else console.error('LEFT OUT, a gift has no free copy: ' + bundle.id + ' ' + bundle.title);
+    });
+  }
+  process.stdout.write(JSON.stringify({ offers }, null, 1) + '\n');
 }
