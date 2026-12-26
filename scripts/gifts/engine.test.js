@@ -235,3 +235,14 @@ test('bundle: one that repeats an offer is recognised', () => {
   assert.strictEqual(sameOffer(b, [{ ...wider, gifts: [{ variantId: 99 }] }]), undefined);
   assert.strictEqual(sameOffer(b, [{ ...wider, endsAt: '2026-01-01T00:00:00Z' }]), undefined);
 });
+
+test('spend levels: a level with a top limit still counts as reached, and many brands name none', () => {
+  const low = offer('low', { choose: 1, when: [rule(vendor('Aveda'), { unit: 'amount', min: 390000, max: 699900 })], gifts: [gift(500), gift(600)] });
+  const high = offer('high', { when: [rule(vendor('Aveda'), { unit: 'amount', min: 700000 })], gifts: [gift(700)] });
+  const r = evaluate({ offers: [low, high, storeWide], items: [line(1, 1, 'Aveda', 9000)], now: NOW });
+  assert.deepStrictEqual(r.levels.map((l) => [l.offerId, l.label, l.met, l.max]),
+    [['low', 'Aveda', true, 699900], ['high', 'Aveda', true, null]]);
+  assert.deepStrictEqual(wanted(r), { 700: 1 });
+  const many = evaluate({ offers: [storeWide], items: [line(1, 1, "L'Oreal", 500)], now: NOW });
+  assert.strictEqual(many.met.store.label, null);
+});

@@ -216,10 +216,12 @@
       var cart = all[1];
       var picked = busy;
       cart.items.forEach(function (i) { i.collections = all[2][i.key] || []; });
-      // Only ask for the stock of gifts this cart could earn. Each offer is tried alone:
-      // when a sold-out offer drops away, one it was blocking needs its stock too.
+      // Only ask for the stock of gifts this cart could earn, or is on its way to on the
+      // spend bar. Each offer is tried alone: when a sold-out offer drops away, one it was
+      // blocking needs its stock too.
       var earnable = list.filter(function (o) {
-        return Engine.evaluate({ offers: [o], items: cart.items, now: Date.now() }).applied.length;
+        var alone = Engine.evaluate({ offers: [o], items: cart.items, now: Date.now() });
+        return alone.applied.length || alone.levels.length;
       });
       return loadStock(earnable).then(function () {
         var result = evaluate(list, cart);
@@ -393,6 +395,9 @@
 
   function spendLine(group, reached) {
     var next = group.filter(function (l) { return !l.met; })[0];
+    // A level with a top limit ends where the next one starts: that gift replaces this one.
+    var replaces = next && group.some(function (l) { return l.met && l.max != null && l.max < next.min; });
+    var limited = group.some(function (l) { return l.max != null; });
     var label = brand(group[0].label);
     var line = el('div', 'hm-gp__msg');
     var text = el('p', '');
@@ -402,13 +407,14 @@
       if (after) text.appendChild(el('span', '', after));
     }
     if (!next) {
-      say('You have reached every ' + (label ? label + ' ' : 'free ') + 'gift.');
+      say('You have reached ' + (limited ? 'the top ' : 'every ') + (label ? label + ' ' : 'free ') + 'gift.');
     } else if (reached.indexOf(next.offerId) !== -1) {
       say('Your ' + (label || 'free') + ' gift needs ' + peso(next.min) + (label ? ' of ' + label : '') + '. Add ',
         peso(next.min - next.have), ' more to get it back.');
     } else {
       say('Add ', peso(next.min - next.have), ' more' + (label ? ' from ' + label : '') +
-        (next.choice ? ' to choose a free gift.' : ' for a free ' + shortName(next.gift.title, group[0].label) + '.'));
+        (next.choice ? ' to choose a free gift' : ' for a free ' + shortName(next.gift.title, group[0].label)) +
+        (replaces ? ' instead.' : '.'));
     }
     var icon = el('span', 'hm-gp__icon');
     icon.setAttribute('aria-hidden', 'true');

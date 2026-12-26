@@ -84,8 +84,9 @@
   }
 
   // The brand of the cart lines that count for a condition, when they all share one. It is
-  // only for the words on screen.
+  // only for the words on screen. An offer for many brands is not one brand's offer.
   function brandOf(condition, lines) {
+    if (condition.match.by === 'vendor' && condition.match.values.length > 1) return null;
     var brand = null;
     var hit = lines.filter(function (l) { return matches(l, condition.match); });
     for (var i = 0; i < hit.length; i++) {
@@ -144,8 +145,9 @@
         if (offer.when.length !== 1 || c.unit !== 'amount') return;
         var have = measure(c, lines).have;
         if (!have) return;
+        // reached: the spend is there, also when a top limit has since passed the offer by.
         levels.push({
-          offerId: offer.id, label: brandOf(c, lines), min: c.min, have: have, met: times > 0,
+          offerId: offer.id, label: brandOf(c, lines), min: c.min, max: c.max, have: have, met: have >= c.min,
           choice: offer.choose != null && gifts.length > 1, gift: gifts[0],
         });
       });

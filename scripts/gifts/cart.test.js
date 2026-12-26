@@ -17,7 +17,7 @@ const offers = [{
 // statuses for the first adds only. start: the cart at page load.
 // product: true when the page has a product form with a Buy it now button.
 // source: where the script is told the offers are.
-function store(inStock, refuse, start, product, source = 'offers') {
+function store(inStock, refuse, start, product, source = 'offers', list = offers) {
   let items = start || [{ key: 'k1', variant_id: 1, quantity: 1, vendor: 'A', original_line_price: 100, properties: {} }];
   const refusals = Array.isArray(refuse) ? refuse.slice() : null;
   const requests = [];
@@ -31,11 +31,12 @@ function store(inStock, refuse, start, product, source = 'offers') {
     if (body) writes.push([url, body]);
     requests.push(url);
     if (url === 'offers-down-once' && requests.filter((u) => u === url).length === 1) return Promise.resolve({ ok: false, status: 429 });
-    if (url.startsWith('offers')) return reply({ offers });
+    if (url.startsWith('offers')) return reply({ offers: list });
     if (url === '/cart?section_id=hm-gift-offers') return reply(null, JSON.stringify({ offers }));
     if (url === '/cart.js') return reply({ token, items: structuredClone(items) });
     if (url.startsWith('/cart?')) return reply(null, JSON.stringify(Object.fromEntries(items.map((i) => [i.key, [1, 2, 9].includes(i.variant_id) ? [7] : []]))));
-    if (url === '/products/g.js') return reply({ variants: [{ id: 101, available: inStock }] });
+    if (url === '/products/g.js') return reply({ variants: [{ id: 101, available: inStock, price: 30000 }] });
+    if (url === '/products/gone.js') return reply({ variants: [{ id: 201, available: false, price: 100 }] });
     if (url === '/cart/add.js' && body.items[0].id === 9) return Promise.resolve({ ok: false, status: 422 });
     if (url === '/cart/add.js' && body.items[0].id !== 100) {
       const added = body.items.map((i) => ({ key: 'k' + i.id, variant_id: i.id, quantity: i.quantity, properties: i.properties, original_line_price: 100 }));
@@ -275,4 +276,18 @@ test('Buy it now waits for gift changes under way: two writes at once can lose o
   await s.buyNow({ id: '2', quantity: '1' }, earns);
   assert.deepStrictEqual(s.writes.filter(([url]) => url === '/cart/add.js').map(([, body]) => body.items[0].id), [100, 2]);
   assert.deepStrictEqual(s.gone, ['/cart']);
+});
+
+test('a choice with one gift left in stock goes in, and its cart row says why', async () => {
+  const choice = [{
+    ...offers[0], choose: 1,
+    gifts: [offers[0].gifts[0], { variantId: 200, stockVariantId: 201, stockHandle: 'gone', quantity: 1, title: 'H' }],
+  }];
+  const s = store(true, false, null, false, 'offers', choice);
+  await s.start();
+  assert.deepStrictEqual(s.items().map((i) => i.variant_id), [1, 100]);
+  const { properties } = s.items()[1];
+  assert.strictEqual(properties._hm_why, 'With your A purchase');
+  assert.strictEqual(properties._hm_was, 30000);
+  assert.ok(!('_hm_change' in properties)); // nothing else to change it to
 });

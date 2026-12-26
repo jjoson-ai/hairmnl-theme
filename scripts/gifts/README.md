@@ -80,5 +80,14 @@ click: it adds the product, waits for the gift and goes to checkout (to the cart
 in it already). Pressing it again after coming back from checkout does not add the product twice, and a
 product left behind by an earlier Buy it now goes when another one is bought. A gift the shopper would only get to choose does not stop Buy it now.
 
-Still open: the gift picker and progress bar are unstyled
-until the Figma prototype (bgs.6).
+## What the shopper sees
+
+The panel above the cart items has the spend bar of the brand closest to its next gift, then one
+open choice with any others folded. Gifts are listed under the products, with what they are worth.
+`assets/hm-gifts.js` draws the panel; `snippets/hm-gift-row.liquid` draws the rows, from hidden
+line properties the script writes (`_hm_why`, `_hm_was`, `_hm_change`).
+
+- A choice with only one gift left in stock is added without asking.
+- A spend level with a top limit (Aveda ₱3,900 stops at ₱6,999) is replaced by the next gift, and
+  the bar says "instead".
+- Offers that count products (buy 2) have no bar yet.
