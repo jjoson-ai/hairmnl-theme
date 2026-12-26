@@ -28,7 +28,7 @@
     accidentally rendering a PDP rec rail on, say, the homepage. {%- endcomment -%}
 {%- assign render_ok = false -%}
 {%- case placement -%}
-  {%- when 'pdp_below_atc', 'pdp_below_description' -%}
+  {%- when 'pdp_below_atc', 'pdp_below_description', 'pdp_sold_out' -%}
     {%- if template_handle == 'product' -%}{%- assign render_ok = true -%}{%- endif -%}
   {%- when 'cart_above_checkout' -%}
     {%- if template_handle == 'cart' -%}{%- assign render_ok = true -%}{%- endif -%}
@@ -87,6 +87,7 @@
       "options": [
         { "value": "pdp_below_atc", "label": "Product page — below add-to-cart (similar)" },
         { "value": "pdp_below_description", "label": "Product page — below description (alternatives)" },
+        { "value": "pdp_sold_out", "label": "Product page — sold out only (in-stock stand-ins)" },
         { "value": "cart_above_checkout", "label": "Cart page — above checkout (cart recs)" },
         { "value": "home_below_hero", "label": "Homepage — below hero (recommended / trending)" },
         { "value": "cart_drawer_below_items", "label": "Cart drawer — below line items" }
@@ -135,6 +136,14 @@
       "settings": {
         "placement": "pdp_below_atc",
         "title": "You may also like"
+      }
+    },
+    {
+      "name": "Vertex — Sold-out stand-ins",
+      "category": "AI Recommendations",
+      "settings": {
+        "placement": "pdp_sold_out",
+        "title": "In stock now"
       }
     },
     {

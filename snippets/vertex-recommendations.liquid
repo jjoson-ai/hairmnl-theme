@@ -12,6 +12,7 @@
   | cart_above_checkout      | .cart_recs or .recs of up to 3 paid cart items      |
   | home_below_hero          | customer.vertex.recommended_for_you → shop.trending |
   | cart_drawer_below_items  | same as cart_above_checkout                         |
+  | pdp_sold_out             | product.metafields.vertex.swaps, sold-out pages only |
 
   Products store 12 picks and a rail shows up to 8. A pick that can't be shown
   (sold out, free, hidden, already in the cart) is skipped and the next one
@@ -160,6 +161,18 @@
         assign rec_source   = 'metafield_recs_r2_6'
       endif
 
+    when 'pdp_sold_out'
+      comment
+        Stand-ins for a sold-out product: in-stock items of the same routine
+        step, written by the nightly job when PICKS_SWAPS=on. Nothing on a page
+        that is in stock or has no list; never the best sellers.
+      endcomment
+      if product and product.available == false and product.metafields.vertex.swaps.value.count > 0
+        assign rec_products = product.metafields.vertex.swaps.value
+        assign rec_source   = 'metafield_swaps'
+        assign vx_entries_are_products = true
+      endif
+
     when 'cart_above_checkout', 'cart_drawer_below_items'
       comment
         bd seo-platform-78ptc: picks from up to 3 cart items, not only the first,
@@ -247,6 +260,8 @@
       assign rec_widget_id = 'pdp-fbt'
     when 'pdp_below_description'
       assign rec_widget_id = 'pdp-similar'
+    when 'pdp_sold_out'
+      assign rec_widget_id = 'pdp-swaps'
     when 'cart_above_checkout'
       assign rec_widget_id = 'cart-routine'
     when 'home_below_hero'
@@ -269,7 +284,7 @@
     endcomment
     assign rec_products_size = 1
   endif
-  if rec_products_size == 0 and shop.metafields.vertex.homepage_trending
+  if rec_products_size == 0 and placement != 'pdp_sold_out' and shop.metafields.vertex.homepage_trending
     assign rec_products = shop.metafields.vertex.homepage_trending.value
     assign rec_source   = 'fallback_trending'
     assign rec_offset   = 0

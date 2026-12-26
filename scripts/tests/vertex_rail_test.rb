@@ -201,4 +201,32 @@ class VertexRailTest < Minitest::Test
     render("cart_above_checkout", cart: cart(line(a), line(product("new", recs: %w[n1]))), test_on: true)
     assert_equal({ "google" => %w[g1 n1], "own" => %w[o1 n1] }, sides)
   end
+
+  def sold_out_page(swaps, available: false, **opts)
+    page = product("me", recs: PICKS, available: available)
+    page["metafields"]["vertex"]["swaps"] = { "value" => ProductList.new(swaps) } if swaps
+    render("pdp_sold_out", title: "In stock now", product: page, lookups: false, **opts)
+  end
+
+  def test_sold_out_page_shows_in_stock_stand_ins_without_lookups
+    sold_out_page([product("s1"), product("s2", available: false), product("s3"), product("s4")], excluded: ["s4"])
+    assert_equal %w[s1 s3], cards
+    assert_equal "In stock now", heading
+    assert_equal ["pdp-swaps", "metafield_swaps"], [attr("widget-id"), attr("source")]
+  end
+
+  def test_no_stand_in_row_when_in_stock_or_without_a_list
+    sold_out_page([product("s1")], available: true, trending: %w[t1 t2])
+    assert_equal "", @html.strip
+    sold_out_page(nil, trending: %w[t1 t2])
+    assert_equal "", @html.strip
+    sold_out_page([product("s1", available: false)], trending: %w[t1 t2])
+    assert_equal "", @html.strip
+  end
+
+  def test_stand_in_row_is_not_split_by_the_test
+    sold_out_page([product("s1")], test_on: true)
+    assert_equal 1, @html.scan("<section").size
+    refute_includes @html, "data-vx-side"
+  end
 end
