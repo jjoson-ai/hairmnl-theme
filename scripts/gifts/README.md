@@ -25,6 +25,14 @@ An entry filled in wrongly is left out, never guessed at. The team picks the rea
 gift; its ₱0 copy is found through the variant metafield `hm_gifts.free_copy`, and a gift without
 one is not given.
 
+Shopify gives a theme only the first 50 of a list unless it is paginated (the Davines offer lists
+285), so before the setting goes on, compare what the theme reads with what the platform reads:
+save `/cart?section_id=hm-gift-offers` from the preview and run, in seo-platform/api,
+`python -m app.services.gift_offers --theme page.html`. Do it again after changing either reader.
+
+The seeded links point at BOGOS's own ₱0 copies. Check that they are still there after the app is
+removed: a gift without its copy is not given.
+
 ## What was checked against BOGOS on the live store (guest carts, no orders, Dec 25 2026)
 
 | Cart | BOGOS added |

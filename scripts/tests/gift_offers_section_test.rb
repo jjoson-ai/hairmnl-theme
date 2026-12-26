@@ -6,12 +6,36 @@ require "json"
 Encoding.default_external = Encoding::UTF_8
 
 ROOT = File.expand_path("../..", __dir__)
-# The section without {% paginate %}, which only Shopify has.
-SRC = File.read(File.join(ROOT, "sections/hm-gift-offers.liquid")).gsub(/\{%-? (end)?paginate[^%]*-?%\}/, "")
+SRC = File.read(File.join(ROOT, "sections/hm-gift-offers.liquid"))
 module Json
   def json(v) = JSON.generate(v)
 end
-ENV_ = Liquid::Environment.build { |e| e.register_filter(Json) }
+
+# A list as Shopify gives it: `size` is right, but only the first 50 come out unless paginated.
+class ShopifyList
+  include Enumerable
+  attr_writer :page
+  def initialize(items) = (@items, @page = items, 50)
+  def each(&) = @items.first(@page).each(&)
+  def size = @items.size
+  def to_liquid = self
+end
+
+class Paginate < Liquid::Block
+  def initialize(tag, markup, options)
+    super
+    list, @by = markup.split(" by ")
+    @list = parse_expression(list.strip)
+  end
+
+  def render_to_output_buffer(context, output)
+    list = context.evaluate(@list)
+    raise Liquid::ArgumentError, "Array is not paginateable." unless list.is_a?(ShopifyList)
+    list.page = @by.to_i
+    super
+  end
+end
+ENV_ = Liquid::Environment.build { |e| e.register_filter(Json); e.register_tag("paginate", Paginate) }
 
 OFFERS = JSON.parse(File.read(File.join(ROOT, "assets/hm-gift-offers.json")))["offers"]
 ADMIN = JSON.parse(`node #{ROOT}/scripts/gifts/to-admin.js #{ROOT}/assets/hm-gift-offers.json`)
@@ -34,8 +58,8 @@ def drop(entry)
   values = entry["metaobject"]["fields"].to_h { |f| [f["key"], f["value"]] }
   fields = values.to_h do |key, value|
     value = case key
-            when "variants", "variants_2", "variants_3", "gifts" then JSON.parse(value).map { |g| variant(number(g)) }
-            when "collections" then JSON.parse(value).map { |g| { "id" => number(g) } }
+            when "variants", "variants_2", "variants_3", "gifts" then ShopifyList.new(JSON.parse(value).map { |g| variant(number(g)) })
+            when "collections" then ShopifyList.new(JSON.parse(value).map { |g| { "id" => number(g) } })
             when "brands" then JSON.parse(value)
             when "spend_at_least", "spend_at_most", "items_at_least", "choose", "priority" then value.to_i
             when "one_of_each", "repeat", "stop_lower" then value == "true"
@@ -48,7 +72,7 @@ end
 
 def render(entries)
   html = Liquid::Template.parse(SRC, error_mode: :strict, environment: ENV_)
-    .render!({ "shop" => { "metaobjects" => { "gift_offer" => { "values" => entries } } } }, strict_filters: true)
+    .render({ "shop" => { "metaobjects" => { "gift_offer" => { "values" => ShopifyList.new(entries) } } } }, strict_filters: true)
   JSON.parse(html[%r{data-hm-gift-offers>(.*)</script>}m, 1])["offers"]
 end
 
@@ -112,6 +136,13 @@ check "products only in the second field", render([drop(only_second)])[0]["when"
 check "a time without a zone is UTC", render([drop(changed(base, { "ends_at" => "2027-01-05T15:59:00" }))])[0]["endsAt"], "2027-01-05T15:59:00Z"
 check "no priority is 10", render([drop(changed(base, {}, ["priority"]))])[0]["priority"], 10
 check "no entries", render([]), []
+
+# A product that was unpublished since comes out as nothing.
+gone = drop(only_second)
+gone["variants_2"] = { "value" => ShopifyList.new([nil, { "id" => 9 }, {}]) }
+check "a product that is gone", render([gone])[0]["when"][0]["match"]["values"], [9]
+check "the longest list is longer than Shopify gives unasked",
+  OFFERS.map { |o| o["when"][0]["match"]["values"].size }.max > 50, true
 
 puts "#{$total - $failed} of #{$total} pass"
 exit($failed.zero? ? 0 : 1)

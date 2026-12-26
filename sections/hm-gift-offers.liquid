@@ -13,14 +13,25 @@
   {%- comment -%} Which products count: exactly one of brands, collections, product sizes. {%- endcomment -%}
   {%- assign brands = offer.brands.value -%}
   {%- assign brand_count = brands | size -%}
-  {%- assign collection_ids = offer.collections.value | map: 'id' | join: ',' -%}
-  {%- assign list_1 = offer.variants.value | map: 'id' | join: ',' -%}
-  {%- assign list_2 = offer.variants_2.value | map: 'id' | join: ',' -%}
-  {%- assign list_3 = offer.variants_3.value | map: 'id' | join: ',' -%}
-  {%- assign variant_ids = list_1 -%}
-  {%- if list_2 != '' -%}{%- assign variant_ids = variant_ids | append: ',' | append: list_2 -%}{%- endif -%}
-  {%- if list_3 != '' -%}{%- assign variant_ids = variant_ids | append: ',' | append: list_3 -%}{%- endif -%}
-  {%- if list_1 == '' -%}{%- assign variant_ids = variant_ids | remove_first: ',' -%}{%- endif -%}
+  {%- assign collection_ids = offer.collections.value | map: 'id' | compact | join: ',' -%}
+  {%- comment -%}
+    Shopify hands out only the first 50 of a list, also to `map`, unless it is paginated. An empty
+    list can't be paginated and gives an error text, so each is caught on its own. Don't read
+    these lists before `paginate`: it then keeps the 50.
+  {%- endcomment -%}
+  {%- capture list_1 -%}
+    {%- paginate offer.variants.value by 250 -%}{%- for size in offer.variants.value -%}{%- if size.id -%},{{ size.id }}{%- endif -%}{%- endfor -%}{%- endpaginate -%}
+  {%- endcapture -%}
+  {%- capture list_2 -%}
+    {%- paginate offer.variants_2.value by 250 -%}{%- for size in offer.variants_2.value -%}{%- if size.id -%},{{ size.id }}{%- endif -%}{%- endfor -%}{%- endpaginate -%}
+  {%- endcapture -%}
+  {%- capture list_3 -%}
+    {%- paginate offer.variants_3.value by 250 -%}{%- for size in offer.variants_3.value -%}{%- if size.id -%},{{ size.id }}{%- endif -%}{%- endfor -%}{%- endpaginate -%}
+  {%- endcapture -%}
+  {%- if list_1 contains 'error' -%}{%- assign list_1 = '' -%}{%- endif -%}
+  {%- if list_2 contains 'error' -%}{%- assign list_2 = '' -%}{%- endif -%}
+  {%- if list_3 contains 'error' -%}{%- assign list_3 = '' -%}{%- endif -%}
+  {%- assign variant_ids = list_1 | append: list_2 | append: list_3 | remove_first: ',' -%}
   {%- assign kinds = 0 -%}
   {%- assign by = '' -%}
   {%- if brand_count > 0 -%}{%- assign kinds = kinds | plus: 1 -%}{%- assign by = 'vendor' -%}{%- endif -%}

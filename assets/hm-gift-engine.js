@@ -11,6 +11,9 @@
   'use strict';
 
   var PROPERTY = '_hm_gift';
+  // The free copies BOGOS made, and ours. Known by address, so that the copy of an offer that was
+  // since taken off the list still can't be bought for nothing.
+  var COPY = /-(sca_clone_freegift|hm-gift)(-\d+)?$/;
 
   function giftVariantIds(offers) {
     var ids = {};
@@ -26,11 +29,14 @@
     return true;
   }
 
+  function isGift(line, gifts) {
+    return Boolean((line.properties && line.properties[PROPERTY]) || gifts[line.variant_id] ||
+      (COPY.test(line.handle || '') && !line.original_line_price));
+  }
+
   // Gift lines never count towards a rule, whoever added them.
   function buyingLines(items, gifts) {
-    return items.filter(function (i) {
-      return !(i.properties && i.properties[PROPERTY]) && !gifts[i.variant_id];
-    });
+    return items.filter(function (i) { return !isGift(i, gifts); });
   }
 
   function matches(line, match) {
@@ -155,7 +161,7 @@
   /*
    * Changes that turn the cart into the desired state.
    * Returns { updates: {lineKey: quantity}, additions: [/cart/add.js items] }.
-   * Any line holding a known gift variant is managed, so a free copy added by hand is removed.
+   * Any line holding a free copy is managed, so one added by hand is removed.
    */
   function diff(items, desired, offers) {
     var gifts = giftVariantIds(offers);
@@ -165,8 +171,7 @@
     var seen = {};
 
     items.forEach(function (line) {
-      var managed = gifts[line.variant_id] || (line.properties && line.properties[PROPERTY]);
-      if (!managed) return;
+      if (!isGift(line, gifts)) return;
       var d = want[line.variant_id];
       var quantity = d && !seen[line.variant_id] ? d.quantity : 0;
       seen[line.variant_id] = true;

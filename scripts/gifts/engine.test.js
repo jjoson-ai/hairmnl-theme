@@ -50,6 +50,14 @@ test('a met higher-priority stop offer removes lower ones (live: K18 6000 + Kér
   assert.deepStrictEqual(wanted(r), { 400: 1 });
 });
 
+test('a free copy of an offer that is gone is taken out and counts for nothing', () => {
+  const stray = (id, handle, price) => line(id, 1, 'KÉRASTASE', price, { handle });
+  const items = [stray(61, 'serum-hm-gift', 0), stray(62, 'mask-sca_clone_freegift-1', 0)];
+  assert.deepStrictEqual(run(items).desired, []);
+  assert.deepStrictEqual(diff(items, [], ALL).updates, { k61: 0, k62: 0 });
+  assert.deepStrictEqual(diff([stray(63, 'serum-hm-gift', 500), stray(64, 'serum', 0)], [], ALL).updates, {});
+});
+
 test('a bundle needs every product, not three of one (live: Davines Purifying x3)', () => {
   const bundle = offer('set', {
     when: [rule({

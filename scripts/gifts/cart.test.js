@@ -30,7 +30,8 @@ function store(inStock, refuse, start, product, source = 'offers') {
     const body = options && JSON.parse(options.body);
     if (body) writes.push([url, body]);
     requests.push(url);
-    if (url === 'offers') return reply({ offers });
+    if (url === 'offers-down-once' && requests.filter((u) => u === url).length === 1) return Promise.resolve({ ok: false, status: 429 });
+    if (url.startsWith('offers')) return reply({ offers });
     if (url === '/cart?section_id=hm-gift-offers') return reply(null, JSON.stringify({ offers }));
     if (url === '/cart.js') return reply({ token, items: structuredClone(items) });
     if (url.startsWith('/cart?')) return reply(null, JSON.stringify(Object.fromEntries(items.map((i) => [i.key, [1, 2, 9].includes(i.variant_id) ? [7] : []]))));
@@ -113,6 +114,14 @@ test('offers kept in admin are read from the section, once', async () => {
   await s.change((items) => items);
   assert.strictEqual(s.requests.filter((u) => u === '/cart?section_id=hm-gift-offers').length, 1);
   assert.ok(!s.requests.includes('offers'));
+});
+
+test('offers that could not be read are asked for again', async () => {
+  const s = store(true, false, null, false, 'offers-down-once');
+  await s.start();
+  assert.strictEqual(s.writes.length, 0);
+  await s.change((items) => items);
+  assert.deepStrictEqual(s.items().map((i) => i.variant_id), [1, 100]);
 });
 
 test('adds nothing when the gift is out of stock', async () => {

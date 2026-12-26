@@ -111,6 +111,9 @@
       offersPromise = from.then(function (d) {
         loaded = d.offers;
         return d.offers;
+      }).catch(function (e) {
+        offersPromise = null; // a blip must not turn gifts off until the next page
+        throw e;
       });
     }
     return offersPromise;
