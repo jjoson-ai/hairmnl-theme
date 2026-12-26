@@ -58,6 +58,12 @@ test('a free copy of an offer that is gone is taken out and counts for nothing',
   assert.deepStrictEqual(diff([stray(63, 'serum-hm-gift', 500), stray(64, 'serum', 0)], [], ALL).updates, {});
 });
 
+test('a choice with one gift left is still a choice, not several units of it', () => {
+  const left = { ...lp, giftsListed: 2 };
+  const r = evaluate({ offers: [left], items: [line(1, 1, "L'Oreal", 1170, { collections: [7] })], now: NOW });
+  assert.deepStrictEqual([r.desired, r.pickers[0].slots], [[], 2]);
+});
+
 test('a bundle needs every product, not three of one (live: Davines Purifying x3)', () => {
   const bundle = offer('set', {
     when: [rule({

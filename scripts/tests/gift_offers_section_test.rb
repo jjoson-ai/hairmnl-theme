@@ -84,6 +84,7 @@ def expected(o)
   o.merge(
     "startsAt" => o["startsAt"]&.sub(/\.\d+Z$/, "Z"), "endsAt" => o["endsAt"]&.sub(/\.\d+Z$/, "Z"),
     "when" => [c.merge("match" => match)],
+    "giftsListed" => o["gifts"].size,
     "gifts" => o["gifts"].map { |g| g.slice("variantId", "stockVariantId", "stockHandle", "quantity", "title") },
   )
 end
@@ -141,6 +142,12 @@ check "no entries", render([]), []
 gone = drop(only_second)
 gone["variants_2"] = { "value" => ShopifyList.new([nil, { "id" => 9 }, {}]) }
 check "a product that is gone", render([gone])[0]["when"][0]["match"]["values"], [9]
+gone["one_of_each"] = { "value" => true }
+gone.delete("spend_at_least")
+gone.delete("items_at_least")
+check "a bundle with a product that is gone", render([gone]), []
+two = changed(base, { "gifts" => JSON.generate(["gid://shopify/ProductVariant/5", "gid://shopify/ProductVariant/#{GIFTS[0]["stockVariantId"]}"]) })
+check "one of two gifts has no copy", render([drop(two)])[0].then { |o| [o["gifts"].size, o["giftsListed"]] }, [1, 2]
 check "the longest list is longer than Shopify gives unasked",
   OFFERS.map { |o| o["when"][0]["match"]["values"].size }.max > 50, true
 

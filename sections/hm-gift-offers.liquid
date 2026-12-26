@@ -46,9 +46,13 @@
   {%- assign min = 0 -%}
   {%- if one_of_each -%}
     {%- if by == 'variant' and spend == '' -%}
-      {%- assign unit = 'quantity' -%}
+      {%- comment -%} A product that is gone must not make the bundle easier to meet. {%- endcomment -%}
       {%- assign parts = variant_ids | split: ',' -%}
-      {%- assign min = count | default: parts.size -%}
+      {%- assign listed = offer.variants.value.size | plus: offer.variants_2.value.size | plus: offer.variants_3.value.size -%}
+      {%- if parts.size == listed -%}
+        {%- assign unit = 'quantity' -%}
+        {%- assign min = count | default: parts.size -%}
+      {%- endif -%}
     {%- endif -%}
   {%- elsif spend != '' and count == '' -%}
     {%- assign unit = 'amount' -%}
@@ -92,7 +96,7 @@
       ,"each":[{%- for part in parts -%}{"variantIds":[{{ part }}],"quantity":1}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}]
     {%- endif -%}
     }}],
-    "gifts":[{{ gifts }}]}
+    "giftsListed":{{ offer.gifts.value.size }},"gifts":[{{ gifts }}]}
   {%- endif -%}
 {%- endfor -%}
 ]}</script>

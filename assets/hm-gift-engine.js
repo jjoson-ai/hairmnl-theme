@@ -137,7 +137,8 @@
         return;
       }
       var slots = offer.choose * times;
-      if (offer.gifts.length === 1) {
+      // giftsListed: a gift without a free copy is not in `gifts`, but there was a choice.
+      if ((offer.giftsListed || offer.gifts.length) === 1) {
         add(desired, gifts[0], slots, offer.id); // "2x FREE mask": one gift, several units
         return;
       }
