@@ -70,7 +70,7 @@
       <br/>
       
       <div class="errors" data-form-errors style="display: none;"></div>
-      {%- if settings.hm_gifts_enabled -%}<div class="hm-gifts" data-hm-gifts></div>{%- endif -%}
+      {%- if settings.hm_gifts_enabled -%}<div class="hm-gifts" data-hm-gifts></div><p class="visually-hidden" role="status" data-hm-gifts-say></p>{%- endif -%}
       <div class="cart__items__grid cart__heading__wrapper">
         <div class="cart__heading__back">
           <a href="{{ settings.cart_continue_browsing | default: routes.all_products_collection_url }}" class="cart__heading cart__return">

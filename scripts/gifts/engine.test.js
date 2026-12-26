@@ -246,3 +246,14 @@ test('spend levels: a level with a top limit still counts as reached, and many b
   const many = evaluate({ offers: [storeWide], items: [line(1, 1, "L'Oreal", 500)], now: NOW });
   assert.strictEqual(many.met.store.label, null);
 });
+
+test('spend levels: one that shuts out the gifts already earned says it replaces them', () => {
+  const low = offer('low', { priority: 15, when: [rule(vendor('K18'))], gifts: [gift(500)] });
+  const list = { by: 'variant', values: [1] };
+  const high = (stopLower) => offer('high', {
+    priority: 5, stopLower, when: [rule(list, { unit: 'amount', min: 600000 })], gifts: [gift(700)],
+  });
+  const level = (stopLower) => evaluate({ offers: [low, high(stopLower)], items: [line(1, 1, 'K18', 4500)], now: NOW }).levels[0];
+  assert.deepStrictEqual([level(true).replaces, level(true).listed], [true, true]);
+  assert.strictEqual(level(false).replaces, false);
+});

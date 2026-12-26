@@ -90,6 +90,7 @@ function store(inStock, refuse, start, product, source = 'offers', list = offers
     return result;
   };
   return {
+    saved,
     writes, requests, settle, gone, buyNow,
     back: () => { onShow.forEach((fn) => fn()); return settle(); }, // the page restored as it was left
     items: () => items,
@@ -290,4 +291,17 @@ test('a choice with one gift left in stock goes in, and its cart row says why', 
   assert.strictEqual(properties._hm_why, 'With your A purchase');
   assert.strictEqual(properties._hm_was, 30000);
   assert.ok(!('_hm_change' in properties)); // nothing else to change it to
+});
+
+test('when Shopify refuses one gift of a choice, the choices are worked out again without it', async () => {
+  const choice = [{
+    ...offers[0], choose: 1,
+    gifts: [offers[0].gifts[0], { variantId: 9, stockVariantId: 101, stockHandle: 'g', quantity: 1, title: 'H' }],
+  }];
+  const picked = { key: 'k9', variant_id: 1, quantity: 1, vendor: 'A', original_line_price: 100, properties: {} };
+  const s = store(true, false, [picked], false, 'offers', choice);
+  s.saved['hm-gift-state'] = JSON.stringify({ cart: 'cart-1', choices: { a: [9] }, held: [], declined: [] });
+  await s.start();
+  await s.settle();
+  assert.deepStrictEqual(s.items().map((i) => i.variant_id), [1, 100]);
 });

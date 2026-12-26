@@ -90,4 +90,7 @@ line properties the script writes (`_hm_why`, `_hm_was`, `_hm_change`).
 - A choice with only one gift left in stock is added without asking.
 - A spend level with a top limit (Aveda ₱3,900 stops at ₱6,999) is replaced by the next gift, and
   the bar says "instead".
+- The bar also says "instead" when the next offer has "stop lower priority" and so takes other
+  gifts away (K18 at ₱6,000), and "selected K18 products" when only listed products count.
+- When Shopify refuses a gift, the choice is shown again without it.
 - Offers that count products (buy 2) have no bar yet.

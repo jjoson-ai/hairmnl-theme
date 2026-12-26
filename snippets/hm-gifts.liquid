@@ -2,6 +2,7 @@
   <style>
     /* The gift panel, gift rows and choices, as drawn for Jessica (cart free gifts design). */
     .hm-gifts:not(:empty) { margin: 12px 0; }
+    .hm-gifts:focus { outline: none; } /* takes the keyboard's place when the choice in it is done */
     #drawer-cart .hm-gifts:not(:empty) { margin: 12px var(--gutter, 20px); }
     .hm-gp { padding: 12px; background: #f3ebe6; color: var(--text-dark); }
     .hm-gp p { margin: 0; }
@@ -24,7 +25,7 @@
     .hm-gp__options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .hm-gp__option { display: grid; grid-template-columns: 48px minmax(0, 1fr); grid-template-rows: 1fr auto; gap: 8px; align-items: center; width: 100%; min-width: 0; min-height: 44px; margin: 0; padding: 8px; border: 1px solid #d9d2d4; white-space: normal; letter-spacing: normal; text-transform: none; overflow-wrap: break-word; border-radius: 0; background: #fff; color: inherit; font: inherit; font-size: 12.5px; line-height: 1.3; text-align: left; cursor: pointer; }
     .hm-gp__option[aria-pressed='true'] { border-color: var(--primary); }
-    .hm-gp__option:disabled { cursor: progress; }
+    .hm-gp__option[aria-disabled='true'] { cursor: progress; }
     .hm-gifts__picture { width: 48px; height: 48px; object-fit: contain; }
     .hm-gp__name { grid-column: 2; }
     .hm-gp__option > .hm-gp__name:first-child { grid-column: 1 / -1; }

@@ -2,10 +2,11 @@
   The cart row of one of our free gifts (snippets/cart-line-items.liquid). The rules set the
   quantity, so there are no quantity buttons; updates[] must stay, one per row. The script
   writes _hm_why, _hm_was (centavos, one unit) and _hm_change on the line when it adds it.
+  They are escaped: a link to /cart/add can put any text in a property.
   MIGRATION-DEBT: bespoke; ports with the cart template.
 {%- endcomment -%}
-{%- assign name = line_item.product.title | remove_first: '» ' | remove_first: 'FREE ' | remove: ' (100% off)' -%}
-{%- assign why = line_item.properties._hm_why -%}
+{%- assign name = line_item.product.title | remove_first: '» ' | remove_first: 'FREE ' | remove: ' (100% off)' | escape -%}
+{%- assign why = line_item.properties._hm_why | escape -%}
 {%- assign was = line_item.properties._hm_was | plus: 0 -%}
 <div class="cart__items__row cart__items__row--gift" data-cart-item data-hm-gift-row>
   <div class="item--loadbar" style="display: none;">&nbsp;</div>
@@ -19,7 +20,7 @@
       <p data-cart-item-title>{{ name }}{% if line_item.quantity > 1 %} <span class="hm-gift-q">× {{ line_item.quantity }}</span>{% endif %}</p>
       {%- if why != blank -%}<p class="hm-gift-why">{{ why }}</p>{%- endif -%}
       {%- if line_item.properties._hm_change -%}
-        <button type="button" class="hm-gift-link" data-hm-change="{{ line_item.properties._hm_change }}" data-hm-variant="{{ line_item.variant_id }}">Change gift</button>
+        <button type="button" class="hm-gift-link" data-hm-change="{{ line_item.properties._hm_change | escape }}" data-hm-variant="{{ line_item.variant_id }}">Change gift</button>
       {%- else -%}
         <a href="{{ routes.cart_change_url }}?line={{ line }}&amp;quantity=0" class="hm-gift-link" data-remove-key="{{ line_item.key }}">{{ 'cart.general.remove' | t }}</a>
       {%- endif -%}

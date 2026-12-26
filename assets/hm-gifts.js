@@ -179,6 +179,12 @@
     return result;
   }
 
+  // The shopper asked for this change: the brake on a cart that keeps changing starts afresh.
+  function onRequest() {
+    writes = [];
+    sync();
+  }
+
   // A choice with only one gift left in stock is not worth asking about: it goes in.
   function addOnlyChoices(result) {
     result.pickers = result.pickers.filter(function (picker) {
@@ -215,6 +221,7 @@
       var list = all[0];
       var cart = all[1];
       var picked = busy;
+      var refused = Object.keys(failed).length;
       cart.items.forEach(function (i) { i.collections = all[2][i.key] || []; });
       // Only ask for the stock of gifts this cart could earn, or is on its way to on the
       // spend bar. Each offer is tried alone: when a sold-out offer drops away, one it was
@@ -230,6 +237,8 @@
         describe(changes.additions, result, list);
         return apply(changes).then(function (after) {
           remember(list, after || cart);
+          // A gift Shopify would not add is off from here: work out the choices again without it.
+          if (Object.keys(failed).length > refused) again = true;
           if (picked && busy === picked && !retrying) {
             busy = null;
             render(list, result, after || cart);
@@ -331,11 +340,11 @@
     return img;
   }
 
-  function peso(centavos) { return '₱ ' + Math.ceil(centavos / 100).toLocaleString('en-US'); }
+  function peso(centavos) { return '₱\u00a0' + Math.ceil(centavos / 100).toLocaleString('en-US'); }
 
-  // Shopify keeps some brands in capitals. Short ones (OPI, CND) are meant that way.
+  // Shopify keeps some brands in capitals. Short ones (OPI, TYMO) are meant that way.
   function brand(label) {
-    if (label && label.length > 3 && label === label.toUpperCase()) {
+    if (label && label.length > 4 && label === label.toUpperCase()) {
       return label.charAt(0) + label.slice(1).toLowerCase();
     }
     return label || '';
@@ -371,11 +380,12 @@
   }
 
   // The one spend bar to show: the brand in the cart that is closest to its next gift.
-  function nearest(levels) {
+  // Levels share a bar when the same spend counts for both.
+  function nearest(levels, applied) {
     var brands = {};
     var order = [];
     levels.forEach(function (level) {
-      var key = level.label || level.offerId;
+      var key = (level.label || level.offerId) + '|' + level.have;
       if (!brands[key]) order.push(brands[key] = []);
       brands[key].push(level);
     });
@@ -384,6 +394,8 @@
     order.forEach(function (group) {
       group.sort(function (a, b) { return a.min - b.min; });
       var next = group.filter(function (l) { return !l.met; })[0];
+      // Past the top limit of the last gift, so there is none to speak of.
+      if (!next && applied.indexOf(group[group.length - 1].offerId) === -1) return;
       var need = next ? next.min - next.have : Infinity;
       if (!best || need < gap) {
         best = group;
@@ -396,9 +408,11 @@
   function spendLine(group, reached) {
     var next = group.filter(function (l) { return !l.met; })[0];
     // A level with a top limit ends where the next one starts: that gift replaces this one.
-    var replaces = next && group.some(function (l) { return l.met && l.max != null && l.max < next.min; });
+    var replaces = next && (next.replaces ||
+      group.some(function (l) { return l.met && l.max != null && l.max < next.min; }));
     var limited = group.some(function (l) { return l.max != null; });
     var label = brand(group[0].label);
+    var from = label && next && next.listed ? 'selected ' + label + ' products' : label;
     var line = el('div', 'hm-gp__msg');
     var text = el('p', '');
     function say(before, amount, after) {
@@ -407,12 +421,12 @@
       if (after) text.appendChild(el('span', '', after));
     }
     if (!next) {
-      say('You have reached ' + (limited ? 'the top ' : 'every ') + (label ? label + ' ' : 'free ') + 'gift.');
+      say('You have reached ' + (limited ? 'the top ' : group.length > 1 ? 'every ' : 'the ') + (label ? label + ' ' : 'free ') + 'gift.');
     } else if (reached.indexOf(next.offerId) !== -1) {
-      say('Your ' + (label || 'free') + ' gift needs ' + peso(next.min) + (label ? ' of ' + label : '') + '. Add ',
+      say('Your ' + (label || 'free') + ' gift needs ' + peso(next.min) + (from ? ' of ' + from : '') + '. Add ',
         peso(next.min - next.have), ' more to get it back.');
     } else {
-      say('Add ', peso(next.min - next.have), ' more' + (label ? ' from ' + label : '') +
+      say('Add ', peso(next.min - next.have), ' more' + (from ? ' from ' + from : '') +
         (next.choice ? ' to choose a free gift' : ' for a free ' + shortName(next.gift.title, group[0].label)) +
         (replaces ? ' instead.' : '.'));
     }
@@ -456,7 +470,7 @@
     return picker.slots > 1 && taken ? title + ' (' + taken + ' chosen)' : title;
   }
 
-  function pickerBox(cart, picker) {
+  function pickerBox(picker) {
     var box = el('div', 'hm-gp__pick');
     box.setAttribute('role', 'group');
     box.setAttribute('aria-label', pickerTitle(picker));
@@ -467,10 +481,11 @@
       var on = picker.chosen.indexOf(gift.variantId) !== -1;
       var adding = busy === gift.variantId;
       var option = button('hm-gp__option' + (adding ? ' hm-gp__option--busy' : ''), '', function () {
-        choose(cart, picker, gift.variantId);
+        choose(picker.offerId, gift.variantId);
       });
+      option.setAttribute('data-hm-key', picker.offerId + ':' + gift.variantId);
       option.setAttribute('aria-pressed', on ? 'true' : 'false');
-      option.disabled = Boolean(busy);
+      if (busy) option.setAttribute('aria-disabled', 'true'); // "disabled" would drop the keyboard's place
       if (pictures[gift.stockVariantId]) option.appendChild(picture(pictures[gift.stockVariantId]));
       var name = el('span', 'hm-gp__name', shortName(gift.title, picker.label));
       var worth = prices[gift.stockVariantId];
@@ -484,14 +499,13 @@
   }
 
   // The panel above the items: the spend bar, then one open choice and the others folded.
-  function panel(result, cart) {
-    var group = nearest(result.levels);
+  function panel(result) {
+    var group = nearest(result.levels, result.applied);
     var waitingFor = result.pickers.filter(function (p) {
-      return p.chosen.length < p.slots || p.chosen.indexOf(busy) !== -1;
+      return p.chosen.length < Math.min(p.slots, p.options.length) || p.chosen.indexOf(busy) !== -1;
     });
     if (!group && !waitingFor.length) return null;
     var box = el('div', 'hm-gp' + (waitingFor.length ? ' hm-gp--pick' : ''));
-    box.setAttribute('aria-live', 'polite');
     if (group) {
       var spend = el('div', 'hm-gp__spend');
       spend.appendChild(spendLine(group, result.reached));
@@ -501,37 +515,62 @@
     if (waitingFor.length) {
       var choices = el('div', 'hm-gp__choices');
       var open = waitingFor.filter(function (p) { return p.offerId === result.open; })[0] || waitingFor[0];
-      choices.appendChild(pickerBox(cart, open));
+      choices.appendChild(pickerBox(open));
       waitingFor.forEach(function (picker) {
         if (picker === open) return;
-        choices.appendChild(button('hm-gp__fold', pickerTitle(picker), function () { openChoice(cart, picker.offerId); }));
+        var fold = button('hm-gp__fold', pickerTitle(picker), function () { openChoice(picker.offerId); });
+        fold.setAttribute('data-hm-key', picker.offerId);
+        choices.appendChild(fold);
       });
       box.appendChild(choices);
     }
     return box;
   }
 
+  // Leaves what is already right alone, so pictures don't blink, and keeps the keyboard's place.
   function fill(selector, nodes) {
     Array.prototype.forEach.call(document.querySelectorAll(selector), function (box) {
+      var fresh = el('div');
+      nodes().forEach(function (node) { fresh.appendChild(node); });
+      if (fresh.innerHTML === box.innerHTML) return;
+      var active = box.contains(document.activeElement) ? document.activeElement : null;
+      var key = active && active.getAttribute('data-hm-key');
       box.textContent = '';
-      nodes().forEach(function (node) { box.appendChild(node); });
+      while (fresh.firstChild) box.appendChild(fresh.firstChild);
+      if (!active) return;
+      var place = (key && box.querySelector('[data-hm-key="' + key + '"]')) || box;
+      if (place === box) box.tabIndex = -1;
+      place.focus({ preventScroll: true });
+    });
+  }
+
+  // One short sentence for screen readers, in an element that stays on the page.
+  function announce() {
+    var parts = busy ? ['Adding your free gift.'] : ['.hm-gp__msg', '.hm-gp__title'].map(function (part) {
+      var node = document.querySelector('[data-hm-gifts] ' + part);
+      return node ? node.textContent : '';
+    });
+    var text = parts.join(' ').trim();
+    Array.prototype.forEach.call(document.querySelectorAll('[data-hm-gifts-say]'), function (node) {
+      if (node.textContent !== text) node.textContent = text;
     });
   }
 
   function render(list, result, cart) {
     last = { list: list, result: result, cart: cart };
     fill('[data-hm-gifts]', function () {
-      var box = result.levels && panel(result, cart);
+      var box = result.levels && panel(result);
       return box ? [box] : [];
     });
     fill('[data-hm-gifts-removed]', function () {
       return (result.declined || []).map(function (id) {
         var row = el('div', 'hm-gone');
         row.appendChild(el('span', '', shortName(giftById(list, id).title) + ' gift removed'));
-        row.appendChild(button('hm-gift-link', 'Add it back', function () { undecline(cart, id); }));
+        row.appendChild(button('hm-gift-link', 'Add it back', function () { undecline(id); }));
         return row;
       });
     });
+    announce();
   }
 
   function giftById(list, id) {
@@ -540,23 +579,29 @@
     return found;
   }
 
-  function undecline(cart, variantId) {
-    var state = readState(cart);
+  function undecline(variantId) {
+    var state = readState(last.cart);
     state.declined = state.declined.filter(function (id) { return id !== variantId; });
     saveState(state);
-    sync();
+    onRequest();
   }
 
-  function openChoice(cart, offerId) {
-    var state = readState(cart);
+  function openChoice(offerId) {
+    var state = readState(last.cart);
     state.open = offerId;
     saveState(state);
     last.result.open = offerId;
-    render(last.list, last.result, cart);
+    render(last.list, last.result, last.cart);
   }
 
-  function choose(cart, picker, variantId) {
-    var state = readState(cart);
+  function pickerOf(offerId) {
+    return last.result.pickers.filter(function (p) { return p.offerId === offerId; })[0];
+  }
+
+  function choose(offerId, variantId) {
+    var picker = pickerOf(offerId);
+    if (busy || !picker) return;
+    var state = readState(last.cart);
     var chosen = picker.chosen.filter(function (id) { return id !== variantId; });
     if (chosen.length === picker.chosen.length) {
       chosen.push(variantId);
@@ -568,9 +613,9 @@
     saveState(state);
     if (busy) {
       picker.chosen = state.choices[picker.offerId];
-      render(last.list, last.result, cart); // "Adding…" at once
+      render(last.list, last.result, last.cart); // "Adding…" at once
     }
-    sync();
+    onRequest();
   }
 
   // "Change gift" on a gift's cart row: take that pick back and show the choice again.
@@ -579,11 +624,14 @@
     if (!link || !last) return;
     var offerId = link.getAttribute('data-hm-change');
     var variantId = Number(link.getAttribute('data-hm-variant'));
-    var picker = last.result.pickers.filter(function (p) { return p.offerId === offerId; })[0];
-    if (!picker) return;
+    var picker = pickerOf(offerId);
     var state = readState(last.cart);
-    state.choices[offerId] = picker.chosen.filter(function (id) { return id !== variantId; });
-    state.open = offerId;
+    if (picker) {
+      state.choices[offerId] = picker.chosen.filter(function (id) { return id !== variantId; });
+      state.open = offerId;
+    } else {
+      state.declined.push(variantId); // the others ran out since: it goes, with "Add it back"
+    }
     saveState(state);
     waiting.push(function () {
       var shown = Array.prototype.filter.call(document.querySelectorAll('[data-hm-gifts]'), function (box) {
@@ -592,7 +640,7 @@
       if (shown) shown.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
     link.disabled = true;
-    sync();
+    onRequest();
   }
 
   // What Buy it now would order: the product form's variant, quantity and line properties.

@@ -41,7 +41,7 @@
       {%- comment -%} data-hm-sig: the cart these two were drawn for, so the script skips a cart that has not changed. {%- endcomment -%}
       {% capture hm_sig %}{{ cart.total_price }}|{% for item in cart.items %}{{ item.key }}x{{ item.quantity }},{% endfor %}{% endcapture %}
       <div data-hm-drawer="ship" data-hm-sig="{{ hm_sig | strip | escape }}">{% render 'hm-free-shipping' %}</div>
-      {%- if settings.hm_gifts_enabled -%}<div class="hm-gifts" data-hm-gifts></div>{%- endif -%}
+      {%- if settings.hm_gifts_enabled -%}<div class="hm-gifts" data-hm-gifts></div><p class="visually-hidden" role="status" data-hm-gifts-say></p>{%- endif -%}
 
       <p class="hm-adding__line" data-hm-adding role="status" hidden>Adding to your cart…</p>
 

@@ -9,9 +9,9 @@
     Our free gifts read after the products, under their own heading. CSS order moves them
     there: the rows stay in cart order in the page, as updates[] and ?line= go by position.
   {%- endcomment -%}
-  {% if hm_gift_rows %}<p class="hm-gifts-head" role="heading" aria-level="2">Your free gifts</p>{% endif %}
   {% for line_item in cart.items %}
     {%- if line_item.properties._hm_gift -%}
+      {%- if hm_gift_rows -%}<p class="hm-gifts-head" role="heading" aria-level="2">Your free gifts</p>{%- assign hm_gift_rows = false -%}{%- endif -%}
       {%- render 'hm-gift-row', line_item: line_item, line: forloop.index -%}
       {%- assign cart_products = cart_products | append: line_item.product.id | append: ',' -%}
       {%- continue -%}

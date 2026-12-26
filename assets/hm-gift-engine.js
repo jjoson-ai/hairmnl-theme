@@ -149,6 +149,8 @@
         levels.push({
           offerId: offer.id, label: brandOf(c, lines), min: c.min, max: c.max, have: have, met: have >= c.min,
           choice: offer.choose != null && gifts.length > 1, gift: gifts[0],
+          listed: c.match.by !== 'vendor', // some of a brand's products count, not all of them
+          shutsBelow: offer.stopLower ? offer.priority : Infinity,
         });
       });
       if (!times) {
@@ -184,6 +186,13 @@
       pickers.push({
         offerId: offer.id, slots: slots, chosen: chosen, options: gifts,
         unit: picker.unit, min: picker.min, label: picker.label,
+      });
+    });
+
+    // Reaching a level can also take away gifts: those of the met offers that it shuts out.
+    levels.forEach(function (level) {
+      level.replaces = !level.met && ordered.some(function (o) {
+        return met[o.id] && o.priority > level.shutsBelow;
       });
     });
 
