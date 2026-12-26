@@ -83,6 +83,24 @@
     }, Infinity);
   }
 
+  // The brand of the cart lines that count for a condition, when they all share one. It is
+  // only for the words on screen.
+  function brandOf(condition, lines) {
+    var brand = null;
+    var hit = lines.filter(function (l) { return matches(l, condition.match); });
+    for (var i = 0; i < hit.length; i++) {
+      if (brand !== null && hit[i].vendor !== brand) return null;
+      brand = hit[i].vendor || null;
+    }
+    return brand;
+  }
+
+  // What the cart screens say about a met or near offer: its first condition.
+  function about(offer, lines) {
+    var c = offer.when[0];
+    return { offerId: offer.id, unit: c.unit, min: c.min, label: brandOf(c, lines) };
+  }
+
   function add(desired, gift, quantity, offerId) {
     var d = desired[gift.variantId] ||
       (desired[gift.variantId] = { variantId: gift.variantId, quantity: 0, offerIds: [] });
@@ -107,7 +125,9 @@
     var desired = {};
     var pickers = [];
     var progress = [];
+    var levels = []; // spend levels of the brands in the cart, met or not
     var applied = [];
+    var met = {}; // what each met offer is about, by id
 
     // Priority 1 is the highest. A met offer with stopLower shuts out every larger number.
     var ordered = offers.filter(function (o) { return isActive(o, now); })
@@ -120,6 +140,15 @@
       if (!gifts.length) return; // sold out: the offer is off, and it stops nothing
 
       var times = timesMet(offer, lines);
+      offer.when.forEach(function (c) {
+        if (offer.when.length !== 1 || c.unit !== 'amount') return;
+        var have = measure(c, lines).have;
+        if (!have) return;
+        levels.push({
+          offerId: offer.id, label: brandOf(c, lines), min: c.min, have: have, met: times > 0,
+          choice: offer.choose != null && gifts.length > 1, gift: gifts[0],
+        });
+      });
       if (!times) {
         offer.when.forEach(function (c) {
           var m = measure(c, lines);
@@ -130,6 +159,7 @@
         return;
       }
       applied.push(offer.id);
+      met[offer.id] = about(offer, lines);
       if (offer.stopLower) stopAfter = Math.min(stopAfter, offer.priority);
 
       if (offer.choose == null) {
@@ -148,14 +178,20 @@
       chosen.forEach(function (id) {
         add(desired, gifts.filter(function (g) { return g.variantId === id; })[0], 1, offer.id);
       });
-      pickers.push({ offerId: offer.id, slots: slots, chosen: chosen, options: gifts });
+      var picker = met[offer.id];
+      pickers.push({
+        offerId: offer.id, slots: slots, chosen: chosen, options: gifts,
+        unit: picker.unit, min: picker.min, label: picker.label,
+      });
     });
 
     return {
       desired: Object.keys(desired).map(function (k) { return desired[k]; }),
       pickers: pickers,
       progress: progress,
-      applied: applied
+      levels: levels,
+      applied: applied,
+      met: met
     };
   }
 

@@ -1,0 +1,44 @@
+{%- comment -%}
+  The cart row of one of our free gifts (snippets/cart-line-items.liquid). The rules set the
+  quantity, so there are no quantity buttons; updates[] must stay, one per row. The script
+  writes _hm_why, _hm_was (centavos, one unit) and _hm_change on the line when it adds it.
+  MIGRATION-DEBT: bespoke; ports with the cart template.
+{%- endcomment -%}
+{%- assign name = line_item.product.title | remove_first: '» ' | remove_first: 'FREE ' | remove: ' (100% off)' -%}
+{%- assign why = line_item.properties._hm_why -%}
+{%- assign was = line_item.properties._hm_was | plus: 0 -%}
+<div class="cart__items__row cart__items__row--gift" data-cart-item data-hm-gift-row>
+  <div class="item--loadbar" style="display: none;">&nbsp;</div>
+  <div class="cart__items__grid" data-item>
+    <div class="cart__items__image">
+      <img class="cart__items__img" src="{{ line_item | image_url: width: 180 }}" alt="" width="90" height="90">
+    </div>
+
+    <div class="cart__items__title">
+      <span class="hm-gift-tag">Free gift</span>
+      <p data-cart-item-title>{{ name }}{% if line_item.quantity > 1 %} <span class="hm-gift-q">× {{ line_item.quantity }}</span>{% endif %}</p>
+      {%- if why != blank -%}<p class="hm-gift-why">{{ why }}</p>{%- endif -%}
+      {%- if line_item.properties._hm_change -%}
+        <button type="button" class="hm-gift-link" data-hm-change="{{ line_item.properties._hm_change }}" data-hm-variant="{{ line_item.variant_id }}">Change gift</button>
+      {%- else -%}
+        <a href="{{ routes.cart_change_url }}?line={{ line }}&amp;quantity=0" class="hm-gift-link" data-remove-key="{{ line_item.key }}">{{ 'cart.general.remove' | t }}</a>
+      {%- endif -%}
+    </div>
+
+    <div class="cart__items__price">
+      <p class="line__price">
+        <span>{{ line_item.final_line_price | money }}</span>
+        {%- if was > 0 -%}<del><span class="visually-hidden">Worth </span>{{ was | times: line_item.quantity | money }}</del>{%- endif -%}
+      </p>
+    </div>
+
+    <div class="cart__items__quantity">
+      <span class="hm-gift-count">{{ line_item.quantity }}</span>
+      <input type="hidden" name="updates[]" value="{{ line_item.quantity }}">
+    </div>
+
+    <div class="cart__items__total">
+      {{ line_item.final_line_price | money }}
+    </div>
+  </div>
+</div>

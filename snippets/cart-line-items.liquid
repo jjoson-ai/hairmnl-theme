@@ -1,9 +1,22 @@
 {%- assign pair_products_index = '' -%}
 {%- assign cart_products = '' -%}
 
-<div class="cart__items">
+{%- assign hm_gift_rows = false -%}
+{%- for line_item in cart.items -%}{%- if line_item.properties._hm_gift -%}{%- assign hm_gift_rows = true -%}{%- endif -%}{%- endfor -%}
+
+<div class="cart__items{% if hm_gift_rows %} cart__items--gifts{% endif %}">
+  {%- comment -%}
+    Our free gifts read after the products, under their own heading. CSS order moves them
+    there: the rows stay in cart order in the page, as updates[] and ?line= go by position.
+  {%- endcomment -%}
+  {% if hm_gift_rows %}<p class="hm-gifts-head" role="heading" aria-level="2">Your free gifts</p>{% endif %}
   {% for line_item in cart.items %}
-    <div class="cart__items__row" data-cart-item {% if line_item.properties._hm_gift %}data-hm-gift-row {% endif %}{% if line_item.product.tags contains 'with-consent' %}data-with-consent{% endif %}{% if line_item.product.tags contains 'hrewards' %} data-reward-item{% endif %}>
+    {%- if line_item.properties._hm_gift -%}
+      {%- render 'hm-gift-row', line_item: line_item, line: forloop.index -%}
+      {%- assign cart_products = cart_products | append: line_item.product.id | append: ',' -%}
+      {%- continue -%}
+    {%- endif -%}
+    <div class="cart__items__row" data-cart-item {% if line_item.product.tags contains 'with-consent' %}data-with-consent{% endif %}{% if line_item.product.tags contains 'hrewards' %} data-reward-item{% endif %}>
       <div class="item--loadbar" style="display: none;">&nbsp;</div>
       <div class="cart__items__grid" data-item>
         <a href="{{ routes.cart_change_url }}?line={{ forloop.index }}&amp;quantity=0"
@@ -109,11 +122,6 @@
         </div>
 
         <div class="cart__items__quantity">
-          {% if line_item.properties._hm_gift %}
-          {%- comment -%} Our own free gifts: the rules set the quantity. updates[] must stay, one per row. {%- endcomment -%}
-          <p class="small">Free gift × {{ line_item.quantity }}</p>
-          <input type="hidden" name="updates[]" value="{{ line_item.quantity }}">
-          {% else %}
           <div class="quantity__wrapper" data-quantity-selector>
             <button class="quantity__button quantity__button--minus" data-decrease-quantity>&minus;</button>
             <label for="updates_{{ line_item.key }}" class="visually-hidden">{{ 'cart.label.quantity' | t }}</label>
@@ -131,7 +139,6 @@
               value="{{ line_item.quantity }}"/>
             <button class="quantity__button quantity__button--plus" data-increase-quantity>+</button>
           </div>
-          {% endif %}
         </div>
 
        <div class="cart__items__total">

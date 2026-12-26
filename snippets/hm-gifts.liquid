@@ -1,14 +1,76 @@
 {%- if settings.hm_gifts_enabled -%}
   <style>
-    /* Plain layout so long gift names wrap on phones; the look waits for Figma (bgs.6). */
+    /* The gift panel, gift rows and choices, as drawn for Jessica (cart free gifts design). */
     .hm-gifts:not(:empty) { margin: 12px 0; }
-    #drawer-cart .hm-gifts { padding: 0 20px; }
-    .hm-gifts__picker { border: 0; margin: 0 0 12px; padding: 0; min-width: 0; }
-    .hm-gifts__picker legend { font-weight: 600; padding: 0; }
-    .hm-gifts__option { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; margin-top: 8px; padding: 10px 12px; text-align: left; white-space: normal; font: inherit; color: inherit; background: transparent; border: 1px solid rgba(0, 0, 0, 0.25); border-radius: 4px; cursor: pointer; }
-    .hm-gifts__picture { flex: 0 0 auto; width: 56px; height: 56px; object-fit: contain; }
-    .hm-gifts__option[aria-pressed='true'] { border: 2px solid currentColor; font-weight: 600; }
-    .hm-gifts__progress progress { width: 100%; }
+    #drawer-cart .hm-gifts:not(:empty) { margin: 12px var(--gutter, 20px); }
+    .hm-gp { padding: 12px; background: #f3ebe6; color: var(--text-dark); }
+    .hm-gp p { margin: 0; }
+    .hm-gp__msg { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 1.45; }
+    .hm-gp__icon { flex: 0 0 18px; height: 18px; margin-top: 1px; background: currentColor; -webkit-mask: var(--hm-gift-icon) center / contain no-repeat; mask: var(--hm-gift-icon) center / contain no-repeat; }
+    .hm-gp { --hm-gift-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6'%3E%3Crect x='3' y='8' width='18' height='4'/%3E%3Cpath d='M5 12v9h14v-9M12 8v13M12 8c-2-4-6-3-5-1s5 1 5 1zm0 0c2-4 6-3 5-1s-5 1-5 1z'/%3E%3C/svg%3E"); }
+    .hm-gp__track { position: relative; height: 6px; margin: 14px 8px 7px; background: #fff; }
+    .hm-gp__fill { position: absolute; top: 0; bottom: 0; left: 0; background: var(--primary); }
+    .hm-gp__dot { position: absolute; top: -5px; width: 16px; height: 16px; margin-left: -8px; box-sizing: border-box; border: 2px solid #c9b3ab; border-radius: 50%; background: #fff; }
+    .hm-gp__dot--on { border-color: var(--primary); background: var(--primary); }
+    .hm-gp__dot--on::after { content: ''; position: absolute; top: 1px; left: 4px; width: 4px; height: 7px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+    .hm-gp__marks { position: relative; height: 17px; margin: 0 8px; color: var(--text-light); font-size: 11.5px; }
+    .hm-gp__marks span { position: absolute; top: 0; white-space: nowrap; transform: translateX(-50%); } /* kt0-OK: a text label with no children */
+    .hm-gp__marks .hm-gp__mark--end { right: 0; transform: none; }
+    .hm-gp__pick { margin-top: 12px; padding: 12px; background: #fff; }
+    .hm-gp__spend + .hm-gp__choices > :first-child { margin-top: 12px; }
+    .hm-gp__choices > :first-child { margin-top: 0; }
+    .hm-gp__title { font-family: var(---font-stack-header); font-size: 18px; line-height: 1.3; }
+    .hm-gp__why { margin: 2px 0 10px !important; color: var(--text-light); font-size: 12px; }
+    .hm-gp__options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .hm-gp__option { display: grid; grid-template-columns: 48px 1fr; grid-template-rows: 1fr auto; gap: 8px; align-items: center; min-height: 44px; margin: 0; padding: 8px; border: 1px solid #d9d2d4; border-radius: 0; background: #fff; color: inherit; font: inherit; font-size: 12.5px; line-height: 1.3; text-align: left; cursor: pointer; }
+    .hm-gp__option[aria-pressed='true'] { border-color: var(--primary); }
+    .hm-gp__option:disabled { cursor: progress; }
+    .hm-gifts__picture { width: 48px; height: 48px; object-fit: contain; }
+    .hm-gp__name { grid-column: 2; }
+    .hm-gp__option > .hm-gp__name:first-child { grid-column: 1 / -1; }
+    .hm-gp__worth { display: block; color: var(--text-light); white-space: nowrap; }
+    .hm-gp__cta { grid-column: 1 / -1; padding: 8px 0; background: var(--primary); color: #fff; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-align: center; text-transform: uppercase; }
+    .hm-gp__option--busy .hm-gp__cta { background: #f3ebe6; color: var(--text-dark); }
+    .hm-gp__options--three { grid-template-columns: repeat(3, 1fr); }
+    .hm-gp__options--three .hm-gp__option { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+    .hm-gp__options--three .hm-gp__name { grid-column: 1; }
+    .hm-gp__options--three .hm-gifts__picture { width: 56px; height: 56px; }
+    .hm-gp__options--three .hm-gp__cta { width: 100%; }
+    .hm-gp__fold { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; margin: 8px 0 0; padding: 0 12px; border: 0; border-radius: 0; background: #fff; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+    .hm-gp__fold::after { content: ''; flex: none; width: 8px; height: 8px; border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg); } /* kt0-OK: a drawn arrow with no children */
+
+    /* Gift rows sit under the products. */
+    .cart__items--gifts { display: flex; flex-direction: column; }
+    .cart__items--gifts > * { flex: 0 0 auto; }
+    .cart__items--gifts > .hm-gifts-head, .cart__items--gifts > .cart__items__row--gift { order: 1; background: #fbf8f6; }
+    .cart__items--gifts > .hm-gifts-head { margin: 0; padding: 16px var(--gutter, 20px) 0; font-family: var(---font-stack-header); font-size: 18px; }
+    .cart__items__row--gift .cart__items__grid, .cart__template .cart__items__row--gift .cart__items__grid { grid-template-areas: "image title price"; grid-template-columns: 64px 1fr auto; grid-template-rows: auto; align-items: start; }
+    .cart__items__row--gift .cart__items__image { grid-area: image; width: 64px; height: auto; }
+    .cart__items__row--gift .cart__items__title { grid-area: title; padding-right: 0; }
+    .cart__items__row--gift .cart__items__price { grid-area: price; text-align: right; }
+    .cart__items__row--gift .line__price { white-space: nowrap; }
+    .cart__items__row--gift .line__price del { display: block; margin: 0; font-size: 12px; font-weight: 400; }
+    .cart__items__row--gift .cart__items__quantity, .cart__items__row--gift .cart__items__total { display: none; }
+    .hm-gift-tag { display: inline-block; margin-bottom: 4px; padding: 2px 7px; background: var(--primary); color: #fff; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; }
+    .hm-gift-q { font-weight: 400; white-space: nowrap; }
+    .hm-gift-why { color: var(--text-light); font-size: 12px; font-weight: 400; }
+    .hm-gift-link { display: inline-flex; align-items: center; min-height: 44px; margin: -6px 0 -12px; padding: 0; border: 0; background: none; color: var(--text-dark); font: inherit; font-size: 13px; font-weight: 400; text-decoration: underline; cursor: pointer; }
+    .hm-gone { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0 var(--gutter, 20px); color: var(--text-light); font-size: 13px; }
+    .hm-gone .hm-gift-link { flex: none; margin: 0; }
+    [data-hm-gifts-removed]:not(:empty) { padding: 4px 0; background: #fbf8f6; }
+
+    @media only screen and (min-width: 768px) {
+      .cart__template .hm-gp--pick { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center; padding: 16px 20px; }
+      .cart__template .hm-gp--pick > :only-child { grid-column: 1 / -1; max-width: 560px; }
+      .cart__template .hm-gp--pick .hm-gp__choices > :first-child { margin-top: 0; }
+      .cart__template .cart__items__row--gift .cart__items__grid { grid-template-areas: "image title price quantity total"; grid-template-columns: 90px 2fr 1fr 1fr 1fr; }
+      .cart__template .cart__items__row--gift .cart__items__image { width: 64px; }
+      .cart__template .cart__items__row--gift .cart__items__price { display: block; text-align: left; }
+      .cart__template .cart__items__row--gift .cart__items__quantity { display: block; grid-area: quantity; text-align: center; }
+      .cart__template .cart__items__row--gift .cart__items__total { display: block; grid-area: total; }
+      .cart__template .cart__items--gifts > .hm-gifts-head { padding-left: var(--gutter); }
+    }
+
     /* Buy it now is adding the gift before it moves on. */
     .shopify-payment-button .shopify-payment-button__button[aria-busy='true'] { opacity: 0.6; cursor: progress; }
     /* Our own free gift rows don't offer gift-wrap. */
