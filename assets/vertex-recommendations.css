@@ -768,3 +768,12 @@
 .hairmnl-theme .vrec-slot--cart_drawer_below_items .vrec-slot__nav[disabled] { opacity: 0; }
 .hairmnl-theme .vrec-slot--cart_drawer_below_items .vrec-slot__nav--prev { left: 4px; }
 .hairmnl-theme .vrec-slot--cart_drawer_below_items .vrec-slot__nav--next { right: 4px; }
+
+/* Sold-out stand-ins: the same side gutter the other product page rails get on
+   phones (css-overrides lists only those two). */
+@media (max-width: 767px) {
+  .hairmnl-theme .vrec-slot.vrec-slot--pdp_sold_out {
+    padding-left: var(--outer, 16px);
+    padding-right: var(--outer, 16px);
+  }
+}
