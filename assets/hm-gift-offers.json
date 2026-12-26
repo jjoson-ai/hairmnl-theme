@@ -50,9 +50,9 @@
      "match": {
       "by": "variant",
       "values": [
-       68167731576931,
        68167673905251,
-       68167673938019
+       68167673938019,
+       68167731576931
       ]
      }
     }
@@ -1046,6 +1046,249 @@
    "choose": null
   },
   {
+   "id": "245137",
+   "title": "KR - Dec'26 Payday - Genesis 90ml - FREE Kérastase Genesis Shampoo 30ml - Until supplies last",
+   "message": "FREE Kérastase Genesis Shampoo 30ml for every checkout of Genesis Serum 90ml. Until supplies last.",
+   "priority": 1,
+   "stopLower": false,
+   "startsAt": "2026-12-25T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 1,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       40431937060963,
+       40217946128483,
+       67671930798179
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 68211156582499,
+     "stockVariantId": 39701018017891,
+     "stockHandle": "free-kerastase-genesis-anti-hair-fall-fortifying-shampoo-for-thin-hair-30ml",
+     "quantity": 1,
+     "title": "FREE Kérastase Genesis Anti Hair-Fall Fortifying Shampoo for Thin Hair 30ml"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "245142",
+   "title": "KR - Dec'26 Payday - Chronologiste - FREE Kérastase Chronologiste Shampoo 10ml - Until supplies last",
+   "message": "FREE Kérastase Chronologiste Shampoo 10ml for every checkout of Chronologiste. Until supplies last.",
+   "priority": 1,
+   "stopLower": false,
+   "startsAt": "2026-12-25T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 1,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "collection",
+      "values": [
+       140746653795
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 68211338412131,
+     "stockVariantId": 44574351163491,
+     "stockHandle": "free-kerastase-chronologiste-shampoo-10ml",
+     "quantity": 1,
+     "title": "FREE Kérastase Chronologiste Shampoo 10ml"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "245151",
+   "title": "KR - Dec'26 Payday - Gloss Absolu Glaze Drops 45ml - FREE Kérastase Gloss Absolu Conditioner 30ml - Until supplies last",
+   "message": "FREE Kérastase Gloss Absolu Conditioner 30ml for every checkout of Gloss Absolu Glaze Drops 45ml. Until supplies last.",
+   "priority": 1,
+   "stopLower": false,
+   "startsAt": "2026-12-25T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 1,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       43331911057507,
+       43412913782883,
+       43331982557283,
+       43332002545763
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 68211363250275,
+     "stockVariantId": 43652208427107,
+     "stockHandle": "free-kerastase-gloss-absolu-conditioner-30ml",
+     "quantity": 1,
+     "title": "FREE Kérastase Gloss Absolu Conditioner 30ml"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "245162",
+   "title": "LP - Dec'26 Payday - Serioxyl 90ml - FREE L'Oreal Pro Scalp Advanced Anti-Oiliness Shampoo 100ml - Until supplies last",
+   "message": "FREE L'Oreal Pro Scalp Advanced Anti-Oiliness Shampoo 100ml for every checkout of L'Oréal Pro Serioxyl Advanced Serum 90ml. Until supplies last",
+   "priority": 1,
+   "stopLower": false,
+   "startsAt": "2026-12-25T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 1,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       43504040804451,
+       40705193705571,
+       40705197015139,
+       41065935700067,
+       41133066059875,
+       43860524138595
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 68211414368355,
+     "stockVariantId": 43672748523619,
+     "stockHandle": "free-loreal-professionnel-serie-expert-scalp-advanced-anti-oiliness-shampoo-100ml",
+     "quantity": 1,
+     "title": "FREE L'Oreal Pro Scalp Advanced Anti-Oiliness Shampoo 100ml"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "245164",
+   "title": "LP - Dec'26 Payday- ARM Mask 250ml - FREE L'Oreal Pro Scalp Advanced Anti-Oiliness Shampoo 100ml - Until supplies last",
+   "message": "FREE L'Oreal Pro Scalp Advanced Anti-Oiliness Shampoo 100ml for every checkout of Absolut Repair Molecular Rinse-Off Masque 250ml. Until supplies last.",
+   "priority": 1,
+   "stopLower": false,
+   "startsAt": "2026-12-25T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 1,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       43943220838499,
+       42742141911139,
+       43976788672611
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 68211414368355,
+     "stockVariantId": 43672748523619,
+     "stockHandle": "free-loreal-professionnel-serie-expert-scalp-advanced-anti-oiliness-shampoo-100ml",
+     "quantity": 1,
+     "title": "FREE L'Oreal Pro Scalp Advanced Anti-Oiliness Shampoo 100ml"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "245157",
+   "title": "KR - Dec'26 Payday - Min 4,000 - FREE Kérastase Pouch - Until supplies last",
+   "message": "FREE Kérastase Pouch when you purchase P4,000 worth of Kérastase. Until supplies last.",
+   "priority": 2,
+   "stopLower": false,
+   "startsAt": "2026-12-25T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "amount",
+     "min": 400000,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "vendor",
+      "values": [
+       "KÉRASTASE"
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 68211375800419,
+     "stockVariantId": 68009553985635,
+     "stockHandle": "free-kerastase-white-glitter-pouch",
+     "quantity": 1,
+     "title": "FREE Kérastase White Glitter Pouch"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "245174",
+   "title": "LP - Dec'26 Payday - Min P4,000 - FREE L’Oréal Pro Eiffel Tower Canvas Tote Bag - Until supplies last",
+   "message": "FREE L’Oréal Pro Eiffel Tower Canvas Tote Bag when you purchase P4,000 worth of L'Oreal Pro. Until supplies last.,",
+   "priority": 3,
+   "stopLower": false,
+   "startsAt": "2026-12-25T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "amount",
+     "min": 400000,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "vendor",
+      "values": [
+       "L'Oreal"
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 68211464536163,
+     "stockVariantId": 43356116516963,
+     "stockHandle": "free-l-oreal-pro-eiffel-tower-tote-bag",
+     "quantity": 1,
+     "title": "FREE L’Oréal Pro Eiffel Tower Canvas Tote Bag"
+    }
+   ],
+   "choose": null
+  },
+  {
    "id": "90420",
    "title": "Reuzel - July'25 AO - Buy 2 - Select 1 FREE gift - Until supplies last",
    "message": "Reuzel - July'25 AO - Buy 2 - Select 1 FREE gift - Until supplies last",
@@ -1759,6 +2002,110 @@
    "choose": 2
   },
   {
+   "id": "195822",
+   "title": "Schwarz - July'26 AO - Any 2 Osis - FREE Blue Foldable Eco Bag - Until supplies last",
+   "message": "FREE Schwarzkopf Pro Blue Foldable Eco Bag for any 2 products of OSiS. Until supplies last",
+   "priority": 10,
+   "stopLower": false,
+   "startsAt": "2026-07-07T04:00:00.000000Z",
+   "endsAt": "2026-12-30T16:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 10,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       39614782668899,
+       39616422772835,
+       39616435126371,
+       39616454099043,
+       39616457441379,
+       39616479199331,
+       39616494633059,
+       40797729554531,
+       40797856268387,
+       40797897523299
+      ],
+      "each": [
+       {
+        "variantIds": [
+         39614782668899
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         39616422772835
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         39616435126371
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         39616454099043
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         39616457441379
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         39616479199331
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         39616494633059
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         40797729554531
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         40797856268387
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         40797897523299
+        ],
+        "quantity": 1
+       }
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 68418617999459,
+     "stockVariantId": 44106693738595,
+     "stockHandle": "free-schwarzkopf-pro-blue-foldable-eco-bag",
+     "quantity": 1,
+     "title": "FREE Schwarzkopf Pro Blue Foldable Eco Bag"
+    }
+   ],
+   "choose": null
+  },
+  {
    "id": "210424",
    "title": "FREE K18 Molecular Repair Hair Oil 4ml for every K18 Leave in Mask 50ml. Until supplies last.",
    "message": "FREE K18 Molecular Repair Hair Oil 4ml for every K18 Leave in Mask 50ml. Until supplies last.",
@@ -2118,6 +2465,51 @@
    "choose": null
   },
   {
+   "id": "245168",
+   "title": "LP - Dec'26 Payday - Tecni.Art - FREE L'Oréal Pro Vitamino Color Spectrum Mask 75ml - Until supplies last",
+   "message": "FREE L'Oréal Pro Vitamino Color Spectrum Mask 75ml for every checkout of L'Oréal Pro Tecni.Art products.",
+   "priority": 11,
+   "stopLower": false,
+   "startsAt": "2026-12-25T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 1,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       44290191982691,
+       44290129035363,
+       44290113142883,
+       44290095710307,
+       44290084044899,
+       44290073624675,
+       44289997209699,
+       44289989279843,
+       44289972502627,
+       44289955692643,
+       44289945075811,
+       44289668743267,
+       44289612087395
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 68211454017635,
+     "stockVariantId": 43972258267235,
+     "stockHandle": "free-loreal-pro-serie-expert-vitamino-color-spectrum-mask-75ml",
+     "quantity": 1,
+     "title": "FREE L'Oréal Pro Serie Expert Vitamino Color Spectrum Mask 75ml"
+    }
+   ],
+   "choose": null
+  },
+  {
    "id": "219420",
    "title": "Copy of Dav Bundle June'26: (Duo+Solo) Nounou Shampoo 250ml + Nounou Conditioner 250ml + Nounou Hair Mask 250ml + FREE Nounou Shampoo 75ml worth P780 + FREE Nounou Hair Mask 75ml worth P880",
    "message": "FREE Nounou Shampoo & Hair Mask 75ml when you purchase Davines Nounou Trio Set",
@@ -2168,6 +2560,51 @@
      "stockHandle": "davines-travel-sized-nounou-mask",
      "quantity": 1,
      "title": "FREE Davines NOUNOU Hair Mask 75ml"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "245165",
+   "title": "LP - Dec'26 Payday - Vitamino Color Spectrum Shampoo - FREE Vitamino Color Spectrum Conditioner 15ml + Serum 2ml - Until supplies last",
+   "message": "FREE L'Oréal Pro Vitamino Color Spectrum Conditioner 15ml & Glass Shine Serum 2ml for every checkout of L'Oréal Pro Vitamino Color Spectrum Shampoo. Until supplies last",
+   "priority": 12,
+   "stopLower": false,
+   "startsAt": "2026-12-25T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 1,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       43556980392035,
+       43557134172259,
+       43560473395299,
+       43561244557411,
+       43563129765987,
+       43563137532003
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 68211423314019,
+     "stockVariantId": 44127955877987,
+     "stockHandle": "free-loreal-pro-serie-expert-vitamino-color-spectrum-conditioner-15ml",
+     "quantity": 1,
+     "title": "FREE L'Oréal Pro Serie Expert Vitamino Color Spectrum Conditioner 15ml"
+    },
+    {
+     "variantId": 68211423379555,
+     "stockVariantId": 43985418911843,
+     "stockHandle": "free-loreal-pro-serie-expert-vitamino-color-spectrum-glass-shine-serum-2ml",
+     "quantity": 1,
+     "title": "FREE L'Oréal Pro Serie Expert Vitamino Color Spectrum Glass Shine Serum 2ml"
     }
    ],
    "choose": null
@@ -2348,6 +2785,39 @@
     }
    ],
    "choose": 1
+  },
+  {
+   "id": "bundle-28687",
+   "title": "FREE Schwarzkopf Pro Blue Foldable Eco Bag for any 2 products of OSiS. Until supplies last",
+   "message": "FREE gift for any 2 products of Schwarzkopf Pro OSiS",
+   "priority": 0,
+   "stopLower": false,
+   "startsAt": "2026-07-21T16:00:00.000000Z",
+   "endsAt": "2026-12-31T15:59:00.000000Z",
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 2,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "collection",
+      "values": [
+       265957671011
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 68418617999459,
+     "stockVariantId": 44106693738595,
+     "stockHandle": "free-schwarzkopf-pro-blue-foldable-eco-bag",
+     "quantity": 1,
+     "title": "FREE Schwarzkopf Pro Blue Foldable Eco Bag"
+    }
+   ],
+   "choose": null
   },
   {
    "id": "bundle-31678",
