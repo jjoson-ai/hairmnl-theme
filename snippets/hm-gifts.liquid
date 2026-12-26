@@ -15,5 +15,10 @@
     [data-hm-gift-row] .ldt-gw-line-item-gift-option-container { display: none !important; }
   </style>
   <script src="{{ 'hm-gift-engine.js' | asset_url }}" defer></script>
-  <script src="{{ 'hm-gifts.js' | asset_url }}" data-offers="{{ 'hm-gift-offers.json' | asset_url }}" defer></script>
+  {%- if settings.hm_gifts_from_admin -%}
+    {%- assign hm_offers = '/cart?section_id=hm-gift-offers' -%}
+  {%- else -%}
+    {%- assign hm_offers = 'hm-gift-offers.json' | asset_url -%}
+  {%- endif -%}
+  <script src="{{ 'hm-gifts.js' | asset_url }}" data-offers="{{ hm_offers }}" defer></script>
 {%- endif -%}

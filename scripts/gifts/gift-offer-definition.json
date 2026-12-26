@@ -1,0 +1,39 @@
+{
+  "metaobject": {
+    "type": "gift_offer",
+    "name": "Gift offer",
+    "description": "A free gift and what a shopper has to buy for it. Fill in one kind of product list and one condition.",
+    "displayNameKey": "title",
+    "access": { "storefront": "PUBLIC_READ" },
+    "capabilities": { "publishable": { "enabled": true } },
+    "fieldDefinitions": [
+      { "key": "title", "name": "Name", "type": "single_line_text_field", "required": true, "description": "For the team, e.g. Dav - Jan - Min 8K - Choose a gift" },
+      { "key": "message", "name": "What shoppers read", "type": "single_line_text_field", "description": "One line, shown in the cart" },
+      { "key": "starts_at", "name": "Starts", "type": "date_time" },
+      { "key": "ends_at", "name": "Ends", "type": "date_time", "description": "Leave empty for no end" },
+      { "key": "brands", "name": "These brands", "type": "list.single_line_text_field", "description": "Fill in only ONE of brands, collections or products. Spell the brand as on the product" },
+      { "key": "collections", "name": "Or these collections", "type": "list.collection_reference" },
+      { "key": "variants", "name": "Or these products", "type": "list.variant_reference", "description": "Up to 128; continue in the next two fields" },
+      { "key": "variants_2", "name": "Products, continued", "type": "list.variant_reference" },
+      { "key": "variants_3", "name": "Products, continued again", "type": "list.variant_reference" },
+      { "key": "one_of_each", "name": "Needs one of each product listed", "type": "boolean", "description": "For bundles" },
+      { "key": "spend_at_least", "name": "Spend at least (pesos)", "type": "number_integer", "validations": [{ "name": "min", "value": "1" }], "description": "Fill in spend OR number of items" },
+      { "key": "spend_at_most", "name": "Spend at most (pesos)", "type": "number_integer", "description": "Only for tiers" },
+      { "key": "items_at_least", "name": "Number of items at least", "type": "number_integer", "validations": [{ "name": "min", "value": "1" }] },
+      { "key": "repeat", "name": "Again for every time it is met", "type": "boolean", "description": "e.g. a sachet for every serum" },
+      { "key": "gifts", "name": "Gifts", "type": "list.variant_reference", "required": true, "description": "Pick the real product. A new gift also needs its free copy" },
+      { "key": "choose", "name": "Shopper chooses how many", "type": "number_integer", "validations": [{ "name": "min", "value": "1" }], "description": "Empty = every gift is added" },
+      { "key": "priority", "name": "Priority", "type": "number_integer", "description": "1 is the highest. Empty = 10" },
+      { "key": "stop_lower", "name": "Turn off lower priority offers when met", "type": "boolean" }
+    ]
+  },
+  "metafield": {
+    "namespace": "hm_gifts",
+    "key": "free_copy",
+    "name": "Free gift copy",
+    "description": "The PHP 0 copy that is added to the cart when this product is a gift",
+    "ownerType": "PRODUCTVARIANT",
+    "type": "variant_reference",
+    "pin": true
+  }
+}

@@ -8,6 +8,31 @@ Tickets: bd `seo-platform-bgs` (in seo-platform).
 - `scripts/gifts/import-bogos.js`: converts BOGOS's public storefront rules to our format.
 - Tests: `node --test scripts/gifts/*.test.js`
 
+## Where the offers come from
+
+The theme setting "Read gift offers from Content > Gift offers" picks one of two places:
+
+- off (today): `assets/hm-gift-offers.json`, made by `import-bogos.js`;
+- on: entries the team edits in Shopify admin (metaobject `gift_offer`), turned into the same JSON
+  by `sections/hm-gift-offers.liquid`. seo-platform reads the same entries
+  (`api/app/services/gift_offers.py`), checks them, and makes the free copies.
+
+The fields are in `gift-offer-definition.json`. `to-admin.js` turns the offer file into entries,
+to seed the editor. Neither writes to the store. Test:
+`ruby scripts/tests/gift_offers_section_test.rb`.
+
+An entry filled in wrongly is left out, never guessed at. The team picks the real product as a
+gift; its ₱0 copy is found through the variant metafield `hm_gifts.free_copy`, and a gift without
+one is not given.
+
+Shopify gives a theme only the first 50 of a list unless it is paginated (the Davines offer lists
+285), so before the setting goes on, compare what the theme reads with what the platform reads:
+save `/cart?section_id=hm-gift-offers` from the preview and run, in seo-platform/api,
+`python -m app.services.gift_offers --theme page.html`. Do it again after changing either reader.
+
+The seeded links point at BOGOS's own ₱0 copies. Check that they are still there after the app is
+removed: a gift without its copy is not given.
+
 ## What was checked against BOGOS on the live store (guest carts, no orders, Dec 25 2026)
 
 | Cart | BOGOS added |

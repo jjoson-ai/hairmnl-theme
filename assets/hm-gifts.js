@@ -92,11 +92,30 @@
     return choices;
   }
 
-  function offers() {
-    offersPromise = offersPromise || json(script.getAttribute('data-offers')).then(function (d) {
-      loaded = d.offers;
-      return d.offers;
+  // The JSON a section holds, for data that only Liquid can give.
+  function sectionData(url, name) {
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error(name + ' ' + r.status);
+      return r.text();
+    }).then(function (html) {
+      var el = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-' + name + ']');
+      return JSON.parse(el.textContent);
     });
+  }
+
+  // The offers are a theme file, or what the team entered in admin (sections/hm-gift-offers.liquid).
+  function offers() {
+    if (!offersPromise) {
+      var url = script.getAttribute('data-offers');
+      var from = url.indexOf('section_id=') === -1 ? json(url) : sectionData(url, 'hm-gift-offers');
+      offersPromise = from.then(function (d) {
+        loaded = d.offers;
+        return d.offers;
+      }).catch(function (e) {
+        offersPromise = null; // a blip must not turn gifts off until the next page
+        throw e;
+      });
+    }
     return offersPromise;
   }
 
@@ -126,13 +145,7 @@
   }
 
   function collections() {
-    return fetch('/cart?section_id=hm-gift-cart').then(function (r) {
-      if (!r.ok) throw new Error('hm-gift-cart ' + r.status);
-      return r.text();
-    }).then(function (html) {
-      var el = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-hm-gift-cart]');
-      return JSON.parse(el.textContent);
-    });
+    return sectionData('/cart?section_id=hm-gift-cart', 'hm-gift-cart');
   }
 
   function evaluate(list, cart) {

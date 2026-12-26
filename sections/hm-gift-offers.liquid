@@ -1,0 +1,103 @@
+{%- comment -%}
+  The gift offers the team edits in Shopify admin (Content > Gift offers), as the JSON that
+  assets/hm-gift-engine.js reads. Fetched as /cart?section_id=hm-gift-offers.
+  seo-platform api/app/services/gift_offers.py reads the same entries: change both together.
+
+  An offer that is filled in wrongly is left out. It must never hand out gifts by guesswork.
+  Draft entries are not returned by Shopify.
+{%- endcomment -%}
+{%- paginate shop.metaobjects.gift_offer.values by 250 -%}
+<script type="application/json" data-hm-gift-offers>{"offers":[
+{%- assign first = true -%}
+{%- for offer in shop.metaobjects.gift_offer.values -%}
+  {%- comment -%} Which products count: exactly one of brands, collections, product sizes. {%- endcomment -%}
+  {%- assign brands = offer.brands.value -%}
+  {%- assign brand_count = brands | size -%}
+  {%- assign collection_ids = offer.collections.value | map: 'id' | compact | join: ',' -%}
+  {%- comment -%}
+    Shopify hands out only the first 50 of a list, also to `map`, unless it is paginated. An empty
+    list can't be paginated and gives an error text, so each is caught on its own. Don't read
+    these lists before `paginate`: it then keeps the 50.
+  {%- endcomment -%}
+  {%- capture list_1 -%}
+    {%- paginate offer.variants.value by 250 -%}{%- for size in offer.variants.value -%}{%- if size.id -%},{{ size.id }}{%- endif -%}{%- endfor -%}{%- endpaginate -%}
+  {%- endcapture -%}
+  {%- capture list_2 -%}
+    {%- paginate offer.variants_2.value by 250 -%}{%- for size in offer.variants_2.value -%}{%- if size.id -%},{{ size.id }}{%- endif -%}{%- endfor -%}{%- endpaginate -%}
+  {%- endcapture -%}
+  {%- capture list_3 -%}
+    {%- paginate offer.variants_3.value by 250 -%}{%- for size in offer.variants_3.value -%}{%- if size.id -%},{{ size.id }}{%- endif -%}{%- endfor -%}{%- endpaginate -%}
+  {%- endcapture -%}
+  {%- if list_1 contains 'error' -%}{%- assign list_1 = '' -%}{%- endif -%}
+  {%- if list_2 contains 'error' -%}{%- assign list_2 = '' -%}{%- endif -%}
+  {%- if list_3 contains 'error' -%}{%- assign list_3 = '' -%}{%- endif -%}
+  {%- assign variant_ids = list_1 | append: list_2 | append: list_3 | remove_first: ',' -%}
+  {%- assign kinds = 0 -%}
+  {%- assign by = '' -%}
+  {%- if brand_count > 0 -%}{%- assign kinds = kinds | plus: 1 -%}{%- assign by = 'vendor' -%}{%- endif -%}
+  {%- if collection_ids != '' -%}{%- assign kinds = kinds | plus: 1 -%}{%- assign by = 'collection' -%}{%- endif -%}
+  {%- if variant_ids != '' -%}{%- assign kinds = kinds | plus: 1 -%}{%- assign by = 'variant' -%}{%- endif -%}
+
+  {%- comment -%} What it takes: a spend, a number of items, or one of each product listed. {%- endcomment -%}
+  {%- assign spend = offer.spend_at_least.value | default: '' -%}
+  {%- assign count = offer.items_at_least.value | default: '' -%}
+  {%- assign one_of_each = offer.one_of_each.value -%}
+  {%- assign unit = '' -%}
+  {%- assign min = 0 -%}
+  {%- if one_of_each -%}
+    {%- if by == 'variant' and spend == '' -%}
+      {%- comment -%} A product that is gone must not make the bundle easier to meet. {%- endcomment -%}
+      {%- assign parts = variant_ids | split: ',' -%}
+      {%- assign listed = offer.variants.value.size | plus: offer.variants_2.value.size | plus: offer.variants_3.value.size -%}
+      {%- if parts.size == listed -%}
+        {%- assign unit = 'quantity' -%}
+        {%- assign min = count | default: parts.size -%}
+      {%- endif -%}
+    {%- endif -%}
+  {%- elsif spend != '' and count == '' -%}
+    {%- assign unit = 'amount' -%}
+    {%- assign min = spend | times: 100 -%}
+  {%- elsif count != '' and spend == '' -%}
+    {%- assign unit = 'quantity' -%}
+    {%- assign min = count -%}
+  {%- endif -%}
+
+  {%- comment -%}
+    Gifts: each needs its free copy, and the copy must cost nothing, or we would put a product
+    the shopper has to pay for into their cart.
+  {%- endcomment -%}
+  {%- assign gift_ids = '' -%}
+  {%- capture gifts -%}
+    {%- for gift in offer.gifts.value -%}
+      {%- assign copy = gift.metafields.hm_gifts.free_copy.value -%}
+      {%- if copy and copy.price == 0 -%}
+        {%- if gift_ids != '' -%},{%- endif -%}
+        {%- assign gift_ids = gift_ids | append: copy.id -%}
+        {"variantId":{{ copy.id }},"stockVariantId":{{ gift.id }},"stockHandle":{{ gift.product.handle | json }},"quantity":1,"title":{{ copy.product.title | remove_first: '» ' | remove: ' (100% off)' | json }}}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+
+  {%- if kinds == 1 and unit != '' and min > 0 and gift_ids != '' -%}
+    {%- unless first -%},{%- endunless -%}
+    {%- assign first = false -%}
+    {%- assign starts = offer.starts_at.value | append: '' -%}
+    {%- assign ends = offer.ends_at.value | append: '' -%}
+    {%- if starts != '' -%}{%- assign clock = starts | split: 'T' | last -%}{%- unless clock contains 'Z' or clock contains '+' or clock contains '-' -%}{%- assign starts = starts | append: 'Z' -%}{%- endunless -%}{%- endif -%}
+    {%- if ends != '' -%}{%- assign clock = ends | split: 'T' | last -%}{%- unless clock contains 'Z' or clock contains '+' or clock contains '-' -%}{%- assign ends = ends | append: 'Z' -%}{%- endunless -%}{%- endif -%}
+    {%- assign max = offer.spend_at_most.value | default: '' -%}
+    {%- assign choose = offer.choose.value | default: '' -%}
+    {"id":{{ offer.system.handle | json }},"title":{{ offer.title.value | json }},"message":{{ offer.message.value | json }},"priority":{{ offer.priority.value | default: 10 }},"stopLower":{% if offer.stop_lower.value %}true{% else %}false{% endif %},
+    "startsAt":{% if starts == '' %}null{% else %}{{ starts | json }}{% endif %},"endsAt":{% if ends == '' %}null{% else %}{{ ends | json }}{% endif %},
+    "choose":{% if choose == '' %}null{% else %}{{ choose }}{% endif %},
+    "when":[{"unit":"{{ unit }}","min":{{ min }},"max":{% if max == '' or unit != 'amount' %}null{% else %}{{ max | times: 100 }}{% endif %},"multiply":{% if offer.repeat.value %}true{% else %}false{% endif %},"match":{"by":"{{ by }}","values":
+    {%- if by == 'vendor' -%}{{ brands | json }}{%- elsif by == 'collection' -%}[{{ collection_ids }}]{%- else -%}[{{ variant_ids }}]{%- endif -%}
+    {%- if one_of_each -%}
+      ,"each":[{%- for part in parts -%}{"variantIds":[{{ part }}],"quantity":1}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}]
+    {%- endif -%}
+    }}],
+    "giftsListed":{{ offer.gifts.value.size }},"gifts":[{{ gifts }}]}
+  {%- endif -%}
+{%- endfor -%}
+]}</script>
+{%- endpaginate -%}

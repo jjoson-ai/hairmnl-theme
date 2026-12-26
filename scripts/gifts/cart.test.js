@@ -16,7 +16,8 @@ const offers = [{
 // refuse: the status every gift add gets (true = 422, Shopify's "can't sell this"), or a list of
 // statuses for the first adds only. start: the cart at page load.
 // product: true when the page has a product form with a Buy it now button.
-function store(inStock, refuse, start, product) {
+// source: where the script is told the offers are.
+function store(inStock, refuse, start, product, source = 'offers') {
   let items = start || [{ key: 'k1', variant_id: 1, quantity: 1, vendor: 'A', original_line_price: 100, properties: {} }];
   const refusals = Array.isArray(refuse) ? refuse.slice() : null;
   const requests = [];
@@ -29,7 +30,9 @@ function store(inStock, refuse, start, product) {
     const body = options && JSON.parse(options.body);
     if (body) writes.push([url, body]);
     requests.push(url);
-    if (url === 'offers') return reply({ offers });
+    if (url === 'offers-down-once' && requests.filter((u) => u === url).length === 1) return Promise.resolve({ ok: false, status: 429 });
+    if (url.startsWith('offers')) return reply({ offers });
+    if (url === '/cart?section_id=hm-gift-offers') return reply(null, JSON.stringify({ offers }));
     if (url === '/cart.js') return reply({ token, items: structuredClone(items) });
     if (url.startsWith('/cart?')) return reply(null, JSON.stringify(Object.fromEntries(items.map((i) => [i.key, [1, 2, 9].includes(i.variant_id) ? [7] : []]))));
     if (url === '/products/g.js') return reply({ variants: [{ id: 101, available: inStock }] });
@@ -56,7 +59,7 @@ function store(inStock, refuse, start, product) {
     CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init.detail; } },
     DOMParser: class { parseFromString(text) { return { querySelector: () => ({ textContent: text }) }; } },
     document: {
-      currentScript: { getAttribute: () => 'offers' },
+      currentScript: { getAttribute: () => source },
       addEventListener: (type, fn, capture) => (capture ? captured : listeners).push([type, fn]),
       querySelector: () => (product ? {} : null),
       dispatchEvent: (e) => listeners.filter(([t]) => t === e.type).forEach(([, fn]) => fn(e)),
@@ -102,6 +105,23 @@ test('adds the gift once, then removes it when the qualifying item leaves', asyn
   assert.strictEqual(s.writes.length, 1);
   await s.change((items) => items.filter((i) => i.variant_id !== 1));
   assert.deepStrictEqual(s.items(), []);
+});
+
+test('offers kept in admin are read from the section, once', async () => {
+  const s = store(true, false, null, false, '/cart?section_id=hm-gift-offers');
+  await s.start();
+  assert.deepStrictEqual(s.items().map((i) => [i.variant_id, i.quantity]), [[1, 1], [100, 1]]);
+  await s.change((items) => items);
+  assert.strictEqual(s.requests.filter((u) => u === '/cart?section_id=hm-gift-offers').length, 1);
+  assert.ok(!s.requests.includes('offers'));
+});
+
+test('offers that could not be read are asked for again', async () => {
+  const s = store(true, false, null, false, 'offers-down-once');
+  await s.start();
+  assert.strictEqual(s.writes.length, 0);
+  await s.change((items) => items);
+  assert.deepStrictEqual(s.items().map((i) => i.variant_id), [1, 100]);
 });
 
 test('adds nothing when the gift is out of stock', async () => {
