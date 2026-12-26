@@ -8,6 +8,23 @@ Tickets: bd `seo-platform-bgs` (in seo-platform).
 - `scripts/gifts/import-bogos.js`: converts BOGOS's public storefront rules to our format.
 - Tests: `node --test scripts/gifts/*.test.js`
 
+## Where the offers come from
+
+The theme setting "Read gift offers from Content > Gift offers" picks one of two places:
+
+- off (today): `assets/hm-gift-offers.json`, made by `import-bogos.js`;
+- on: entries the team edits in Shopify admin (metaobject `gift_offer`), turned into the same JSON
+  by `sections/hm-gift-offers.liquid`. seo-platform reads the same entries
+  (`api/app/services/gift_offers.py`), checks them, and makes the free copies.
+
+The fields are in `gift-offer-definition.json`. `to-admin.js` turns the offer file into entries,
+to seed the editor. Neither writes to the store. Test:
+`ruby scripts/tests/gift_offers_section_test.rb`.
+
+An entry filled in wrongly is left out, never guessed at. The team picks the real product as a
+gift; its ₱0 copy is found through the variant metafield `hm_gifts.free_copy`, and a gift without
+one is not given.
+
 ## What was checked against BOGOS on the live store (guest carts, no orders, Dec 25 2026)
 
 | Cart | BOGOS added |
