@@ -21,7 +21,7 @@
       { "key": "spend_at_most", "name": "Spend at most (pesos)", "type": "number_integer", "description": "Only for tiers" },
       { "key": "items_at_least", "name": "Number of items at least", "type": "number_integer", "validations": [{ "name": "min", "value": "1" }] },
       { "key": "repeat", "name": "Again for every time it is met", "type": "boolean", "description": "e.g. a sachet for every serum" },
-      { "key": "gifts", "name": "Gifts", "type": "list.variant_reference", "required": true, "description": "Pick the real product. Its free copy is made for you" },
+      { "key": "gifts", "name": "Gifts", "type": "list.variant_reference", "required": true, "description": "Pick the real product. A new gift also needs its free copy" },
       { "key": "choose", "name": "Shopper chooses how many", "type": "number_integer", "validations": [{ "name": "min", "value": "1" }], "description": "Empty = every gift is added" },
       { "key": "priority", "name": "Priority", "type": "number_integer", "description": "1 is the highest. Empty = 10" },
       { "key": "stop_lower", "name": "Turn off lower priority offers when met", "type": "boolean" }
