@@ -2787,6 +2787,293 @@
    "choose": 1
   },
   {
+   "id": "bundle-25040",
+   "title": "Aveda Bundle: Scalp Solutions Balancing Shampoo + Replenishing Conditioner + Free Protective Mist 10ml",
+   "message": "HairMNL Exclusive: AVEDA Scalp Solutions Scalp Care Shampoo & Conditioner Duo",
+   "priority": 0,
+   "stopLower": false,
+   "startsAt": "2026-05-07T10:47:57.000000Z",
+   "endsAt": null,
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 2,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       40274989219939,
+       40274995806307
+      ],
+      "each": [
+       {
+        "variantIds": [
+         40274989219939
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         40274995806307
+        ],
+        "quantity": 1
+       }
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 68514360524899,
+     "stockVariantId": 41030855589987,
+     "stockHandle": "free-aveda-scalp-solutions-refreshing-protective-mist-10ml",
+     "quantity": 1,
+     "title": "FREE AVEDA Scalp Solutions Refreshing Protective Mist 10ml"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "bundle-25041",
+   "title": "Aveda Bundle: Scalp Solutions Balancing Shampoo + Stimulating Scalp Massager + FREE Invati Advanced Scalp Revitalizer 10ml",
+   "message": "HairMNL Exclusive: AVEDA Scalp Solutions Scalp Care Shampoo & Massager Duo",
+   "priority": 0,
+   "stopLower": false,
+   "startsAt": "2026-05-07T10:47:57.000000Z",
+   "endsAt": null,
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 2,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       40274989219939,
+       40275003703395
+      ],
+      "each": [
+       {
+        "variantIds": [
+         40274989219939
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         40275003703395
+        ],
+        "quantity": 1
+       }
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 68514357411939,
+     "stockVariantId": 39433568419939,
+     "stockHandle": "free-aveda-invati-advanced-scalp-revitalizer-10ml",
+     "quantity": 1,
+     "title": "FREE AVEDA Invati Advanced Scalp Revitalizer 10ml"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "bundle-25045",
+   "title": "Aveda Bundle: Scalp Solutions Overnight Scalp Renew Serum + Stimulating Scalp Massager + FREE SS Protective Mist 10ml + FREE Invati Advanced Hair and Scalp Masque 10ml",
+   "message": "HairMNL Exclusive: AVEDA Scalp Solutions Scalp Care Duo",
+   "priority": 0,
+   "stopLower": false,
+   "startsAt": "2026-05-07T10:47:57.000000Z",
+   "endsAt": null,
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 2,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       40274196594787,
+       40275003703395
+      ],
+      "each": [
+       {
+        "variantIds": [
+         40274196594787
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         40275003703395
+        ],
+        "quantity": 1
+       }
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 68514360524899,
+     "stockVariantId": 41030855589987,
+     "stockHandle": "free-aveda-scalp-solutions-refreshing-protective-mist-10ml",
+     "quantity": 1,
+     "title": "FREE AVEDA Scalp Solutions Refreshing Protective Mist 10ml"
+    },
+    {
+     "variantId": 68514360655971,
+     "stockVariantId": 40220671115363,
+     "stockHandle": "free-aveda-invati-advanced-intensive-hair-and-scalp-masque-10ml",
+     "quantity": 1,
+     "title": "FREE AVEDA Invati Advanced Intensive Hair and Scalp Masque 10ml"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "bundle-25047",
+   "title": "Aveda Bundle: Botanical Repair Strengthening Shampoo + Intensive Strengthening Masque Rich + FREE Nutriplenish Deep Moisture 40ml",
+   "message": "HairMNL Exclusive: AVEDA Botanical Repair Set",
+   "priority": 0,
+   "stopLower": false,
+   "startsAt": "2026-05-07T10:47:57.000000Z",
+   "endsAt": null,
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 2,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       33407511625827,
+       33400791138403
+      ],
+      "each": [
+       {
+        "variantIds": [
+         33407511625827
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         33400791138403
+        ],
+        "quantity": 1
+       }
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 68514364096611,
+     "stockVariantId": 40533918416995,
+     "stockHandle": "free-aveda-nutriplenish-daily-moisturizing-treatment-deep-moisture-40ml",
+     "quantity": 1,
+     "title": "FREE AVEDA Nutriplenish Daily Moisturizing Treatment Deep Moisture 40ml"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "bundle-25049",
+   "title": "Aveda Bundle: Invati Ultra Advanced Exfoliating Shampoo Rich + Thickening Conditioner Rich + FREE Invati Advanced Scalp Revitalizer 10ml + FREE Shampoo Rich 50ml",
+   "message": "HairMNL Exclusive: AVEDA Invati Ultra Advanced  Duo",
+   "priority": 0,
+   "stopLower": false,
+   "startsAt": "2026-05-07T10:47:57.000000Z",
+   "endsAt": null,
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 2,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       42662290554979,
+       42666241523811
+      ],
+      "each": [
+       {
+        "variantIds": [
+         42662290554979
+        ],
+        "quantity": 1
+       },
+       {
+        "variantIds": [
+         42666241523811
+        ],
+        "quantity": 1
+       }
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 68514357411939,
+     "stockVariantId": 39433568419939,
+     "stockHandle": "free-aveda-invati-advanced-scalp-revitalizer-10ml",
+     "quantity": 1,
+     "title": "FREE AVEDA Invati Advanced Scalp Revitalizer 10ml"
+    },
+    {
+     "variantId": 68514364293219,
+     "stockVariantId": 43111402831971,
+     "stockHandle": "free-aveda-invati-ultra-advanced-exfoliating-shampoo-rich-50ml",
+     "quantity": 1,
+     "title": "FREE AVEDA Invati Ultra Advanced Exfoliating Shampoo Rich 50ml"
+    }
+   ],
+   "choose": null
+  },
+  {
+   "id": "bundle-25054",
+   "title": "Aveda Bundle: Pure-Formance Grooming Clay 75ml + FREE Invati Advanced Scalp Revitalizer 10ml",
+   "message": "AVEDA Men Pure-Formance Grooming Clay Duo",
+   "priority": 0,
+   "stopLower": false,
+   "startsAt": "2026-05-07T10:47:57.000000Z",
+   "endsAt": null,
+   "when": [
+    {
+     "unit": "quantity",
+     "min": 1,
+     "max": null,
+     "multiply": false,
+     "match": {
+      "by": "variant",
+      "values": [
+       32641284472931
+      ]
+     }
+    }
+   ],
+   "gifts": [
+    {
+     "variantId": 68514357411939,
+     "stockVariantId": 39433568419939,
+     "stockHandle": "free-aveda-invati-advanced-scalp-revitalizer-10ml",
+     "quantity": 1,
+     "title": "FREE AVEDA Invati Advanced Scalp Revitalizer 10ml"
+    }
+   ],
+   "choose": null
+  },
+  {
    "id": "bundle-28687",
    "title": "FREE Schwarzkopf Pro Blue Foldable Eco Bag for any 2 products of OSiS. Until supplies last",
    "message": "FREE gift for any 2 products of Schwarzkopf Pro OSiS",

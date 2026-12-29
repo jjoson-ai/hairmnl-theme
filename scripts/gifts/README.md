@@ -46,10 +46,14 @@ removed: a gift without its copy is not given.
 
 - BOGOS sells untracked ₱0 copies of gift products and takes the original's stock on every order
   (admin adjustment history, Dec 25). Our own stock job must take over at the switch (bgs.4).
-- The 14 mix-and-match bundles all give a free item, so they are offers here (`bundle-<id>`). Four
-  are in the file, and the TYMO one repeats offer 87758, so it is left out. The other nine (6 Aveda, OSiS, 2 Davines OI) wait for ₱0 copies of seven gifts:
-  BOGOS makes the full-price product free with its own discount, and ours needs a copy. The
-  importer names the ones it leaves out.
+- The 14 mix-and-match bundles all give a free item, so they are offers here (`bundle-<id>`). BOGOS
+  makes the full-price product free with its own discount; ours needs a ₱0 copy, listed in
+  `copies.json` (pass it to the importer). The six Aveda ones have theirs: five drafts made by hand
+  on Dec 29. **Set them to Active and put them on Online Store at the switch, or those gifts can't be
+  added to a cart.** The TYMO bundle repeats offer 87758 and two Davines OI ones have no copy, so
+  the importer leaves those out and names them.
+- Bundle 25047 (Botanical Repair) gives nothing while the real Nutriplenish 40ml is a draft with 0
+  in stock (Dec 29).
 - A bundle here counts whatever is in the cart, gives its gift once, and adds up with other offers.
   How BOGOS treats 4 units, or products added outside its bundle box, is not checked yet.
 - "OI Duo + Oil or Milk" needs the Duo here, as its name says. BOGOS's own setting also accepts
