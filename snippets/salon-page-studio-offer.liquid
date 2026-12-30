@@ -1,0 +1,68 @@
+{%- comment -%}
+  HairMNL Studio booking block for the salon menu and location pages that list
+  other salons. Rendered by sections/page.liquid; shows nothing on any other page.
+  The wording must keep saying that HairMNL Studio is a separate salon and is not
+  affiliated with the one listed on the page. Do not remove that line.
+  Prices mirror /pages/hairmnl-studio; update both together.
+  {# MIGRATION-DEBT: inline CSS + click tracking; port as a section. reason = the block
+  has to appear on many page templates without editing each template JSON. #}
+{%- endcomment -%}
+{%- liquid
+  assign show_studio_offer = false
+  if page.handle contains 'azta-urban-salon' or page.handle contains 'davids-salon' or page.handle contains 'jesi-mendez'
+    assign show_studio_offer = true
+  endif
+-%}
+{%- if show_studio_offer -%}
+<style>
+  .studio-offer { margin: 16px auto 32px; max-width: 760px; padding: 24px 20px; border: 1px solid rgba(0,0,0,.14); border-radius: 6px; text-align: center; }
+  .studio-offer h3 { margin: 0 0 8px; }
+  .studio-offer p { margin: 0 0 12px; }
+  .studio-offer__prices, .studio-offer__care { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin: 0 0 16px; padding: 0; list-style: none; }
+  .studio-offer__prices { flex-direction: column; }
+  .studio-offer .studio-offer__branches { margin: 16px 0; }
+  .studio-offer__branches a, .studio-offer__care a { text-decoration: underline; }
+  .studio-offer__note { font-size: .85em; opacity: .75; margin: 16px 0 0; }
+</style>
+<aside class="studio-offer" aria-labelledby="studio-offer-title">
+  <h3 id="studio-offer-title" class="h4">Prefer a HairMNL Studio appointment?</h3>
+  <p>Our own salon in Kapitolyo, Pasig and Serendra, BGC.</p>
+  <ul class="studio-offer__prices">
+    <li>Haircut: men from &#8369;650, ladies from &#8369;850</li>
+    <li>Color from &#8369;3,650</li>
+    <li>Rebonding from &#8369;6,000</li>
+    <li>Digital perm from &#8369;6,000</li>
+  </ul>
+  <a class="btn btn--primary btn--solid" href="https://studio.hairmnl.com" data-studio-offer="booking">Book HairMNL Studio</a>
+  <p class="studio-offer__branches">
+    The Vantage, Kapitolyo: <a href="tel:+639177904455" data-studio-offer="phone">0917-790-4455</a><br>
+    Serendra, BGC: <a href="tel:+639171179935" data-studio-offer="phone">0917-117-9935</a><br>
+    <a href="/pages/hairmnl-studio" data-studio-offer="studio_page">See the full Studio menu</a>
+  </p>
+  <p>Caring for your hair at home?</p>
+  <ul class="studio-offer__care">
+    <li><a href="/collections/products-for-colored-hair" data-studio-offer="aftercare">Colored hair</a></li>
+    <li><a href="/collections/products-for-rebonded-hair" data-studio-offer="aftercare">Rebonded hair</a></li>
+    <li><a href="/collections/keratin-treated-hair" data-studio-offer="aftercare">Keratin-treated hair</a></li>
+    <li><a href="/collections/products-for-permed-hair" data-studio-offer="aftercare">Permed hair</a></li>
+  </ul>
+  <p class="studio-offer__note">HairMNL Studio is a separate salon. It is not affiliated with the salon listed on this page.</p>
+</aside>
+<script>
+  (function () {
+    // Separate event name from the Studio page's studio_booking_click, so the two stay comparable over time.
+    document.querySelectorAll('[data-studio-offer]').forEach(function (a) {
+      a.addEventListener('click', function () {
+        try {
+          var params = { method: a.getAttribute('data-studio-offer'), page_path: '{{ page.url }}' };
+          if (typeof gtag === 'function') {
+            gtag('event', 'salon_page_studio_click', params);
+          } else if (window.dataLayer) {
+            window.dataLayer.push({ event: 'salon_page_studio_click', method: params.method, page_path: params.page_path });
+          }
+        } catch (e) { if (window.console) { console.warn('studio offer tracking failed', e); } }
+      });
+    });
+  })();
+</script>
+{%- endif -%}
