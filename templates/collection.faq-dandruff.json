@@ -428,29 +428,45 @@
         "q1": {
           "type": "text",
           "settings": {
-            "title": "What’s the best professional anti-dandruff shampoo at HairMNL?",
-            "content": "<p>Our top picks are the Davines Purifying Shampoo for oily or dry dandruff, and the Schwarzkopf Professional BC Bonacure Anti-Dandruff Shampoo for flaking, itchy, and sensitive scalps.</p>"
+            "title": "Which anti-dandruff shampoo should I start with?",
+            "content": "<p>Davines Purifying Shampoo is our best seller and is made for oily or dry scalps with dandruff. It comes in 100ml if you want to try it first. Kérastase Symbiose Hydrating Anti-Dandruff Shampoo is a hydrating option with a matching conditioner. L'Oréal Professionnel Scalp Advanced, Schwarzkopf BC Bonacure and American Crew also make anti-dandruff shampoos, all on this page.</p>"
           }
         },
         "q2": {
           "type": "text",
           "settings": {
-            "title": "Can these help with an itchy scalp and flaking, not just dandruff?",
-            "content": "<p>Yes — these professional formulas target the root causes of flaking, itchiness, and excess oil, and many are gentle enough for sensitive scalps.</p>"
+            "title": "Is it dandruff or a dry scalp?",
+            "content": "<p>They look alike but need different care. Our guide, <a href=\"https://www.hairmnl.com/blogs/hair-education/dry-scalp-vs-dandruff-difference-treatment\">Dry Scalp vs Dandruff</a>, shows how to tell them apart and what to use for each.</p>"
           }
         },
         "q3": {
           "type": "text",
           "settings": {
-            "title": "Are the anti-dandruff shampoos here sulfate-free?",
-            "content": "<p>Many are. Davines Purifying, for example, is sulfate- and paraben-free, so it treats dandruff without harsh stripping. Check each product’s details for its full formulation.</p>"
+            "title": "How often should I use an anti-dandruff shampoo?",
+            "content": "<p>Follow the directions on the bottle, because they differ by product. For Davines Purifying Shampoo, Davines advises twice a week for up to three weeks, then once a week for up to six weeks. Massage it into a damp scalp, leave it on for a few minutes, then rinse. On other days, use a gentle daily shampoo such as Davines Well-Being.</p>"
+          }
+        },
+        "q4": {
+          "type": "text",
+          "settings": {
+            "title": "Do I need a conditioner or a serum too?",
+            "content": "<p>Start with the shampoo. Keep conditioner on your lengths and ends. Kérastase Symbiose Soothing Conditioner is made to follow the Symbiose shampoo. If flakes return, add a scalp step. Davines Purifying Gel goes on after shampoo for 10 minutes, then rinses out. Kérastase Symbiose Night Serum goes on the scalp at bedtime, at least three times a week.</p>"
+          }
+        },
+        "q5": {
+          "type": "text",
+          "settings": {
+            "title": "When should I see a dermatologist?",
+            "content": "<p>If your dandruff does not go away with regular use of an anti-dandruff shampoo, or it is severe, see a board-certified dermatologist.</p>"
           }
         }
       },
       "block_order": [
         "q1",
         "q2",
-        "q3"
+        "q3",
+        "q4",
+        "q5"
       ],
       "settings": {
         "title": "Frequently Asked Questions",
