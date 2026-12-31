@@ -624,6 +624,11 @@
             // scope; pass it.
             document.dispatchEvent(new CustomEvent('theme:cart:popdown', { bubbles: true, detail: { cart: cart } }));
             document.dispatchEvent(new CustomEvent('theme:cart:change', { bubbles: true, detail: { cart: cart } }));
+            // crtfx: the cart page only redraws its rows when told to.
+            if (document.querySelector('[data-section-type="cart"]')) {
+              document.dispatchEvent(new CustomEvent('theme:cart:reload', { bubbles: true }));
+              document.dispatchEvent(new CustomEvent('hm:rail:added', { bubbles: true }));
+            }
           });
       })
       .catch(function (err) {
